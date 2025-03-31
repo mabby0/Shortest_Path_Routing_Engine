@@ -1,0 +1,12 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "RoutingEngine",
+            "request": "launch",
+            "mainClass": "Engine.RoutingEngine", 
+            "projectName": "bcs1600",
+            "vmArgs": "-Xmx16G -Xms512M" 
+        }
+    ]
+}

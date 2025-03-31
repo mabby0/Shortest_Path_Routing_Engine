@@ -1,2 +1,5 @@
 /target/
+*.class
+*.jar
+*.txt
 .DS_Store
