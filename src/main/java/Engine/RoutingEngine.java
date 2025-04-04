@@ -1,7 +1,9 @@
-import java.io.EOFException;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
+package Engine;
+
+import Database.*;
+
+import java.io.*;
+import java.sql.Connection;
 import java.util.Map;
 
 import com.leastfixedpoint.json.JSONReader;
@@ -9,12 +11,12 @@ import com.leastfixedpoint.json.JSONSyntaxError;
 import com.leastfixedpoint.json.JSONWriter;
 
 public class RoutingEngine {
-    private JSONReader requestReader =
-        new JSONReader(new InputStreamReader(System.in));
-    private JSONWriter<OutputStreamWriter> responseWriter =
-        new JSONWriter<>(new OutputStreamWriter(System.out));
+    private JSONReader requestReader = new JSONReader(new InputStreamReader(System.in));
+    private JSONWriter<OutputStreamWriter> responseWriter = new JSONWriter<>(new OutputStreamWriter(System.out));
+    private GtfsLoader loader;
 
     public static void main(String[] args) throws IOException {
+        System.err.println("Max heap size: " + (Runtime.getRuntime().maxMemory() / 1024 / 1024) + " MB");
         new RoutingEngine().run();
     }
 
@@ -38,7 +40,18 @@ public class RoutingEngine {
                     sendOk(Map.of("pong", request.get("ping")));
                     continue;
                 }
-                // ... process other requests here
+                else if (request.containsKey("load")) {
+                    loader = new GtfsLoader(request.get("load").toString());
+                    Connection connection = loader.loadGtfsFolder();
+                    if (connection != null) {
+                        sendOk(("loaded"));
+                        continue;
+                    } else {
+                        sendError("File not found");
+                        continue;
+                    }
+                    
+                }
             }
 
             sendError("Bad request");
