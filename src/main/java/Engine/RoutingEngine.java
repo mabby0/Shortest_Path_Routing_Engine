@@ -1,16 +1,14 @@
 package Engine;
 
-
 import Database.*;
 
 import java.io.*;
-
+import java.sql.Connection;
 import java.util.Map;
 
 import com.leastfixedpoint.json.JSONReader;
 import com.leastfixedpoint.json.JSONSyntaxError;
 import com.leastfixedpoint.json.JSONWriter;
-
 
 public class RoutingEngine {
     private JSONReader requestReader = new JSONReader(new InputStreamReader(System.in));
@@ -44,7 +42,8 @@ public class RoutingEngine {
                 }
                 else if (request.containsKey("load")) {
                     loader = new GtfsLoader(request.get("load").toString());
-                    if (loader.loadGtfsFolder() != null) {
+                    Connection connection = loader.loadGtfsFolder();
+                    if (connection != null) {
                         sendOk(("loaded"));
                         continue;
                     } else {

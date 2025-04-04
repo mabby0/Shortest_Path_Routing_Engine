@@ -2,4 +2,5 @@
 *.class
 *.jar
 *.txt
+*.db
 .DS_Store
