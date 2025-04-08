@@ -66,7 +66,7 @@ public class GtfsLoader {
 
     private File[] getTxtFilesFromFolder() {
         File folder = new File(folderPath);
-        return folder.listFiles((dir, name) -> name.endsWith(".txt"));
+        return folder.listFiles((_, name) -> name.endsWith(".txt"));
     }
 
     private void createTable(Connection connection, File file) {

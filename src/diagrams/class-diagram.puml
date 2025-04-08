@@ -1,0 +1,156 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+' Package: app
+package "app" {
+    class Application {
+        - Engine engine
+        - MainPage mainPage
+        --
+        + ApplicationManager()
+        + Route processRouteRequest(RouteRequest)
+        + SomeObject processHeatmapRequest(HeatmapRequest)
+    }
+}
+
+' Package: Backend
+package "Backend" {
+    class Engine {
+        - Map<Integer, Node> nodes
+        - int edgeCount
+        --
+        + TransitGraphCalculator()
+        + TransitGraphPath getPathDijkstra(int, int, LocalTime)
+    }
+
+    interface GraphAlgorithm {
+        + Something SomeCalculation()
+    }
+
+    interface RoutingAlgorithm extends GraphAlgorithm{
+        + Route calculateRoute()
+    }
+
+    class AStar extends RoutingAlgorithm {
+        + Route calculateRoute()
+    }
+
+    class Dijkstra extends RoutingAlgorithm {
+        + Route calculateRoute()
+    }
+
+    interface HeatmapAlgorithm extends GraphAlgorithm{
+        + ?? calculateHeapmap()
+    }
+
+    class someHeatmapAlgorithm extends HeatmapAlgorithm{
+        + ?? calculateHeapmap()
+    }
+}
+
+' Package: database
+package "database" {
+    class GtfsReader {
+        - String folderPath
+        - String folderName
+        --
+        + GtfsLoader(String folderPath)
+        + Connection loadGtfsFolder()
+    }
+
+    abstract DbQuery {
+        - Connection dbConnection
+        --
+        + Statement queryDb()
+    }
+
+    class TripQuery extends DbQuery {
+        - Connection dbConnection
+        --
+        + Statement queryDb()
+    }
+}
+
+' Package: DataStructures
+package "DataStructures" {
+
+    class Vertex {
+        - Stop stop
+        - int shortestTime
+        - Map<Vertex, List<Edge>> adjacent
+        - List<Edge> shortestPath
+        --
+        + Vertex(Stop)
+        + int compareTo(Vertex)
+    }
+
+    class Edge {
+        - int departureTime
+        - int arrivalTime
+        - Vertex source
+        - Vertex destination
+        - int tripid
+        - int routeid
+        - String routeShortName
+        - String routeLongName
+        - Shape shape
+
+        - TransportType transportType
+        --
+        + Edge()
+    }
+
+    class Graph {
+        - HashMap<Vertex, ArrayList<Vertex>> adjVertexes;
+        --
+        + HashMap<Vertex, ArrayList<Vertex>> getAdjacentVertices()
+        + void addVertex(int index)
+        + ArrayList<Vertex> getVertex(int index)
+        + void removeVertex(int index)
+        + void addEdge(int indexVertex1, int indexVertex2)
+        + void removeEdge(int indexVertex1, int indexVertex2)
+    }
+
+    class Route {
+
+    }
+}
+
+' Package: UI
+package "UI" {
+    class Map {
+        - JXMapViewer jXMapViewer
+        --
+        + Map(JXMapViewerint)
+    }
+
+    class MainPage {
+        - Map map
+    }
+
+    abstract Component {
+
+    }
+
+    class Button extends Component {
+
+    }
+
+    class InputField extends Component {
+
+    }
+}
+
+' Relationships
+Application --> Engine : makes requests
+Engine --> GraphAlgorithm : uses
+Graph --> Edge : contains
+Graph --> Vertex : contains
+GraphAlgorithm --> Graph : uses
+Application --> MainPage : has
+MainPage --> Map : uses
+MainPage --> Component: has
+MainPage --> Route : renders
+GraphAlgorithm --> DbQuery: makes requests
+
+@enduml
