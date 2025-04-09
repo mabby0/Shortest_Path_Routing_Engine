@@ -2,6 +2,9 @@ package DataStructures;
 
 import Helper.*;
 
+import lombok.Getter;
+
+@Getter
 public class Edge {
     private int departureTime;
     private int arrivalTime;

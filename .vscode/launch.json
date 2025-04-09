@@ -2,6 +2,20 @@
     "configurations": [
         {
             "type": "java",
+            "name": "Application",
+            "request": "launch",
+            "mainClass": "App.Application",
+            "projectName": "bcs1600"
+        },
+        {
+            "type": "java",
+            "name": "Engine",
+            "request": "launch",
+            "mainClass": "Backend.Engine",
+            "projectName": "bcs1600"
+        },
+        {
+            "type": "java",
             "name": "GtfsLoader",
             "request": "launch",
             "mainClass": "Database.GtfsLoader",
