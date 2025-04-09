@@ -1,4 +1,4 @@
-package Engine;
+package Backend;
 
 import Database.*;
 
@@ -10,15 +10,10 @@ import com.leastfixedpoint.json.JSONReader;
 import com.leastfixedpoint.json.JSONSyntaxError;
 import com.leastfixedpoint.json.JSONWriter;
 
-public class RoutingEngine {
+public class Engine {
     private JSONReader requestReader = new JSONReader(new InputStreamReader(System.in));
     private JSONWriter<OutputStreamWriter> responseWriter = new JSONWriter<>(new OutputStreamWriter(System.out));
     private GtfsLoader loader;
-
-    public static void main(String[] args) throws IOException {
-        System.err.println("Max heap size: " + (Runtime.getRuntime().maxMemory() / 1024 / 1024) + " MB");
-        new RoutingEngine().run();
-    }
 
     public void run() throws IOException {
         System.err.println("Starting");
@@ -70,3 +65,4 @@ public class RoutingEngine {
         responseWriter.getWriter().flush();
     }
 }
+
