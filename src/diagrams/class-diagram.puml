@@ -7,44 +7,81 @@ package "app" {
         - Engine engine
         - MainPage mainPage
         --
-        + ApplicationManager()
-        + Route processRouteRequest(RouteRequest)
-        + SomeObject processHeatmapRequest(HeatmapRequest)
+        + Route processRouteRequest(request.RouteRequest)
+        + Heatmap processHeatmapRequest(request.HeatmapRequest)
+        + void processGtfsLoadFolderRequest(request.GtfsLoadFolderRequest)
+    }
+}
+
+' Package: request
+package "request" {
+    interface GraphRequest {
+        + Graph getGraph()
+    }
+
+    class RouteRequest implements GraphRequest {
+        + Graph getGraph()
+    }
+
+    class HeatmapRequest implements GraphRequest {
+        + Graph getGraph()
+    }
+
+    class GtfsLoadFolderRequest implements Request {
+        + String getFolderPath()
     }
 }
 
 ' Package: Backend
 package "Backend" {
     class Engine {
-        - Map<Integer, Node> nodes
-        - int edgeCount
         --
-        + TransitGraphCalculator()
-        + TransitGraphPath getPathDijkstra(int, int, LocalTime)
+        + Engine(AlgorithmFactory factory)
+        + Result processRequest(request.Request request)
+        + void processGtfsLoadFolderRequest(request.GtfsLoadFolderRequest request)
     }
 
-    interface GraphAlgorithm {
-        + Something SomeCalculation()
+    interface RequestHandler {
+        + Result handleRequest(request.Request request)
     }
 
-    interface RoutingAlgorithm extends GraphAlgorithm{
-        + Route calculateRoute()
+    class RouteRequestHandler implements RequestHandler {
+        - RoutingAlgorithm algorithm
+        --
+        + RouteRequestHandler(RoutingAlgorithm algorithm)
+        + Result handleRequest(request.Request request)
     }
 
-    class AStar extends RoutingAlgorithm {
-        + Route calculateRoute()
+    class HeatmapRequestHandler implements RequestHandler {
+        - HeatmapAlgorithm algorithm
+        --
+        + HeatmapRequestHandler(HeatmapAlgorithm algorithm)
+        + Result handleRequest(request.Request request)
     }
 
-    class Dijkstra extends RoutingAlgorithm {
-        + Route calculateRoute()
+    interface RoutingAlgorithm {
+        + Route calculateRoute(Graph graph)
     }
 
-    interface HeatmapAlgorithm extends GraphAlgorithm{
-        + ?? calculateHeapmap()
+    interface HeatmapAlgorithm {
+        + Heatmap calculateHeatmap(Graph graph)
     }
 
-    class someHeatmapAlgorithm extends HeatmapAlgorithm{
-        + ?? calculateHeapmap()
+    class AStar implements RoutingAlgorithm {
+        + Route calculateRoute(Graph graph)
+    }
+
+    class Dijkstra implements RoutingAlgorithm {
+        + Route calculateRoute(Graph graph)
+    }
+
+    class someHeatmapAlgorithm implements HeatmapAlgorithm {
+        + Heatmap calculateHeatmap(Graph graph)
+    }
+
+    class AlgorithmFactory {
+        + RoutingAlgorithm getRoutingAlgorithm(request.Request request)
+        + HeatmapAlgorithm getHeatmapAlgorithm(request.Request request)
     }
 }
 
@@ -54,7 +91,7 @@ package "database" {
         - String folderPath
         - String folderName
         --
-        + GtfsLoader(String folderPath)
+        + GtfsReader(String folderPath)
         + Connection loadGtfsFolder()
     }
 
@@ -65,7 +102,6 @@ package "database" {
     }
 
     class TripQuery extends DbQuery {
-        - Connection dbConnection
         --
         + Statement queryDb()
     }
@@ -91,45 +127,55 @@ package "DataStructures" {
         - Vertex destination
         - int tripid
         - int routeid
-        - String routeShortName
-        - String routeLongName
-        - Shape shape
-
         - TransportType transportType
         --
         + Edge()
     }
 
     class Graph {
-        - HashMap<Vertex, ArrayList<Vertex>> adjVertexes;
+        - Map<Vertex, List<Edge>> adjacencyList
         --
-        + HashMap<Vertex, ArrayList<Vertex>> getAdjacentVertices()
-        + void addVertex(int index)
-        + ArrayList<Vertex> getVertex(int index)
-        + void removeVertex(int index)
-        + void addEdge(int indexVertex1, int indexVertex2)
-        + void removeEdge(int indexVertex1, int indexVertex2)
+        + Graph(Map<Vertex, List<Edge>>)
+        + List<Edge> getEdges()
+    }
+}
+
+' Package: helper
+package "helper" {
+    class Stop {
+        - int stopId
+        - String stopCode
+        - String stopName
+        - double stopLat
+        - double stopLon
+        --
+        + Stop(int stopId, String stopCode, String stopName, double stopLat, double stopLon)
     }
 
     class Route {
-
+        - List<Edge> edges
+        --
+        + double getRouteTime()
+        + Stop getFirstStop()
+        + Stop getLastStop()
+        + List<Shape> getRouteShapes()
     }
 }
 
 ' Package: UI
 package "UI" {
-    class Map {
+    class JxMap {
         - JXMapViewer jXMapViewer
         --
         + Map(JXMapViewerint)
     }
 
     class MainPage {
-        - Map map
+        - JxMap map
     }
 
     abstract Component {
-
+        + void render()
     }
 
     class Button extends Component {
@@ -141,16 +187,27 @@ package "UI" {
     }
 }
 
-' Relationships
-Application --> Engine : makes requests
-Engine --> GraphAlgorithm : uses
+' Updated Relationships
+Application --> Engine : sends requests
+Application --> request.Request : creates
+Engine --> request.Request : processes
+Engine --> GtfsReader : uses
+Engine --> AlgorithmFactory : uses
+Engine --> RequestHandler : delegates
+AlgorithmFactory --> RoutingAlgorithm : creates
+AlgorithmFactory --> HeatmapAlgorithm : creates
+RoutingAlgorithm --> DbQuery : queries
+HeatmapAlgorithm --> DbQuery : queries
 Graph --> Edge : contains
 Graph --> Vertex : contains
-GraphAlgorithm --> Graph : uses
+RoutingAlgorithm --> Graph : uses
+HeatmapAlgorithm --> Graph : uses
+Vertex --> helper.Stop : contains
+Edge --> helper.Route : references
+helper.Stop --> helper.Route : related
 Application --> MainPage : has
-MainPage --> Map : uses
-MainPage --> Component: has
-MainPage --> Route : renders
-GraphAlgorithm --> DbQuery: makes requests
+MainPage --> JxMap : uses
+MainPage --> Component : has
+MainPage --> helper.Route : renders
 
 @enduml
