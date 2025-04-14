@@ -2,6 +2,14 @@
     "configurations": [
         {
             "type": "java",
+            "name": "MainPage",
+            "request": "launch",
+            "mainClass": "UI.MainPage",
+            "projectName": "bcs1600",
+            "vmArgs": "--module-path \"${env:PATH_TO_FX}/lib\" --add-modules javafx.controls,javafx.fxml --add-opens=java.base/java.lang=ALL-UNNAMED"
+        },
+        {
+            "type": "java",
             "name": "Application",
             "request": "launch",
             "mainClass": "App.Application",
@@ -30,5 +38,7 @@
             "projectName": "bcs1600",
             "vmArgs": "-Xmx16G -Xms512M"
         }
+
+        
     ]
 }
