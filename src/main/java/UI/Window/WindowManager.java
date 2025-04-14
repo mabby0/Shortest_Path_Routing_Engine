@@ -1,25 +1,33 @@
 package UI.Window;
 
+import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import UI.Config.UIConfig;
 import UI.Style.BackgroundFactory;
 import UI.Components.CityDisplay;
+import UI.Components.DirectionsWindow;
 import UI.Components.TemperatureDisplay;
 
 public class WindowManager {
     private final Stage stage;
-    private final Pane root;
+    private final BorderPane root;
     private Scene scene;
     private final CityDisplay cityDisplay;
     private final TemperatureDisplay temperatureDisplay;
+    private final DirectionsWindow directionsWindow;
 
     public WindowManager(Stage stage) {
         this.stage = stage;
-        this.root = new Pane();
+        this.root = new BorderPane();
         this.cityDisplay = new CityDisplay("Helsinki");
         this.temperatureDisplay = new TemperatureDisplay(9.0);
+        this.directionsWindow= new DirectionsWindow();
         initializeWindow();
     }
 
@@ -29,13 +37,33 @@ public class WindowManager {
         configureStage();
     }
 
-    private void configureRoot() {
+    // private void configureRoot() {
+    //     root.setBackground(BackgroundFactory.createGradientBackground());
+    //     root.setPrefSize(UIConfig.WINDOW_WIDTH, UIConfig.WINDOW_HEIGHT);
+    //     root.getChildren().addAll(
+    //         cityDisplay.getDisplay(),
+    //         temperatureDisplay.getDisplay()
+    //     );
+    // }
+
+    private void configureRoot(){
         root.setBackground(BackgroundFactory.createGradientBackground());
         root.setPrefSize(UIConfig.WINDOW_WIDTH, UIConfig.WINDOW_HEIGHT);
-        root.getChildren().addAll(
-            cityDisplay.getDisplay(),
-            temperatureDisplay.getDisplay()
-        );
+
+        HBox topBar = new HBox();
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        topBar.setPadding(new Insets(30, 40, 0, 40));
+        topBar.getChildren().addAll(cityDisplay.getDisplay(), spacer, temperatureDisplay.getDisplay());
+
+        root.setLeft(directionsWindow.createLeftDirectionsWindow());
+
+        Pane mapPlaceholder = new Pane();  //Map
+        mapPlaceholder.setPadding(new Insets(25, 25, 25, 25));
+        mapPlaceholder.setStyle("-fx-background-color: white;");
+        
+        root.setTop(topBar);
+        root.setCenter(mapPlaceholder);
     }
 
     private void createScene() {

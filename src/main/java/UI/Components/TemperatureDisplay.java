@@ -32,8 +32,8 @@ public class TemperatureDisplay {
         
         box.getChildren().addAll(tempLabel, weatherIcon.getDisplay());
         
-        box.setTranslateX(UIConfig.WINDOW_WIDTH - box.getWidth() - RIGHT_PADDING);
-        box.setTranslateY(TOP_PADDING);
+        // box.setTranslateX(UIConfig.WINDOW_WIDTH - box.getWidth() - RIGHT_PADDING);
+        // box.setTranslateY(TOP_PADDING);
         box.setStyle("-fx-background-color: transparent;");
         
         return box;

@@ -21,8 +21,8 @@ public class CityDisplay {
         Label label = new Label(cityName);
         label.setFont(new Font(FONT_FAMILY, FONT_SIZE));
         label.setTextFill(Color.WHITE);
-        label.setTranslateX(RIGHT_PADDING);  
-        label.setTranslateY(TOP_PADDING);  
+        // label.setTranslateX(RIGHT_PADDING);  
+        // label.setTranslateY(TOP_PADDING);  
         return label;
     }
 
