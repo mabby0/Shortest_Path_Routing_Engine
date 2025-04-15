@@ -6,7 +6,7 @@
             "request": "launch",
             "mainClass": "UI.MainPage",
             "projectName": "bcs1600",
-            "vmArgs": "--module-path \"${env:PATH_TO_FX}/lib\" --add-modules javafx.controls,javafx.fxml --add-opens=java.base/java.lang=ALL-UNNAMED"
+            "vmArgs": "--module-path \"${env:PATH_TO_FX}\\lib\" --add-modules javafx.controls,javafx.fxml"
         },
         {
             "type": "java",
