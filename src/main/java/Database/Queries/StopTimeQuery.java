@@ -1,4 +1,4 @@
-package Database;
+package Database.Queries;
 
 import Helper.*;
 import Helper.DataStructures.StopTime;

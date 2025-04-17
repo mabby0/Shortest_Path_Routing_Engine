@@ -2,14 +2,11 @@ package DataStructures;
 
 import Helper.DataStructures.*;
 import Helper.Calculator.*;
+import Database.Queries.*;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
-import Database.*;
-
-/*
+/**
  * This class
  */
 public class Graph {
@@ -20,13 +17,15 @@ public class Graph {
     private TripQuery tripQuery = new TripQuery(null);
     private StopQuery stopQuery = new StopQuery(null);
 
-    public Graph(Map<Node, List<Edge>> adjacencyList, Coordinate startCoordinate, Coordinate destinationCoordinate, int startingTime) {
+    public Graph(Coordinate startCoordinate, Coordinate destinationCoordinate, int startingTime) {
         this.startCoordinate = startCoordinate;
         this.destinationCoordinate = destinationCoordinate;
         this.startingTime = startingTime;
         createGraph();
     }
-
+    /**
+     * 
+     */
     private void createGraph() {
         List<Trip> trips = tripQuery.getAllTrips();
         // determine which stops we add in first iteration (aka stops we can walk to given the time contraint)
@@ -34,11 +33,15 @@ public class Graph {
             for (StopTime stopTime: trip.getStopTimes()) {
                 Stop stop = stopQuery.getStopById(stopTime.getStopId());
                 Coordinate stopCoordinate = stop.getStopCoordinate();
-                if (stopTime.getDepartureTime() >= (startingTime + walkingCalculator.calculateTime(startCoordinate, stopCoordinate))) {
+                double walkingTime = walkingCalculator.calculateTime(startCoordinate, stopCoordinate);
+                if (stopTime.getDepartureTime() >= (startingTime + walkingTime) && walkingTime < 30) { // TODO: fine-tune walking time
                     Node node = new Node(stop);
                     addNodeToGraph(node);
                 }
             }
+
+
+
         }
 
         // for each node that we can walk to (already in the graph), we iteratively add the next node on that trip

@@ -1,7 +1,6 @@
 package DataStructures;
 
-import Helper.*;
-import Helper.DataStructures.TransportType;
+import Helper.DataStructures.*;
 import lombok.Getter;
 
 @Getter

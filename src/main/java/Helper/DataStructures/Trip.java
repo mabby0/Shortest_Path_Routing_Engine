@@ -1,6 +1,6 @@
 package Helper.DataStructures;
 
-import Database.*;
+import Database.Queries.*;
 
 import java.util.List;
 

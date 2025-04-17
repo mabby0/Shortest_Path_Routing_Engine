@@ -1,4 +1,4 @@
-package Database;
+package Database.Queries;
 
 import java.beans.Statement;
 import java.sql.Connection;
