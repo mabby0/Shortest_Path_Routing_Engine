@@ -1,4 +1,4 @@
-package Helper;
+package Helper.DataStructures;
 
 import DataStructures.*;
 

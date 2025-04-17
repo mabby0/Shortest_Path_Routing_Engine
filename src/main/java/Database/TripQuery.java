@@ -1,9 +1,12 @@
 package Database;
 
+import Helper.*;
+import Helper.DataStructures.Trip;
+
 import java.beans.Statement;
 import java.sql.Connection;
-
-
+import java.util.ArrayList;
+import java.util.List;
 
 public class TripQuery extends DbQuery{
     public TripQuery(Connection connection) {
@@ -11,8 +14,13 @@ public class TripQuery extends DbQuery{
     }
 
     @Override
-    public Statement queryDb(Statement query) {
-        // Stub method
-        return null;
+    public List<Trip> queryDb(Statement query) {
+        List<Trip> trips = new ArrayList<>();
+        return trips;
+    }
+
+    public List<Trip> getAllTrips() {
+        List<Trip> trips = new ArrayList<>();
+        return trips;
     }
 }

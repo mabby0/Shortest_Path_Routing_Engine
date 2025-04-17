@@ -6,6 +6,8 @@ import java.sql.Connection;
 import Backend.*;
 import UI.*;
 import Helper.*;
+import Helper.DataStructures.Heatmap;
+import Helper.DataStructures.Route;
 import Request.*;
 
 public class Application {

@@ -2,6 +2,7 @@ package Database;
 
 import java.beans.Statement;
 import java.sql.Connection;
+import java.util.List;
 
 public abstract class DbQuery {
     Connection connection;
@@ -10,5 +11,5 @@ public abstract class DbQuery {
         this.connection = connection;
     }
 
-    public abstract Statement queryDb(Statement query);
+    public abstract List<?> queryDb(Statement query);
 }

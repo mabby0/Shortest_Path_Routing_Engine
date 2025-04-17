@@ -1,0 +1,23 @@
+package Helper.DataStructures;
+
+import Database.*;
+
+import java.util.List;
+
+import lombok.Getter;
+
+@Getter
+public class Trip {
+    private int routeId;
+    private String serviceId; 
+    private String tripId; 
+    private List<StopTime> stopTimes;
+
+    public Trip(int routeId, String serviceId, String tripId) {
+        this.routeId = routeId;
+        this.serviceId = serviceId;
+        this.tripId = tripId;
+        StopTimeQuery query = new StopTimeQuery(null);
+        stopTimes = query.getStopTimesByTripId(tripId);
+    }
+}

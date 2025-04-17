@@ -1,6 +1,7 @@
 package Backend;
 
 import Helper.*;
+import Helper.DataStructures.Heatmap;
 import DataStructures.*;
 
 public class SomeHeatmapAlgogrithm extends HeatmapAlgorithm{
