@@ -1,4 +1,4 @@
-package Backend;
+package Backend.Algorithms;
 
 import DataStructures.*;
 import Helper.*;

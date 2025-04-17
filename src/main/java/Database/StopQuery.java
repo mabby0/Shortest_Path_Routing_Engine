@@ -1,7 +1,6 @@
 package Database;
 
-import Helper.*;
-import Helper.DataStructures.Stop;
+import Helper.DataStructures.*;
 
 import java.beans.Statement;
 import java.sql.Connection;
@@ -22,5 +21,10 @@ public class StopQuery extends DbQuery{
     public List<Stop> getAllStops() {
         List<Stop> stops = new ArrayList<>();
         return stops;
+    }
+
+    public Stop getStopById(int stopId) {
+        Stop stop = new Stop(stopId, null, null, null);
+        return stop;
     }
 }

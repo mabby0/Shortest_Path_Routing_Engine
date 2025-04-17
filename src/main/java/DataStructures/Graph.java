@@ -1,16 +1,13 @@
 package DataStructures;
 
-import Helper.*;
-import Helper.DataStructures.Coordinate;
-import Helper.DataStructures.StopTime;
-import Helper.DataStructures.Trip;
+import Helper.DataStructures.*;
+import Helper.Calculator.*;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import Database.StopQuery;
-import Database.TripQuery;
+import Database.*;
 
 /*
  * This class
@@ -19,6 +16,9 @@ public class Graph {
     private Map<Node, List<Edge>> adjacencyList;
     private Coordinate startCoordinate, destinationCoordinate;
     private int startingTime;
+    private WalkingCalculator walkingCalculator = new WalkingCalculator();
+    private TripQuery tripQuery = new TripQuery(null);
+    private StopQuery stopQuery = new StopQuery(null);
 
     public Graph(Map<Node, List<Edge>> adjacencyList, Coordinate startCoordinate, Coordinate destinationCoordinate, int startingTime) {
         this.startCoordinate = startCoordinate;
@@ -28,14 +28,26 @@ public class Graph {
     }
 
     private void createGraph() {
-        List<Trip> trips = new TripQuery(null).getAllTrips();
-        // determine which stops we add in first iteration (aka stops we can walk to)
+        List<Trip> trips = tripQuery.getAllTrips();
+        // determine which stops we add in first iteration (aka stops we can walk to given the time contraint)
         for (Trip trip: trips) {
             for (StopTime stopTime: trip.getStopTimes()) {
-                if (stopTime.getDepartureTime() >= (startingTime + )
+                Stop stop = stopQuery.getStopById(stopTime.getStopId());
+                Coordinate stopCoordinate = stop.getStopCoordinate();
+                if (stopTime.getDepartureTime() >= (startingTime + walkingCalculator.calculateTime(startCoordinate, stopCoordinate))) {
+                    Node node = new Node(stop);
+                    addNodeToGraph(node);
+                }
             }
         }
+
+        // for each node that we can walk to (already in the graph), we iteratively add the next node on that trip
         
+        
+    }
+
+    private void addNodeToGraph(Node node) {
+        adjacencyList.put(node, null);
     }
 
     public List<Edge> getEdges() {

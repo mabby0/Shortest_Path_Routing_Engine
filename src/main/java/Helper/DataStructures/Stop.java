@@ -6,9 +6,9 @@ public class Stop {
     private int stopId;
     private String stopCode;
     private String stopName;
-    private double stopCoordinate;
+    private Coordinate stopCoordinate;
 
-    public Stop(int stopId, String stopCode, String stopName, double stopCoordinate) {
+    public Stop(int stopId, String stopCode, String stopName, Coordinate stopCoordinate) {
         this.stopId = stopId;
         this.stopCode = stopCode;
         this.stopName = stopName;

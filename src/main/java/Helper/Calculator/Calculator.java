@@ -1,5 +1,5 @@
 package Helper.Calculator;
 
-public class DistanceCalculator {
+public class Calculator {
     
 }

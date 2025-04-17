@@ -1,5 +1,7 @@
 package Backend;
 
+import Backend.Algorithms.HeatmapAlgorithm;
+import Backend.Algorithms.RoutingAlgorithm;
 import Request.*;
 
 public class AlgorithmFactory {
