@@ -17,6 +17,14 @@
     <exec.mainClass>RoutingEngine</exec.mainClass>
     <javafx.version>24</javafx.version>
   </properties>
+  
+  <repositories>
+    <repository>
+        <id>maven-central</id>
+        <url>https://repo.maven.apache.org/maven2</url>
+    </repository>
+</repositories>
+
 
   <dependencyManagement>
     <dependencies>
@@ -63,12 +71,22 @@
         <scope>provided</scope>
     </dependency>   
 
-    <dependency>
+  <dependency>
     <groupId>org.xerial</groupId>
     <artifactId>sqlite-jdbc</artifactId>
     <version>3.49.0.0</version>
-</dependency>
-    
+  </dependency>
+
+  <dependency>
+    <groupId>org.jxmapviewer</groupId>
+    <artifactId>jxmapviewer2</artifactId>
+    <version>2.0</version>
+  </dependency>
+  <dependency>
+    <groupId>org.openjfx</groupId>
+    <artifactId>javafx-swing</artifactId>
+    <version>23</version>
+  </dependency>
   </dependencies>
 
   <build>

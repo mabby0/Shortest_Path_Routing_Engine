@@ -13,6 +13,7 @@ import UI.Style.BackgroundFactory;
 import UI.Components.CityDisplay;
 import UI.Components.DirectionsWindow;
 import UI.Components.TemperatureDisplay;
+import UI.Components.MapComponent;
 
 public class WindowManager {
     private final Stage stage;
@@ -21,6 +22,7 @@ public class WindowManager {
     private final CityDisplay cityDisplay;
     private final TemperatureDisplay temperatureDisplay;
     private final DirectionsWindow directionsWindow;
+    private final MapComponent mapComponent;
 
     public WindowManager(Stage stage) {
         this.stage = stage;
@@ -28,6 +30,7 @@ public class WindowManager {
         this.cityDisplay = new CityDisplay("Helsinki");
         this.temperatureDisplay = new TemperatureDisplay(9.0);
         this.directionsWindow= new DirectionsWindow();
+        this.mapComponent = new MapComponent();
         initializeWindow();
     }
 
@@ -62,8 +65,10 @@ public class WindowManager {
         mapPlaceholder.setPadding(new Insets(25, 25, 25, 25));
         mapPlaceholder.setStyle("-fx-background-color: white;");
         
+        Pane mapContainer = mapComponent.getMapPane();
+        mapContainer.setPadding(new Insets(25, 25, 25, 25));
         root.setTop(topBar);
-        root.setCenter(mapPlaceholder);
+        root.setCenter(mapContainer);
     }
 
     private void createScene() {
