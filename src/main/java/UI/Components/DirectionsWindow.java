@@ -1,13 +1,16 @@
 package UI.Components;
 
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 public class DirectionsWindow {
     private String directionsTitle = "GET DIRECTIONS";
@@ -18,27 +21,112 @@ public class DirectionsWindow {
     public DirectionsWindow(){}
     
     public VBox createLeftDirectionsWindow(){
-        Label getDirectionsTitle = new Label (directionsTitle);
-        getDirectionsTitle.setFont(new Font(FONT_FAMILY, FONT_SIZE));
-        getDirectionsTitle.setTextFill(Color.WHITE);
-        
+        HBox directionsHeader = createHeader(directionsTitle);
+
         TextField startField = createTextField("Start");
         TextField endField = createTextField("End");  
         
         ComboBox<String> timeOptions = new ComboBox<>();
         timeOptions.getItems().addAll("Leave now", "Leave at ...", "Arrive at ...");
         timeOptions.setValue("Leave now");
+        timeOptions.setStyle(  "-fx-font-family: 'Raleway';" +  
+                             "-fx-font-size: 12px;" +          
+                            "-fx-font-weight: bold;" +  
+                            "-fx-background-color: white;" +
+                             "-fx-control-inner-background: rgb(255, 255, 255);" + 
+                                    "-fx-text-fill: rgb(0, 0, 0);"
+        );
+        timeOptions.setPrefWidth(120);
+            
+            ComboBox<Integer> hours = new ComboBox<>();
+            for(int i = 00; i<24; i++){
+            hours.getItems().add(i);
+            }
+            //TODO: make all these same styles in a css doc
+            hours.setStyle(  "-fx-font-family: 'Raleway';" +  
+            "-fx-font-size: 10px;" +          
+           "-fx-font-weight: bold;" +  
+           "-fx-background-color: white;" +
+            "-fx-control-inner-background: rgb(255, 255, 255);" + 
+                   "-fx-text-fill: rgb(0, 0, 0);"
+);
+            // hours.setPromptText("H");
+            hours.setPrefWidth(25);
+
+            Label colon = new Label();
+            colon.setText(":");
+
+
+            ComboBox<Integer> minutes = new ComboBox<>();
+            for(int j = 0; j<60; j++){
+                minutes.getItems().add(j);
+            }
+            minutes.setStyle(  "-fx-font-family: 'Raleway';" +  
+            "-fx-font-size: 10px;" +          
+           "-fx-font-weight: bold;" +  
+           "-fx-background-color: white;" +
+            "-fx-control-inner-background: rgb(255, 255, 255);" + 
+                   "-fx-text-fill: rgb(0, 0, 0);"
+);
+            // minutes.setPromptText("M");
+            minutes.setPrefWidth(25);
+          
+            HBox hourMinBox = new HBox( 3, timeOptions, hours, colon, minutes);
+            hourMinBox.setAlignment(Pos.CENTER_LEFT);
+            hours.setVisible(false);
+            minutes.setVisible(false);
+            colon.setVisible(false);
+            
+        timeOptions.setOnAction(e -> {
+            String selection = timeOptions.getValue();
+            boolean show = selection.equals("Leave at ...") || selection.equals("Arrive at ..."); 
+                hours.setVisible(show);
+                minutes.setVisible(show);
+                colon.setVisible(show);
+        });
+
+
 
         Button goButton = new Button ("Go");
-
-        VBox directionsBox = new VBox (10, getDirectionsTitle, startField, endField, timeOptions, goButton);
-        directionsBox.setPadding( new Insets(40,20,20,40));
+        goButton.setStyle( "-fx-background-color: rgb(173, 173, 173);" +    
+                            "-fx-text-fill: rgb(9, 9, 9);"
+                            );
+        goButton.setPrefWidth(80);
+       
+        VBox directionsBox = new VBox (10, startField, endField, hourMinBox, goButton);
+        directionsBox.setStyle("-fx-background-color: white;");
+        directionsBox.setPadding( new Insets(40,20,20,20));
         directionsBox.setPrefWidth(250);
-        return directionsBox;
+
+        VBox container = new VBox();
+        container.getChildren().addAll(directionsHeader, directionsBox);
+
+        return container;
     }
+
+
     private TextField createTextField(String title){
         TextField textField =  new TextField();
         textField.setPromptText(title);
+        textField.setFont(Font.font("Raleway", 10));
+        textField.setStyle( "-fx-control-inner-background: rgb(255, 255, 255);" + 
+                                    "-fx-text-fill: rgb(132, 132, 132);" + 
+                                    "-fx-border-color: rgb(8, 185, 255);" 
+        );
         return textField;
     }
+
+    public HBox createHeader (String header){
+    HBox headerBox = new HBox();
+
+    headerBox.setPadding(new Insets (10));
+    headerBox.setStyle("-fx-background-color:rgb(126, 137, 218);");
+    Label getDirectionsTitle = new Label (directionsTitle);
+    getDirectionsTitle.setFont(new Font(FONT_FAMILY, FONT_SIZE));
+    getDirectionsTitle.setTextFill(Color.WHITE);
+    headerBox.getChildren().add(getDirectionsTitle);
+
+    return headerBox;
+    }
+    
 }
