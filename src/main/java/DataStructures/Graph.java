@@ -30,7 +30,7 @@ public class Graph {
         List<Trip> trips = tripQuery.getAllTrips();
         // determine which stops we add in first iteration (aka stops we can walk to given the time contraint)
         for (Trip trip: trips) {
-            for (StopTime stopTime: trip.getStopTimes()) {
+            for (StopTime stopTime: trip.gettopTimes()) {
                 Stop stop = stopQuery.getStopById(stopTime.getStopId());
                 Coordinate stopCoordinate = stop.getStopCoordinate();
                 double walkingTime = walkingCalculator.calculateTime(startCoordinate, stopCoordinate);

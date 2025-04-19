@@ -8,4 +8,11 @@ public class StopTime {
     private int arrivalTime;
     private int departureTime;
     private int stopId;
+    public StopTime(String tripId, int arrivalTime, int departureTime, int stopId){
+        this.tripId = tripId;
+        this.arrivalTime = arrivalTime;
+        this.departureTime = departureTime;
+        this.stopId = stopId;
+    }
+    
 }
