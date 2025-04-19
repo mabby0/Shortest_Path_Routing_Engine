@@ -1,5 +1,6 @@
 package UI.Components;
 
+import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.viewer.GeoPosition;
@@ -15,7 +16,7 @@ public class MapDragHandler {
     }
 
     public void handleMousePressed(MouseEvent event) {
-        if (event.isSecondaryButtonDown()) {
+        if (event.getButton() == MouseButton.PRIMARY || event.getButton() == MouseButton.SECONDARY) {
             dragStart = new Point2D.Double(event.getX(), event.getY());
             isDragging = true;
             event.consume();
@@ -23,42 +24,45 @@ public class MapDragHandler {
     }
 
     public void handleMouseDragged(MouseEvent event) {
-        if (!isDragging || !event.isSecondaryButtonDown()) {
+        if (!isDragging) {
             return;
         }
-
         updateMapPosition(event);
         event.consume();
     }
 
     public void handleMouseReleased(MouseEvent event) {
-        if (event.isSecondaryButtonDown()) {
-            isDragging = false;
-            dragStart = null;
-            event.consume();
-        }
+        isDragging = false;
+        dragStart = null;
+        event.consume();
     }
 
     private void updateMapPosition(MouseEvent event) {
-        double dx = event.getX() - dragStart.getX();
-        double dy = event.getY() - dragStart.getY();
+        if (dragStart == null) {
+            return;
+        }
+
+        double dx = dragStart.getX() - event.getX();
+        double dy = dragStart.getY() - event.getY();
 
         Point2D centerPoint = mapViewer.getTileFactory().geoToPixel(
-            mapViewer.getCenterPosition(), 
-            mapViewer.getZoom()
+                mapViewer.getCenterPosition(),
+                mapViewer.getZoom()
         );
 
         centerPoint.setLocation(
-            centerPoint.getX() - dx,
-            centerPoint.getY() - dy
+                centerPoint.getX() + dx,
+                centerPoint.getY() + dy
         );
 
         GeoPosition newCenter = mapViewer.getTileFactory().pixelToGeo(
-            centerPoint, 
-            mapViewer.getZoom()
+                centerPoint,
+                mapViewer.getZoom()
         );
 
         mapViewer.setAddressLocation(newCenter);
+        mapViewer.repaint();
+
         dragStart = new Point2D.Double(event.getX(), event.getY());
     }
 }

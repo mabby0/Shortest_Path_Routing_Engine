@@ -7,6 +7,9 @@ import org.jxmapviewer.viewer.TileFactoryInfo;
 import javafx.embed.swing.SwingNode;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+
+import javafx.scene.input.MouseEvent;
+
 import javax.swing.SwingUtilities;
 
 import UI.Config.MapConfig;
@@ -44,14 +47,48 @@ public class MapComponent {
 
     private void initializeMap() {
         SwingNode swingNode = new SwingNode();
-        SwingUtilities.invokeLater(() -> swingNode.setContent(mapViewer));
+    
 
-        StackPane swingNodeContainer = new StackPane(swingNode);
-        bindContainerSize(swingNodeContainer);
-        setupEventHandlers(swingNodeContainer);
-        
-        mapPane.getChildren().add(swingNodeContainer);
+    SwingUtilities.invokeLater(() -> {
+        swingNode.setContent(mapViewer);
+        swingNode.setPickOnBounds(true);
+        System.out.println("SwingNode initialized");
+    });
+
+    StackPane swingNodeContainer = new StackPane();
+    swingNodeContainer.getChildren().add(swingNode);
+    
+    swingNodeContainer.setMouseTransparent(false);
+    swingNodeContainer.setPickOnBounds(true);
+    
+    swingNode.setOnMousePressed(e -> {
+        System.out.println("SwingNode pressed at: " + e.getSceneX() + ", " + e.getSceneY());
+        e.consume();
+    });
+
+    swingNodeContainer.setOnMousePressed(e -> {
+        System.out.println("Container pressed at: " + e.getSceneX() + ", " + e.getSceneY());
+        dragHandler.handleMousePressed(e);
+        e.consume();
+    });
+
+    bindContainerSize(swingNodeContainer);
+    setupEventHandlers(swingNodeContainer);
+
+    mapPane.setPickOnBounds(true);
+    mapPane.setMouseTransparent(false);
+    mapPane.getChildren().clear();
+    mapPane.getChildren().add(swingNodeContainer);
+
+    mapPane.setMinSize(400, 300);
+    mapPane.setPrefSize(800, 600);
+
+    mapPane.setOnMousePressed(e -> {
+        System.out.println("MapPane pressed at: " + e.getSceneX() + ", " + e.getSceneY());
+        e.consume();
+    });
     }
+
 
     private void bindContainerSize(StackPane container) {
         container.prefWidthProperty().bind(mapPane.widthProperty());
@@ -59,9 +96,25 @@ public class MapComponent {
     }
 
     private void setupEventHandlers(StackPane container) {
-        container.setOnMousePressed(dragHandler::handleMousePressed);
-        container.setOnMouseDragged(dragHandler::handleMouseDragged);
-        container.setOnMouseReleased(dragHandler::handleMouseReleased);
+        container.addEventHandler(MouseEvent.ANY, e -> {
+            System.out.println("Event type: " + e.getEventType());
+        });
+    
+        container.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> {
+            System.out.println("Container pressed - handler");
+            dragHandler.handleMousePressed(e);
+        });
+    
+        container.addEventHandler(MouseEvent.MOUSE_DRAGGED, e -> {
+            System.out.println("Container dragged - handler");
+            dragHandler.handleMouseDragged(e);
+        });
+    
+        container.addEventHandler(MouseEvent.MOUSE_RELEASED, e -> {
+            System.out.println("Container released - handler");
+            dragHandler.handleMouseReleased(e);
+        });
+    
         container.setOnScroll(zoomHandler::handleScroll);
     }
 
