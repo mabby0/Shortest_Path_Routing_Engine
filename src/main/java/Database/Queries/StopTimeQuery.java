@@ -1,17 +1,12 @@
 package Database.Queries;
 
-import Helper.*;
-import Helper.DataStructures.StopTime;
+import Helper.DataStructures.*;
 
-import java.beans.Statement;
-import java.sql.Connection;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
 public class StopTimeQuery extends DbQuery{
-    public StopTimeQuery(Connection connection) {
-        super(connection);
-    }
 
     @Override
     public List<StopTime> queryDb(Statement query) {

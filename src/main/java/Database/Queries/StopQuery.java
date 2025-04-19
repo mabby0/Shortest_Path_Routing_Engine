@@ -2,15 +2,12 @@ package Database.Queries;
 
 import Helper.DataStructures.*;
 
-import java.beans.Statement;
-import java.sql.Connection;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
 public class StopQuery extends DbQuery{
-    public StopQuery(Connection connection) {
-        super(connection);
-    }
+    private List<Stop> stops = new ArrayList<>();
 
     @Override
     public List<Stop> queryDb(Statement query) {
@@ -18,13 +15,37 @@ public class StopQuery extends DbQuery{
         return null;
     }
 
+     /**
+      * Queries database for all stops and adds them to a List of stops
+      * @return list of all stops in database
+      */
     public List<Stop> getAllStops() {
-        List<Stop> stops = new ArrayList<>();
+        String selectQuery = "SELECT stop_id, stop_name, stop_lat, stop_lon FROM stops";
+        try {
+            connection.setAutoCommit(true);
+            statement = connection.createStatement();   
+            resultSet = statement.executeQuery(selectQuery);
+            while(resultSet.next()) {
+                int stopId = Integer.parseInt(resultSet.getString(1));
+                String stopName = resultSet.getString(2);
+                Coordinate coordinate = new Coordinate(Double.parseDouble(resultSet.getString(3)), Double.parseDouble(resultSet.getString(4)));
+                stops.add(new Stop(stopId, stopName, coordinate));
+            }
+        } catch (Exception e) {
+            System.err.println("Error querying database for all stops: " + e);
+        }
         return stops;
     }
 
     public Stop getStopById(int stopId) {
-        Stop stop = new Stop(stopId, null, null, null);
+        Stop stop = new Stop(stopId, null, null);
         return stop;
+    }
+
+    public static void main (String[] args) {
+        StopQuery query = new StopQuery();
+        for (Stop stop: query.getAllStops()) {
+            System.err.println("stop_id: " + stop.getStopId() + ", stop_name: " + stop.getStopName() + ", coordinates" + stop.getStopCoordinate());
+        }
     }
 }

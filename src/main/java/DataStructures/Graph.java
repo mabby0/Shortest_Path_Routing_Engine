@@ -14,8 +14,8 @@ public class Graph {
     private Coordinate startCoordinate, destinationCoordinate;
     private int startingTime;
     private WalkingCalculator walkingCalculator = new WalkingCalculator();
-    private TripQuery tripQuery = new TripQuery(null);
-    private StopQuery stopQuery = new StopQuery(null);
+    private TripQuery tripQuery = new TripQuery();
+    private StopQuery stopQuery = new StopQuery();
 
     public Graph(Coordinate startCoordinate, Coordinate destinationCoordinate, int startingTime) {
         this.startCoordinate = startCoordinate;

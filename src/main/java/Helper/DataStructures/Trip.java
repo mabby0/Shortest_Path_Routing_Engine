@@ -17,7 +17,7 @@ public class Trip {
         this.routeId = routeId;
         this.serviceId = serviceId;
         this.tripId = tripId;
-        StopTimeQuery query = new StopTimeQuery(null);
+        StopTimeQuery query = new StopTimeQuery();
         stopTimes = query.getStopTimesByTripId(tripId);
     }
 }
