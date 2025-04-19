@@ -20,4 +20,8 @@ public class Trip {
         StopTimeQuery query = new StopTimeQuery();
         stopTimes = query.getStopTimesByTripId(tripId);
     }
+    public List<StopTime> getStopTimes(){
+        return stopTimes;
+    }
+
 }
