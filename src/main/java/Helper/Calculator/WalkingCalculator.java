@@ -27,11 +27,12 @@ public class WalkingCalculator {
         double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
         double distance = R * c;
-        double time = walkingSpeed * distance;
+        //System.out.println(distance);
+        double time = (distance/ walkingSpeed) * 60;
         return time;
     }
 
-    public static void main(String[] args) {
-        System.out.println(new WalkingCalculator().calculateTime(new Coordinate(40.7128,  74.0060 ),new Coordinate(40.7128,  74.0060 )));
-    }
+    //public static void main(String[] args) {
+    //    System.out.println(new WalkingCalculator().calculateTime(new Coordinate(40.7128,  74.0060 ),new Coordinate(40.7128,  74.0060 )));
+    //}
 }
