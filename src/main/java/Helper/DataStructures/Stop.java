@@ -12,4 +12,8 @@ public class Stop {
         this.stopName = stopName;
         this.stopCoordinate = stopCoordinate;
     }
+
+    public int getStopId(){
+        return this.stopId;
+    }
 }
