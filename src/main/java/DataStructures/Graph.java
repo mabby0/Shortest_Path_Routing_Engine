@@ -16,8 +16,8 @@ public class Graph {
     private Coordinate startCoordinate, destinationCoordinate;
     private int startingTime;
     private WalkingCalculator walkingCalculator = new WalkingCalculator();
-    private TripQuery tripQuery = new TripQuery(null);
-    private StopQuery stopQuery = new StopQuery(null);
+    private TripQuery tripQuery = new TripQuery();
+    private StopQuery stopQuery = new StopQuery();
     private ArrayList<Node> nodes= new ArrayList<>();
     private Node finalNode;
 
@@ -79,7 +79,8 @@ public class Graph {
         for (Node source: nodes){
             for (Node destination: nodes){
                 if (!source.equals(destination)){
-                    if(radiusCalculator.overlaps(source.getStop(), destination.getStop())){
+                     RadCalculator radiusCalculator = new RadCalculator(30); //I'm just giving the radius a value of 30 minutes, otherwsie it keeps giving an error
+                    if(radiusCalculator.checkIfWalkable(source, destination)){
                         int walkingTime = (int)walkingCalculator.calculateTime(source.getStop().getStopCoordinate(), destination.getStop().getStopCoordinate()); //had to parse into integer because addEdge has int as parameter
                         Edge existing= source.getConnectedEdge(destination);
                         if(existing== null|| walkingTime< existing.getWeight()){
@@ -98,7 +99,7 @@ public class Graph {
             this.finalNode= existingFinal;
         } 
         else {
-         Stop destinationStop= new Stop(-1, "LastNode", "stopName", destinationCoordinate);
+         Stop destinationStop= new Stop(-1, "LastNode", destinationCoordinate);
          Node finalNode= new Node(destinationStop);
          nodes.add(finalNode);
          this.finalNode= finalNode;}
