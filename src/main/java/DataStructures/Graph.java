@@ -19,6 +19,7 @@ public class Graph {
     private TripQuery tripQuery = new TripQuery();
     private StopQuery stopQuery = new StopQuery();
     private ArrayList<Node> nodes= new ArrayList<>();
+    private Node sourceNode;
     private Node finalNode;
 
     public Graph(Coordinate startCoordinate, Coordinate destinationCoordinate, int startingTime) {
@@ -35,37 +36,37 @@ public class Graph {
         List<Trip> trips = tripQuery.getAllTrips();
         // determine which stops we add in first iteration (aka stops we can walk to given the time contraint)
         for (Trip trip: trips) {
-            for (StopTime stopTime: trip.getStopTimes()) {
-                Stop stop = stopQuery.getStopById(stopTime.getStopId());
-                Coordinate stopCoordinate = stop.getStopCoordinate();
-                double walkingTime = walkingCalculator.calculateTime(startCoordinate, stopCoordinate);
+            List<StopTime> stopTimes = trip.getStopTimes();
+            for(int i = 0; i< stopTimes.size()-1; i++) {
+                StopTime currentStopTime = stopTimes.get(i);
+                StopTime nextStopTime = stopTimes.get(i+1);
 
-                if (stopTime.getDepartureTime() >= (startingTime + walkingTime) && walkingTime < 30) { // TODO: fine-tune walking time
-                    Node node = new Node(stop);
-                    addNodeToGraph(stop);
+                Stop stop = stopQuery.getStopById(currentStopTime.getStopId());
+                Coordinate stopCoordinate = stop.getStopCoordinate();
+                int walkingTime = walkingCalculator.calculateTime(startCoordinate, stopCoordinate);
+                
+                // this adds all nodes to the graph
+                if (currentStopTime.getDepartureTime() >= (startingTime + walkingTime) ) { // TODO: fine-tune walking time (add to if statmenmt && walkingTime < 100000)
+                    Node nextNode = new Node(stop, trip.getTripId(), walkingTime);
+                    // only add walking edge if the stop is nearby
+                    if (walkingTime < 30) sourceNode.addEdge(nextNode, walkingTime);
+                    addNodeToGraph(nextNode);
+                }
+
+                // I assume we can get StopSequeence from the stop_sequence column in the stop_times table
+                if (nextStopTime.getTripId()== currentStopTime.getTripId() && nextStopTime.getStopSequence() == currentStopTime.getStopSequence()+ 1){
+                Node source= findNode(currentStopTime.getStopId());
+                Node destination= findNode(nextStopTime.getStopId());  
+
+                if (source!= null && destination!=null){
+                    int weight= nextStopTime.getArrivalTime()- currentStopTime.getDepartureTime();
+                    Edge existingEdge = source.getConnectedEdge(destination); //check if the already existing edges for ths node
+                    if (existingEdge== null || weight< existingEdge.getWeight()){
+                    source.addEdge(destination, weight);  
+                    }    
                 }
             }
-            //now addding teh edges between our transpoarttion connected nodes
-            List<StopTime> stopTimes = trip.getStopTimes();
-            for(int i=0;i<stopTimes.size()-1; i++){
-                StopTime currentStop= stopTimes.get(i);
-                StopTime nextStop= stopTimes.get(i+1);
-
-                //I assume we can get StopSequeence from the stop_sequence column in the stop_times table
-            if (nextStop.getTripId()== currentStop.getTripId() && nextStop.getStopSequence() == currentStop.getStopSequence()+ 1){
-             Node source= findNode(currentStop.getStopId());
-             Node destination= findNode(nextStop.getStopId());  
-
-            if (source!= null && destination!=null){
-                int weight= nextStop.getArrivalTime()- currentStop.getDepartureTime();
-                Edge existingEdge = source.getConnectedEdge(destination); //check if the already existing edges for ths node
-                if (existingEdge== null || weight< existingEdge.getWeight()){
-                   source.addEdge(destination, weight);  
-                }    
             }
-        }
-        }
-
         }
         addDestination();
         walkEdges();
@@ -105,10 +106,8 @@ public class Graph {
          this.finalNode= finalNode;}
     }
 
-    private Node addNodeToGraph(Stop stop) {
-        Node newNode= new Node(stop);
-        this.nodes.add(newNode);
-        return newNode;
+    private void addNodeToGraph(Node node) {
+        this.nodes.add(node);
     }
 
     public ArrayList<Node> getNodes(){

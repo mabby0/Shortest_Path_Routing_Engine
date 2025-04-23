@@ -13,7 +13,7 @@ import static java.lang.Math.toRadians;
 public class WalkingCalculator {
     private double walkingSpeed = 5; // km/h
 
-    public double calculateTime(Coordinate start, Coordinate end) {
+    public int calculateTime(Coordinate start, Coordinate end) {
 
         final double R = 6371; // radius of the earth in KM
 
@@ -35,7 +35,7 @@ public class WalkingCalculator {
         double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
         double distance = R * c;
-        double time = (distance/ walkingSpeed) * 60;
+        int time = (int) (distance/ walkingSpeed) * 60;
         return time;
     }
 }

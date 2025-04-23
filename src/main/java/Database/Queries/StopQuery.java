@@ -2,6 +2,7 @@ package Database.Queries;
 
 import Helper.DataStructures.*;
 
+import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,7 +11,7 @@ public class StopQuery extends DbQuery{
     private List<Stop> stops = new ArrayList<>();
 
     @Override
-    public List<Stop> queryDb(Statement query) {
+    public List<Stop> queryDb(PreparedStatement query) {
         // Stub method
         return null;
     }
@@ -23,8 +24,8 @@ public class StopQuery extends DbQuery{
         String selectQuery = "SELECT stop_id, stop_name, stop_lat, stop_lon FROM stops";
         try {
             connection.setAutoCommit(true);
-            statement = connection.createStatement();   
-            resultSet = statement.executeQuery(selectQuery);
+            statement = connection.prepareStatement(selectQuery);   
+            resultSet = statement.executeQuery();
             while(resultSet.next()) {
                 int stopId = Integer.parseInt(resultSet.getString(1));
                 String stopName = resultSet.getString(2);

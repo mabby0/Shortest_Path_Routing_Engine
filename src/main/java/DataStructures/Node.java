@@ -13,11 +13,16 @@ public class Node {
     public Stop stop;
     private String tripId;
     private int shortestTime;
-    private List<Edge> edges;
+    private List<Edge> edges = new ArrayList<>();;
 
-    public Node(Stop stop) {
+    public Node(Stop stop, String tripId) {
         this.stop = stop;
-        this.edges = new ArrayList<>();
+        this.tripId = tripId;
+    }
+
+    public Node(Stop stop, String tripId, int shortestTime) {
+        this.stop = stop;
+        this.tripId = tripId;
     }
 
     public boolean compareTo(Node other) {

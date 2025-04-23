@@ -34,3 +34,12 @@ Efren, Lucie - tripQuery, stopTimeQuery
 Tash - walkingCalculator, RadCalculator.checkIfWalkableTo(Node node1, Node node2)
 Pedro - Adjust db connection
 Mabby - Finish edge class (with all methods), finish createGraph method (and add any aux methods as needed)
+
+
+
+first add all nodes
+then create the walking edges (aka walk to stop that it nearby (30 minutes))
+for each trip:
+    start at the starting node
+    get the next stop in the sequence
+    checkIfThereIsEdgeAlready and checkIfPossibleRegardingTime
