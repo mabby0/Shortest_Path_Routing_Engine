@@ -2,10 +2,7 @@ package Database;
 
 import java.io.*;
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.List;
+import java.util.*;
 
 /**
  * The GtfsLoader class is responsible for loading GTFS data
@@ -93,6 +90,7 @@ public class GtfsLoader {
             File[] listOfFiles = getTxtFilesFromFolder();
             if (listOfFiles != null) {
                 for (File file : listOfFiles) {
+
                     createTable(connection, file);
                 }
             }
@@ -105,7 +103,8 @@ public class GtfsLoader {
 
     private File[] getTxtFilesFromFolder() {
         File folder = new File(folderPath);
-        return folder.listFiles((_, name) -> name.endsWith(".txt"));
+        //now pulling out only the tables we use
+        return folder.listFiles((_, name) -> name.endsWith(".txt") && (tableNames.contains(name.toLowerCase().substring(0, name.toLowerCase().indexOf(".")))));
     }
 
     private void createTable(Connection connection, File file) {
@@ -124,7 +123,12 @@ public class GtfsLoader {
 
     private String getTableNameFromFile(File file) {
         String fileName = file.getName();
+        if (tableNames.contains(fileName.substring(0, fileName.indexOf(".")))) {
         return fileName.substring(0, fileName.indexOf("."));
+        }
+        else {
+            return null;
+        }
     }
 
     private String[] getColumnsFromHeader(BufferedReader br, File file) throws IOException {
@@ -137,7 +141,6 @@ public class GtfsLoader {
     }
 // now will write the db with a specific type and default to strings if we have not specified in the map :)
     private void createTableInDatabase(Connection connection, String tableName, String[] columns) throws SQLException {
-        if (tableNames.contains(tableName)){
             StringBuilder createTableSQL = new StringBuilder("CREATE TABLE IF NOT EXISTS " + tableName + " (");
             for (int i = 0; i < columns.length; i++) {
                 if (fieldTypes.containsKey(columns[i])){
@@ -157,7 +160,6 @@ public class GtfsLoader {
                 stmt.execute(createTableSQL.toString());
                 System.err.println("Table '" + tableName + "' has been created.");
             }
-        }
     }
 
     private void insertDataIntoTable(Connection connection, String tableName, String[] columns, BufferedReader br, File file) throws SQLException, IOException {
