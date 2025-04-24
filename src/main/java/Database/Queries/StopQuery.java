@@ -3,7 +3,7 @@ package Database.Queries;
 import Helper.DataStructures.*;
 
 import java.sql.PreparedStatement;
-import java.sql.Statement;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,13 +27,18 @@ public class StopQuery extends DbQuery{
             statement = connection.prepareStatement(selectQuery);   
             resultSet = statement.executeQuery();
             while(resultSet.next()) {
-                int stopId = Integer.parseInt(resultSet.getString(1));
-                String stopName = resultSet.getString(2);
-                Coordinate coordinate = new Coordinate(Double.parseDouble(resultSet.getString(3)), Double.parseDouble(resultSet.getString(4)));
-                stops.add(new Stop(stopId, stopName, coordinate));
+                try {
+                    int stopId = Integer.parseInt(resultSet.getString(1));
+                    String stopName = resultSet.getString(2);
+                    Coordinate coordinate = new Coordinate(Double.parseDouble(resultSet.getString(3)), Double.parseDouble(resultSet.getString(4)));
+                    stops.add(new Stop(stopId, stopName, coordinate));
+                } catch (NumberFormatException e) {
+                    System.err.println("Error adding stop: " + e.getLocalizedMessage());
+                }
+
             }
-        } catch (Exception e) {
-            System.err.println("Error querying database for all stops: " + e);
+        } catch (SQLException e) {
+            System.err.println("Error querying database for all stops: " + e.getMessage());
         }
         return stops;
     }
