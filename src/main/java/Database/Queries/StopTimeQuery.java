@@ -3,13 +3,13 @@ package Database.Queries;
 
 import Helper.DataStructures.*;
 
-import java.beans.Statement;
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * This class is responsible for retrieving the stop times for each trip
@@ -55,6 +55,38 @@ public class StopTimeQuery extends DbQuery{
         }
         
         return stopTimes;
+    }
+
+    public Map<String, List<StopTime>> getStopTimesForAllTrips() {
+        Map<String, List<StopTime>> result = new HashMap<>();
+        String sql = "SELECT trip_id, arrival_time, departure_time, stop_id FROM stop_times ORDER BY trip_id, stop_sequence";
+        
+        try(PreparedStatement stmt = connection.prepareStatement(sql);
+            ResultSet rs = stmt.executeQuery()) {
+            
+            String currentTripId = null;
+            List<StopTime> currentList = null;
+            
+            while (rs.next()) {
+                String tripId = rs.getString("trip_id");
+                
+                if (!tripId.equals(currentTripId)) {
+                    currentTripId = tripId;
+                    currentList = new ArrayList<>();
+                    result.put(tripId, currentList);
+                }
+                
+                currentList.add(new StopTime(
+                    tripId,
+                    convertTimeToMinutes(rs.getString("arrival_time")),
+                    convertTimeToMinutes(rs.getString("departure_time")),
+                    rs.getInt("stop_id")
+                ));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return result;
     }
 
     public static int convertTimeToMinutes(String time){

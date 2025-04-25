@@ -48,7 +48,18 @@ public class TripQuery extends DbQuery{
         }
         return trips;
     }
+
+    public List<Trip> getTripsContainingStopId(int stopId) {
+        List<Trip> trips = new ArrayList<>();
+        String sql = "SELECT DISTINCT t.route_id, t.service_id, t.trip_id FROM trips t " +
+                     "JOIN stop_times st ON t.trip_id = st.trip_id " +
+                     "WHERE st.stop_id = ?";
+        try(PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, stopId);
+            trips = queryDb(stmt);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return trips;
+    }
 }
-
-
-// could be optimized to only return trips in a chosen period of time(and maybe arrange by distance to coordinates)
