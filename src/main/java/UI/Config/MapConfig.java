@@ -13,7 +13,7 @@ public class MapConfig {
     public GeoPosition getDefaultCenter() {
         return new GeoPosition(HELSINKI_LAT, HELSINKI_LON);
     }
-
+    
     public int getMinZoom() {
         return MIN_ZOOM;
     }
