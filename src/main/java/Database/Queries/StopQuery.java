@@ -1,6 +1,5 @@
 package Database.Queries;
 
-import Helper.DataStructures.*;
 
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -9,12 +8,6 @@ import java.util.List;
 
 public class StopQuery extends DbQuery{
     private List<Stop> stops = new ArrayList<>();
-
-    @Override
-    public List<Stop> queryDb(PreparedStatement query) {
-        // Stub method
-        return null;
-    }
 
      /**
       * Queries database for all stops and adds them to a List of stops

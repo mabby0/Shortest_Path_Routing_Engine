@@ -1,52 +1,44 @@
 package DataStructures;
-
-import Helper.DataStructures.*;
-
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import lombok.Getter;
+import lombok.Setter;
 
 @Getter
+@Setter
 public class Node {
-    public Stop stop;
-    private String tripId;
-    private int shortestTime;
-    private List<Edge> edges = new ArrayList<>();;
+    private int stopId;
+    private int tripId;
+    private LocalTime time;
+    private List<Edge> edges;
+    private Node parent;
+    private int gCost;
+    private int hCost;
+    private int fCost;
+    private List<Node> neighbors;
 
-    public Node(Stop stop, String tripId) {
-        this.stop = stop;
+    public Node (int stopId, int tripId, LocalTime time){
+        this.stopId = stopId;
         this.tripId = tripId;
+        this.time = time;
+        this.edges = new ArrayList<>();
     }
 
-    public Node(Stop stop, String tripId, int shortestTime) {
-        this.stop = stop;
-        this.tripId = tripId;
-    }
-
-    public boolean compareTo(Node other) {
-        if (this.stop.getStopId() == other.getStop().getStopId()) return true;
-        return false;
-    }
-    public void addEdge(Node destination, int weight){
-        this.edges.add(new Edge(this, destination, weight));
-    }
-
-    //method to get the edges that are connected to a certain node:
-    public Edge getConnectedEdge( Node destination){
-    for (Edge edge: edges){
-        if (edge.getDestination().stop.getStopId()== destination.stop.getStopId()){
-            return edge;
+    public List<Node> getNeighbors() {
+        if (neighbors == null) {
+            generateNeighbors();
+            return neighbors;
         }
-    }
-    return null;
-}
-    public String getId(){
-        return this.tripId;
+        return neighbors;
     }
 
-    public List<Edge> getEdge(){
-        return this.edges;
+    public void generateNeighbors(){
+        
+    }
+
+    private void calculateFCost() {
+        fCost = gCost + hCost;
     }
 }

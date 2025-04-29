@@ -14,6 +14,4 @@ public abstract class DbQuery {
     protected Connection connection = Database.getDbConnection("helsinki");
     protected ResultSet resultSet;
     protected PreparedStatement statement;
-
-    public abstract List<?> queryDb(PreparedStatement query);
 }
