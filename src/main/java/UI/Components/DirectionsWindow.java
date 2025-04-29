@@ -92,12 +92,23 @@ public class DirectionsWindow {
                             "-fx-text-fill: rgb(9, 9, 9);"
                             );
         goButton.setPrefWidth(80);
-       
+
+        
         VBox directionsBox = new VBox (10, startField, endField, hourMinBox, goButton);
         directionsBox.setStyle("-fx-background-color: white;");
         directionsBox.setPadding( new Insets(40,20,20,20));
         directionsBox.setPrefWidth(250);
-
+        
+        goButton.setOnAction(event -> {
+            startField.setVisible(false);
+            endField.setVisible(false);
+            timeOptions.setVisible(false);
+            goButton.setVisible(false);
+            hours.setVisible(false);
+            minutes.setVisible(false);
+            colon.setVisible(false);
+            directionsBox.setPadding( new Insets(40,20,260,20));
+        });
         VBox container = new VBox();
         container.getChildren().addAll(directionsHeader, directionsBox);
 
