@@ -14,7 +14,7 @@ public class RadCalculator {
 
     public boolean checkIfWalkable(Node start, Node end){
         WalkingCalculator wc = new WalkingCalculator();
-        double timeToCheck = wc.calculateTime(start.getStop().getStopCoordinate(), end.getStop().getStopCoordinate());
+        double timeToCheck = wc.calculateTime(start.getCoordinate(), end.getCoordinate());
         if (radius < timeToCheck){
             return false;
         }

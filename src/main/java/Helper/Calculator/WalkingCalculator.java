@@ -1,15 +1,15 @@
 package Helper.Calculator;
 
-import Helper.DataStructures.Coordinate;
+
 import static java.lang.Math.toRadians;
+
+import DataStructures.Coordinate;
 
 /**
  * WalkingCalculator is using the haversine formula -- used for latitude and lonigtude distances.
  * It then takes the predetermined speed of 5 km/h from the project manual to calculate an "as the crow flies" distance
  * This will give you time to get from coord A to coord B in minutes
  */
-
-
 public class WalkingCalculator {
     private double walkingSpeed = 5; // km/h
 
