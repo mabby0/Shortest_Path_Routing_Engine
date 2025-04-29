@@ -16,17 +16,24 @@ public class DirectionsWindow {
     private String directionsTitle = "GET DIRECTIONS";
     private static final String FONT_FAMILY = "Raleway";
     private static final int FONT_SIZE = 20;
-
+    private TextField startField;
+    private TextField endField;
+    private ComboBox<String> timeOptions;
+    private ComboBox<Integer> hours;
+    private ComboBox<Integer> minutes;
+    private Label colon;
+    private VBox directionsBox;
+    private Button goButton;
 
     public DirectionsWindow(){}
     
     public VBox createLeftDirectionsWindow(){
         HBox directionsHeader = createHeader(directionsTitle);
 
-        TextField startField = createTextField("Start");
-        TextField endField = createTextField("End");  
+        startField = createTextField("Start");
+        endField = createTextField("End");  
         
-        ComboBox<String> timeOptions = new ComboBox<>();
+        timeOptions = new ComboBox<>();
         timeOptions.getItems().addAll("Leave now", "Leave at ...", "Arrive at ...");
         timeOptions.setValue("Leave now");
         timeOptions.setStyle(  "-fx-font-family: 'Raleway';" +  
@@ -38,7 +45,7 @@ public class DirectionsWindow {
         );
         timeOptions.setPrefWidth(120);
             
-            ComboBox<Integer> hours = new ComboBox<>();
+            hours = new ComboBox<>();
             for(int i = 00; i<24; i++){
             hours.getItems().add(i);
             }
@@ -53,11 +60,11 @@ public class DirectionsWindow {
             // hours.setPromptText("H");
             hours.setPrefWidth(25);
 
-            Label colon = new Label();
+            colon = new Label();
             colon.setText(":");
 
 
-            ComboBox<Integer> minutes = new ComboBox<>();
+            minutes = new ComboBox<>();
             for(int j = 0; j<60; j++){
                 minutes.getItems().add(j);
             }
@@ -87,34 +94,26 @@ public class DirectionsWindow {
 
 
 
-        Button goButton = new Button ("Go");
+        goButton = new Button ("Go");
         goButton.setStyle( "-fx-background-color: rgb(173, 173, 173);" +    
                             "-fx-text-fill: rgb(9, 9, 9);"
                             );
         goButton.setPrefWidth(80);
 
         
-        VBox directionsBox = new VBox (10, startField, endField, hourMinBox, goButton);
+        directionsBox = new VBox (10, startField, endField, hourMinBox, goButton);
         directionsBox.setStyle("-fx-background-color: white;");
         directionsBox.setPadding( new Insets(40,20,20,20));
         directionsBox.setPrefWidth(250);
         
         goButton.setOnAction(event -> {
-            startField.setVisible(false);
-            endField.setVisible(false);
-            timeOptions.setVisible(false);
-            goButton.setVisible(false);
-            hours.setVisible(false);
-            minutes.setVisible(false);
-            colon.setVisible(false);
-            directionsBox.setPadding( new Insets(40,20,260,20));
+            removeComponentsGoButton();
         });
         VBox container = new VBox();
         container.getChildren().addAll(directionsHeader, directionsBox);
 
         return container;
     }
-
 
     private TextField createTextField(String title){
         TextField textField =  new TextField();
@@ -138,6 +137,17 @@ public class DirectionsWindow {
     headerBox.getChildren().add(getDirectionsTitle);
 
     return headerBox;
+    }
+    
+    private void removeComponentsGoButton(){
+        startField.setVisible(false);
+        endField.setVisible(false);
+        timeOptions.setVisible(false);
+        goButton.setVisible(false);
+        hours.setVisible(false);
+        minutes.setVisible(false);
+        colon.setVisible(false);
+        directionsBox.setPadding( new Insets(40,20,260,20));    
     }
     
 }
