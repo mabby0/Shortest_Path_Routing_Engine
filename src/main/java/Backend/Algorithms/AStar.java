@@ -26,7 +26,7 @@ public class AStar {
         this.startTime = startTime;
         this.maximumTimeArrival = startTime.getMinute() + 30;
 
-        startingNode.setHCost(startingNode.calculateHCost(startingNode.getCoordinate(), destinationNode.getCoordinate()));
+        startingNode.setHCost(destinationNode);
         startingNode.setGCost(0);
         startingNode.setFCost(startingNode.calculateFCost());
         open.add(this.startingNode);
@@ -40,29 +40,30 @@ public class AStar {
         while (open.peek().getHCost() > 0) {
             current = open.remove();
             closed.add(current);
-            //current.setHCost(current.calculateHCost(current.getCoordinate(), destinationNode.getCoordinate()));
-            //current.setFCost(current.calculateFCost());
+            current.setHCost(destinationNode);
+            current.setFCost(current.calculateFCost());
             for (Node neighbor: current.getNeighbors()) {
                 //Currently I am pruning a connection based on 30 mins walking time (We can later decide to prune based on total cost,
                 // What I mean by this, is if a trip take 2hours then prune)
                 int edgeTime = calculateCostQuery.movementCost(current, neighbor);
-                int cost = current.getGCost() + edgeTime;
-                if((edgeTime > 30) && (neighbor.getTransportType() == "w")) {
+                int cumulativeGCost = current.getGCost() + edgeTime;
+                //placeholder type because idk what you guys wanna do
+                if((edgeTime > 30) && (neighbor.getTransportType().equals("w"))) {
                 continue;
                 }
-
-                if (open.contains(neighbor) && cost < neighbor.getGCost()) {
+                if (open.contains(neighbor) && cumulativeGCost < neighbor.getGCost()) {
                     open.remove(neighbor);
                 }
-                if (closed.contains(neighbor) && cost < neighbor.getGCost()) {
+                if (closed.contains(neighbor) && cumulativeGCost < neighbor.getGCost()) {
                     closed.remove(neighbor);
                 }
                 if (!open.contains(neighbor) && !closed.contains(neighbor)) {
-                    neighbor.setGCost(cost);
+                    neighbor.setGCost(cumulativeGCost);
+                    neighbor.setHCost(destinationNode);
+                    neighbor.setFCost(neighbor.calculateFCost());
                     open.add(neighbor);
                     neighbor.setParent(current);
-
-                } 
+                }
             }
         }
     }

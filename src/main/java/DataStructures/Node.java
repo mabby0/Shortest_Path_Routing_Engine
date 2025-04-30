@@ -3,6 +3,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import Database.Queries.CalculateCostQuery;
 import Database.Queries.CoordinateQuery;
 import Helper.Calculator.WalkingCalculator;
 import lombok.Getter;
@@ -23,6 +24,7 @@ public class Node {
     private Coordinate coordinate;
     private CoordinateQuery coordinateQuery = new CoordinateQuery();
     private WalkingCalculator wCal = new WalkingCalculator();
+    private CalculateCostQuery calculateCostQuery = new CalculateCostQuery();
     private String transportType;
 
     public Node (int stopId, String tripId, LocalTime time){
@@ -31,6 +33,8 @@ public class Node {
         this.time = time;
         this.edges = new ArrayList<>();
         this.coordinate = coordinateQuery.getCoordinateByStopId(this.stopId);
+        this.gCost = Integer.MAX_VALUE;
+
     }
 
     /**
@@ -59,9 +63,24 @@ public class Node {
         
     }
 
-    public int getGCost(Node neighbor) {
-        this.gCost = calculateCostQuery
+    public void setGCost(Node neighbor) {
+        this.gCost = calculateCostQuery.movementCost(this, neighbor);
     }
+
+    public void setGCost (int gCost) {
+        this.gCost = gCost;
+    }
+
+    public void setHCost(Node destination) {
+        this.hCost = calculateHCost(this.getCoordinate(), destination.getCoordinate());
+    }
+    public int getHCost() {
+        return this.hCost;
+    }
+
+
+
+    public int getFCost(){}
 
     //CALCULATORS
     //Currently I've set our heuristic is set to an as the crow flies walking distance, needs some fine-tuning keep in mind
