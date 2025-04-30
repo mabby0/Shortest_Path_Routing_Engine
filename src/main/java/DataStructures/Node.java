@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import Database.Queries.CoordinateQuery;
+import Helper.Calculator.WalkingCalculator;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -21,6 +22,8 @@ public class Node {
     private List<Node> neighbors;
     private Coordinate coordinate;
     private CoordinateQuery coordinateQuery = new CoordinateQuery();
+    private WalkingCalculator wCal = new WalkingCalculator();
+    private String transportType;
 
     public Node (int stopId, String tripId, LocalTime time){
         this.stopId = stopId;
@@ -56,7 +59,17 @@ public class Node {
         
     }
 
-    private void calculateFCost() {
-        fCost = gCost + hCost;
+    public int getGCost(Node neighbor) {
+        this.gCost = calculateCostQuery
+    }
+
+    //CALCULATORS
+    //Currently I've set our heuristic is set to an as the crow flies walking distance, needs some fine-tuning keep in mind
+    public int calculateHCost(Coordinate currentNodeCoord, Coordinate destinationNodeCoord){
+        return(wCal.calculateTime(currentNodeCoord, destinationNodeCoord));
+    }
+
+    public int calculateFCost() {
+        return gCost + hCost;
     }
 }
