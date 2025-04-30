@@ -5,6 +5,7 @@ import java.time.LocalTime;
 import DataStructures.*;
 import Database.Queries.CalculateCostQuery;
 import Database.Queries.TripIdQuery;
+import Helper.Calculator.RadCalculator;
 import Helper.Calculator.WalkingCalculator;
 import lombok.Getter;
 
@@ -18,7 +19,6 @@ public class AStar {
     private List<Node> path;
     private int maximumTimeArrival;
     private TripIdQuery tripIdQuery = new TripIdQuery();
-    private WalkingCalculator wCal  = new WalkingCalculator();
 
     public AStar(Node startingNode, Node destinationNode, LocalTime startTime) {
         this.startingNode = startingNode;
