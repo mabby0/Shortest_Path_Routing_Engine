@@ -47,7 +47,7 @@ public class AStar {
                 // What I mean by this, is if a trip take 2hours then prune)
                 int edgeTime = calculateCostQuery.movementCost(current, neighbor);
                 int cumulativeGCost = current.getGCost() + edgeTime;
-                //placeholder type because idk what you guys wanna do
+
                 //I've also assumed walking nodes added to the graph have a negative id
                 if((edgeTime > 30) && (neighbor.getStopId() < 0)) {
                 continue;
