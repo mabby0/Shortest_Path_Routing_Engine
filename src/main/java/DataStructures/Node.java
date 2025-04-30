@@ -27,7 +27,6 @@ public class Node {
     private WalkingCalculator wCal = new WalkingCalculator();
     private RadCalculator rCal = new RadCalculator(30);
     private CalculateCostQuery calculateCostQuery = new CalculateCostQuery();
-    private String transportType;
 
     public Node (int stopId, String tripId, LocalTime time){
         this.stopId = stopId;
@@ -36,7 +35,6 @@ public class Node {
         this.edges = new ArrayList<>();
         this.coordinate = coordinateQuery.getCoordinateByStopId(this.stopId);
         this.gCost = Integer.MAX_VALUE;
-        this.transportType = ""; //QueryTransportType
     }
 
     /**
@@ -67,25 +65,7 @@ public class Node {
 
     public void generateNeighbors(){
         neighbors = new ArrayList<>();
-        //we'll get another node with the same ID but now you can walk from it
-        if (!this.transportType.equals("w")) {
-            Node walkingAlt = this;
-            walkingAlt.setTransportType("w");
-            neighbors.add(walkingAlt);
-        }
-        if(this.transportType.equals("w")){
-            //query for stops close by (we need something to check longitudes and latitudes)
-            //iterate through the query and do the check, if yes we add to the neighbours
-            List<Stop> queriedStops = new ArrayList<>();
-            for (Stop queriedStop : queriedStops){
-                if (rCal.checkIfWalkable(this.coordinate, queriedStop.getStopCoordinate())){
-                    //I've added random stuff here, for the tripId and time, this needs to be queried as well
-
-                    neighbors.add(new Node(queriedStop.getStopId(), this.tripId, this.time ));
-                }
-            }
-
-        }
+        //we'll get another node with the same ID but now you can walk from in
         
     }
 
