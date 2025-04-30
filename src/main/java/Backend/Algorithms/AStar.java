@@ -48,7 +48,8 @@ public class AStar {
                 int edgeTime = calculateCostQuery.movementCost(current, neighbor);
                 int cumulativeGCost = current.getGCost() + edgeTime;
                 //placeholder type because idk what you guys wanna do
-                if((edgeTime > 30) && (neighbor.getTransportType().equals("w"))) {
+                //I've also assumed walking nodes added to the graph have a negative id
+                if((edgeTime > 30) && (neighbor.getStopId() < 0)) {
                 continue;
                 }
                 if (open.contains(neighbor) && cumulativeGCost < neighbor.getGCost()) {

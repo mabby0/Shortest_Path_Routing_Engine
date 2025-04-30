@@ -65,17 +65,20 @@ public class Node {
 
     public void generateNeighbors(){
         neighbors = new ArrayList<>();
-        //we'll get another node with the same ID but now you can walk from in
-        //            //query for stops close by (we need something to check longitudes and latitudes)
-        //            //iterate through the query and do the check, if yes we add to the neighbours
-        //            List<Stop> queriedStops = new List<Stop>();
-        //            for (Stop queriedStop : queriedStops){
-        //                if (rCal.checkIfWalkable(this.coordinate, queriedStop.getStopCoordinate())){
-        //                    //I've added random stuff here, for the tripId and time, this needs to be queried as well
-        //
-        //                    neighbors.add(new Node(queriedStop.getStopId(), this.tripId, this.time ));
-        //                }
-        //            }
+
+        if(this.stopId <0){
+            //query for stops close by (we need something to check longitudes and latitudes)
+            //iterate through the query and do the check, if yes we add to the neighbours
+            List<Stop> queriedStops = new ArrayList<Stop>();
+            for (Stop queriedStop : queriedStops){
+                if (rCal.checkIfWalkable(this.coordinate, queriedStop.getStopCoordinate())){
+                    //I've added random stuff here, for the tripId and time, this needs to be queried as well
+                    neighbors.add(new Node(queriedStop.getStopId(), this.tripId, this.time ));
+                    //Logic to build an edge with the walking type
+                }
+            }
+
+        }
         
     }
 
