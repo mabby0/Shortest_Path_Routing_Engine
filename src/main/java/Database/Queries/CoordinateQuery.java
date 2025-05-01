@@ -1,20 +1,76 @@
 package Database.Queries;
 
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
 import DataStructures.Coordinate;
 
 public class CoordinateQuery extends DbQuery{
     public Coordinate getCoordinateByStopId(int stopId) {
-        return null;
-        //in stops query for long lat using stopid
-        //return
+        String sql = """
+            SELECT stop_lat, stop_lon
+            FROM stops
+            WHERE stop_id = ?
+            """;
         
+         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setInt(1, stopId);
+            var rs = pstmt.executeQuery();
+            Coordinate coordinate;
+            
+            while (rs.next()) {
+                double lat = rs.getInt("stop_lat");
+                double lon = rs.getInt("stop_lon");
+                coordinate = new Coordinate(lon, lat);
+                return coordinate;
+            }
+            
+
+        } catch (SQLException e) {
+            System.err.println("Error TripIdQuery: " + e.getMessage());
+        }
+
+        return null;
     }
 
-    //new method/class we give it a coordinate and it gets you stops to start with
-    //closest ones return
-    //the one we are there
+    public int getStopIdByCoordinate(Coordinate coordinate){
+        //TODO:/more a QUESTION do i just need to give the closest back, that we didn't visit yet?
+        //if not already in the open/closed list: then
 
+        //source for the select statement: https://alikhallad.com/how-to-find-closest-locations-using-coordinates-with-sql/
+        double lat = coordinate.getLatitude();
+        double lon = coordinate.getLongitude(); 
 
-
-    //
+        String sql = """
+            SELECT stop_id (
+                6371 *
+                acos(cos(radians(?)) * 
+                cos(radians(stop_lat)) * 
+                cos(radians(stop_lon) - 
+                radians(?)) + 
+                sin(radians(?)) * 
+                sin(radians(stop_lat)))
+                ) AS distance 
+            FROM stops
+            HAVING distance
+            LIMIT 20    
+            """;
+        
+            try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+                pstmt.setDouble(1, lat);
+                pstmt.setDouble(2, lon);
+                pstmt.setDouble(3, lat);
+                var rs = pstmt.executeQuery();
+                
+                while (rs.next()) {
+                    int stopId = rs.getInt("stop_id");
+                    //TODO: add something that only returns a coordinate that's not already been visitedif()
+                    return stopId;
+                }
+                
+            } catch (SQLException e) {
+                System.err.println("Error getIdByCoordinate: " + e.getMessage());
+            }
+        return 0;
+    }
 }
