@@ -10,7 +10,6 @@ public class TripIdQuery extends DbQuery{
     private List<String> trips = new ArrayList<>();
 
     public List<String> getTripId(int stopId, int startTime, int maximumTime) {
-    
       //calculate maximumtime: for now, we can pretend = 00:30:00 
       //?= prepared statements= objects -> see video form nimute 4 if needed: https://www.youtube.com/watch?v=0beocykXUag&ab_channel=LogicLambda
       //checkout this: https://www.sqlitetutorial.net/sqlite-java/select/ to undretsand terminology used
