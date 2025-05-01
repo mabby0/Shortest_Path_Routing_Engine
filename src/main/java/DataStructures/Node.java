@@ -67,9 +67,10 @@ public class Node {
     public void generateNeighbors(){
         this.neighbors = new ArrayList<>();
         if (this.stopId != 0) {
-            List<String> trips = tripIdQuery.getTripId(this.stopId, this.time, 30); // change 30 to a global constant
+            List<String> trips = tripIdQuery.getTripId(this.stopId, this.time, 300); // change 30 to a global constant
             for (String tripId: trips) {
                 Stop nextStop = sequenceQuery.getNextImmediateNeighbor(this.stopId,this.tripId);
+                System.err.println("next stop: " + nextStop.getStopId());
                 int totalMinutes = timeToMinutes(nextStop.getArrivalTime());
                 neighbors.add(new Node(nextStop.getStopId(), tripId, totalMinutes));
             }
