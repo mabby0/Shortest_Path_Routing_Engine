@@ -49,8 +49,8 @@ public class AStar {
                 int cumulativeGCost = current.getGCost() + edgeTime;
 
                 //I've also assumed walking nodes added to the graph have a negative id
-                if((edgeTime > 30) && (neighbor.getStopId() < 0)) {
-                continue;
+                if((edgeTime > 30) && (neighbor.getTripId().equals("0"))) {
+                    continue;
                 }
                 if (open.contains(neighbor) && cumulativeGCost < neighbor.getGCost()) {
                     open.remove(neighbor);

@@ -2,13 +2,15 @@ package Database.Queries;
 
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.sql.Time;
 
+import DataStructures.Stop;
 
-public class sequenceQuery extends DbQuery{
+public class SequenceQuery extends DbQuery{
     //get neighbors class/method
-    public int getNextImmediateNeighbor(int stopId, String tripId){
+    public Stop getNextImmediateNeighbor(int stopId, String tripId){
          String sql = """
-            SELECT stop_id
+            SELECT stop_id, arrival_time
             FROM stop_times
             WHERE trip_id = ? AND stop_sequence = 
                 (SELECT stop_sequence +1 
@@ -25,7 +27,8 @@ public class sequenceQuery extends DbQuery{
             
             while (rs.next()) {
                 int stopIdNeighbor = rs.getInt("stop_id");
-                return stopIdNeighbor;
+                Time arrivalTime = rs.getTime("arrival_time");
+                return new Stop(stopIdNeighbor, arrivalTime);
             }
             
 
@@ -33,6 +36,6 @@ public class sequenceQuery extends DbQuery{
             System.err.println("Error TripIdQuery: " + e.getMessage());
         }
 
-        return 0;
+        return null;
     }
 }

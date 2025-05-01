@@ -1,21 +1,24 @@
 package DataStructures;
+import java.sql.Time;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import Database.Queries.CalculateCostQuery;
 import Database.Queries.CoordinateQuery;
+import Database.Queries.SequenceQuery;
+import Database.Queries.TripIdQuery;
+import Database.Queries.sequenceQuery;
 import Helper.Calculator.RadCalculator;
 import Helper.Calculator.WalkingCalculator;
 import lombok.Getter;
 import lombok.Setter;
-
 @Getter
 @Setter
 public class Node {
     private int stopId;
     private String tripId;
-    private LocalTime time;
+    private int time;
     private List<Edge> edges;
     private Node parent;
     private int gCost;
@@ -27,8 +30,10 @@ public class Node {
     private WalkingCalculator wCal = new WalkingCalculator();
     private RadCalculator rCal = new RadCalculator(30);
     private CalculateCostQuery calculateCostQuery = new CalculateCostQuery();
+    private SequenceQuery sequenceQuery = new SequenceQuery();
+    private TripIdQuery tripIdQuery = new TripIdQuery();
 
-    public Node (int stopId, String tripId, LocalTime time){
+    public Node (int stopId, String tripId, int time){
         this.stopId = stopId;
         this.tripId = tripId;
         this.time = time;
@@ -43,16 +48,12 @@ public class Node {
      * @param tripId
      * @param time
      */
-    public Node (Coordinate coordinate, LocalTime time){
+    public Node (Coordinate coordinate, int time){
         this.stopId = 0;
         this.tripId = "0";
         this.time = time;
         this.coordinate = coordinate;
         this.edges = new ArrayList<>();
-    }
-
-    public Coordinate getCoordFromNode(){
-        return coordinateQuery.getCoordinateByStopId(this.stopId);
     }
 
     public List<Node> getNeighbors() {
@@ -62,24 +63,26 @@ public class Node {
         }
         return neighbors;
     }
-
+    // walking node
+    // node continue trip
+    // transfer node
+    // walk from current to destination
     public void generateNeighbors(){
         neighbors = new ArrayList<>();
-
-        if(this.stopId <0){
-            //query for stops close by (we need something to check longitudes and latitudes)
-            //iterate through the query and do the check, if yes we add to the neighbours
-            List<Stop> queriedStops = new ArrayList<Stop>();
-            for (Stop queriedStop : queriedStops){
-                if (rCal.checkIfWalkable(this.coordinate, queriedStop.getStopCoordinate())){
-                    //I've added random stuff here, for the tripId and time, this needs to be queried as well
-                    neighbors.add(new Node(queriedStop.getStopId(), this.tripId, this.time ));
-                    //Logic to build an edge with the walking type
-                }
+        if (this.stopId != 0) {
+            List<String> trips = tripIdQuery.getTripId(this.stopId, this.time, 30); // change 30 to a global constant
+            for (String tripId: trips) {
+                Stop nextStop = sequenceQuery.getNextImmediateNeighbor(this.stopId,this.tripId);
+                int totalMinutes = timeToMinutes(nextStop.getArrivalTime());
+                neighbors.add(new Node(nextStop.getStopId(), tripId, totalMinutes));
             }
-
         }
-        
+        List<Node> nodesFromWalking = 
+        // List<Node> nodes_from_walking get nodes from walking
+        // for each node in nodes_from_walking -> neighbors.add(node)
+        // if we can walk to destination: neighbor.add(new Node)
+        int neighborStopId = sequenceQuery.getNextImmediateNeighbor(this.stopId, this.tripId);
+
     }
 
     public void setGCost(Node neighbor) {
@@ -105,5 +108,11 @@ public class Node {
 
     public int calculateFCost() {
         return gCost + hCost;
+    }
+
+    public int timeToMinutes(Time time) {
+        int hours = time.getHours();
+        int minutes = time.getMinutes();
+        return hours * 60 + minutes;
     }
 }
