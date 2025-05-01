@@ -62,7 +62,7 @@ public class Engine {
     public List<Node> calculateTrip(Coordinate startingCoordinate, Coordinate destinationCoordinate, LocalTime startTime){
         int startTimeMinutes = startTime.getMinute();
         Node startingNode = new Node(startingCoordinate, startTimeMinutes);
-        Node finalDestinationNode = new Node(destinationCoordinate, LocalTime.MAX);
+        Node finalDestinationNode = new Node(destinationCoordinate, 3000);
         AStar aStar = new AStar(startingNode, finalDestinationNode, startTimeMinutes);
         return aStar.getPath();
     }

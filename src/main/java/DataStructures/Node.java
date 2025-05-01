@@ -1,6 +1,5 @@
 package DataStructures;
 import java.sql.Time;
-import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -8,7 +7,7 @@ import Database.Queries.CalculateCostQuery;
 import Database.Queries.CoordinateQuery;
 import Database.Queries.SequenceQuery;
 import Database.Queries.TripIdQuery;
-import Database.Queries.sequenceQuery;
+import Database.Queries.WalkToStopQuery;
 import Helper.Calculator.RadCalculator;
 import Helper.Calculator.WalkingCalculator;
 import lombok.Getter;
@@ -24,7 +23,7 @@ public class Node {
     private int gCost;
     private int hCost;
     private int fCost;
-    private List<Node> neighbors;
+    private List<Node> neighbors = new ArrayList<>();
     private Coordinate coordinate;
     private CoordinateQuery coordinateQuery = new CoordinateQuery();
     private WalkingCalculator wCal = new WalkingCalculator();
@@ -32,6 +31,7 @@ public class Node {
     private CalculateCostQuery calculateCostQuery = new CalculateCostQuery();
     private SequenceQuery sequenceQuery = new SequenceQuery();
     private TripIdQuery tripIdQuery = new TripIdQuery();
+    private WalkToStopQuery walkToStopQuery = new WalkToStopQuery();
 
     public Node (int stopId, String tripId, int time){
         this.stopId = stopId;
@@ -57,18 +57,15 @@ public class Node {
     }
 
     public List<Node> getNeighbors() {
-        if (neighbors == null) {
+        if (this.neighbors == null) {
             generateNeighbors();
-            return neighbors;
+            return this.neighbors;
         }
-        return neighbors;
+        return this.neighbors;
     }
-    // walking node
-    // node continue trip
-    // transfer node
-    // walk from current to destination
+
     public void generateNeighbors(){
-        neighbors = new ArrayList<>();
+        this.neighbors = new ArrayList<>();
         if (this.stopId != 0) {
             List<String> trips = tripIdQuery.getTripId(this.stopId, this.time, 30); // change 30 to a global constant
             for (String tripId: trips) {
@@ -77,12 +74,10 @@ public class Node {
                 neighbors.add(new Node(nextStop.getStopId(), tripId, totalMinutes));
             }
         }
-        List<Node> nodesFromWalking = 
-        // List<Node> nodes_from_walking get nodes from walking
-        // for each node in nodes_from_walking -> neighbors.add(node)
-        // if we can walk to destination: neighbor.add(new Node)
-        int neighborStopId = sequenceQuery.getNextImmediateNeighbor(this.stopId, this.tripId);
-
+        List<Node> nodesFromWalking = walkToStopQuery.queryWalkStops(this);
+        for (Node node: nodesFromWalking) {
+            neighbors.add(node);
+        }
     }
 
     public void setGCost(Node neighbor) {
@@ -94,10 +89,15 @@ public class Node {
     }
 
     public void setHCost(Node destination) {
-        this.hCost = calculateHCost(this.getCoordinate(), destination.getCoordinate());
+        this.hCost = calculateHCost(this.coordinate, destination.getCoordinate());
     }
     public int getHCost() {
         return this.hCost;
+    }
+
+    public void addNeighbor(Node node) {
+
+        this.neighbors.add(node);
     }
 
     //CALCULATORS

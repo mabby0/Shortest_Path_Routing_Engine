@@ -1,31 +1,19 @@
 package Database.Queries;
 
-import Database.*;
 import DataStructures.*;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-
-public abstract class WalkToStopQuery {
-    // hard-coding our already existing helsinki db path. Change this for loading generic gtfs data
-    protected Connection connection = Database.getDbConnection("helsinki");
-    protected ResultSet resultSet;
-    protected PreparedStatement statement;
-
-    //avoid hardcoding part
-    //so we can use it better
+public class WalkToStopQuery extends DbQuery{
 
     public List<Node> queryWalkStops(Node node){
         List<Node> nearbyNodes = new ArrayList<>();
-        Coordinate coord = node.getcoordinate();
+        Coordinate coord = node.getCoordinate();
         double lat = coord.getLatitude();
         double lon = coord.getLongitude();
 
-        int departMinutes = node.gettime();
+        int departMinutes = node.getTime();
         int timePlus30 = departMinutes + 30;
 
         LocalTime departTime = LocalTime.of(departMinutes / 60, departMinutes % 60);
