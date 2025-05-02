@@ -11,6 +11,7 @@ public class Database {
     }
 
     public static Connection getDbConnection(String dbPath) {
+        if (dbPath == null) dbPath = "helsinki";
         if (instance == null) {
             instance = new GtfsLoader(dbPath).loadGtfsFolder();
         }

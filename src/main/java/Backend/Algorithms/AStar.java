@@ -14,6 +14,7 @@ public class AStar {
     private Node startingNode;
     private Node destinationNode;
     private int startTime;
+    private int fastestTime;
     private PriorityQueue<Node> open = new PriorityQueue<>(Comparator.comparingInt(Node::getFCost));
     private List<Node> closed = new ArrayList<>();
     private List<Node> path;
@@ -26,10 +27,16 @@ public class AStar {
         Node startingNode = new Node(new Coordinate(60.158541, 24.933045), 462);
         Node destinationNode = new Node(new Coordinate(60.174084, 24.954763), 0);
         AStar a = new AStar(startingNode, destinationNode, 462);
-        for(Node node: a.getPath()) {
-            Coordinate coordinate = node.getCoordinate();
-            System.err.println(coordinate.getLatitude() + ", " + coordinate.getLongitude());
-        }
+        // a.run();
+        // for(Node node: a.getPath()) {
+        //     Coordinate coordinate = node.getCoordinate();
+        //     System.err.println(coordinate.getLatitude() + ", " + coordinate.getLongitude());
+        // }
+
+        startingNode = new Node(new Coordinate(60.164750, 24.933773), 460);
+        destinationNode = new Node(new Coordinate(60.166163, 24.937927), 0);
+        a = new AStar(startingNode, destinationNode, 460);
+        a.run();
     }
 
     public AStar(Node startingNode, Node destinationNode, int startTime) {
@@ -42,6 +49,9 @@ public class AStar {
         this.startingNode.setGCost(0);
         this.startingNode.setFCost(this.startingNode.calculateFCost());
         open.add(this.startingNode);
+    }
+
+    public void run() {
         calculatePath();
         retracePath(this.startingNode, this.destinationNode);
     }
@@ -85,9 +95,9 @@ public class AStar {
                     neighbor.setParent(current);
                 }
             }
-
             System.err.println("closed array size: " + closed.size());
             System.err.println("open array size: " + open.size());
+            System.err.println("smallest H cost" + open.peek().getHCost());
         }
     }
 
