@@ -4,11 +4,17 @@ import Database.*;
 
 import java.io.*;
 import java.sql.Connection;
+import java.time.LocalTime;
+import java.util.List;
 import java.util.Map;
 
 import com.leastfixedpoint.json.JSONReader;
 import com.leastfixedpoint.json.JSONSyntaxError;
 import com.leastfixedpoint.json.JSONWriter;
+
+import Backend.Algorithms.AStar;
+import DataStructures.Coordinate;
+import DataStructures.Node;
 
 public class Engine {
     private JSONReader requestReader = new JSONReader(new InputStreamReader(System.in));
@@ -51,6 +57,14 @@ public class Engine {
 
             sendError("Bad request");
         }
+    }
+
+    public List<Node> calculateTrip(Coordinate startingCoordinate, Coordinate destinationCoordinate, LocalTime startTime){
+        int startTimeMinutes = startTime.getMinute();
+        Node startingNode = new Node(startingCoordinate, startTimeMinutes);
+        Node finalDestinationNode = new Node(destinationCoordinate, 3000);
+        AStar aStar = new AStar(startingNode, finalDestinationNode, startTimeMinutes);
+        return aStar.getPath();
     }
 
     private void sendOk(Object value) throws IOException {

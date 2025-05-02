@@ -2,6 +2,7 @@ package Database;
 
 import java.io.*;
 import java.sql.*;
+import java.util.*;
 
 /**
  * The GtfsLoader class is responsible for loading GTFS data
@@ -11,6 +12,41 @@ import java.sql.*;
 public class GtfsLoader {
     private String folderPath;
     private String folderName;
+    private static final Map<String, String> fieldTypes = new HashMap<>();
+    private static final List<String> tableNames = new ArrayList<>();
+
+    static {
+        tableNames.add("stops");
+        tableNames.add("stop_times");
+        tableNames.add("routes");
+        tableNames.add("trips");
+        tableNames.add("shapes");
+    }
+
+    static {
+        //I've split these by fieldname : key // Type
+        fieldTypes.put("route_id", "TEXT");
+        fieldTypes.put("service_id", "TEXT");
+        fieldTypes.put("agency_id", "TEXT");
+        fieldTypes.put("route_short_name", "TEXT");
+        fieldTypes.put("route_long_name", "TEXT");
+        fieldTypes.put("route_desc", "TEXT");
+        fieldTypes.put("route_type", "INTEGER");
+        fieldTypes.put("trip_id", "TEXT");
+        fieldTypes.put("stop_id", "INTEGER");
+        fieldTypes.put("stop_sequence", "INTEGER");
+        fieldTypes.put("stop_lat", "REAL");
+        fieldTypes.put("stop_lon", "REAL");
+        fieldTypes.put("stop_name", "TEXT");
+        fieldTypes.put("arrival_time", "TEXT");
+        fieldTypes.put("departure_time", "TEXT");
+        fieldTypes.put("shape_seg_id", "TEXT");
+        fieldTypes.put("shape_id", "TEXT");
+        fieldTypes.put("shape_lat", "REAL");
+        fieldTypes.put("shape_lon", "REAL");
+        fieldTypes.put("shape_sequence", "INTEGER");
+
+    }
 
     public GtfsLoader(String folderPath) {
         this.folderPath = folderPath;
@@ -54,6 +90,7 @@ public class GtfsLoader {
             File[] listOfFiles = getTxtFilesFromFolder();
             if (listOfFiles != null) {
                 for (File file : listOfFiles) {
+
                     createTable(connection, file);
                 }
             }
@@ -66,7 +103,8 @@ public class GtfsLoader {
 
     private File[] getTxtFilesFromFolder() {
         File folder = new File(folderPath);
-        return folder.listFiles((dir, name) -> name.endsWith(".txt"));
+        //now pulling out only the tables we use
+        return folder.listFiles((_, name) -> name.endsWith(".txt") && (tableNames.contains(name.toLowerCase().substring(0, name.toLowerCase().indexOf(".")))));
     }
 
     private void createTable(Connection connection, File file) {
@@ -85,7 +123,12 @@ public class GtfsLoader {
 
     private String getTableNameFromFile(File file) {
         String fileName = file.getName();
+        if (tableNames.contains(fileName.substring(0, fileName.indexOf(".")))) {
         return fileName.substring(0, fileName.indexOf("."));
+        }
+        else {
+            return null;
+        }
     }
 
     private String[] getColumnsFromHeader(BufferedReader br, File file) throws IOException {
@@ -96,21 +139,27 @@ public class GtfsLoader {
         }
         return headerLine.split(",");
     }
-
+// now will write the db with a specific type and default to strings if we have not specified in the map :)
     private void createTableInDatabase(Connection connection, String tableName, String[] columns) throws SQLException {
-        StringBuilder createTableSQL = new StringBuilder("CREATE TABLE IF NOT EXISTS " + tableName + " (");
-        for (int i = 0; i < columns.length; i++) {
-            createTableSQL.append(columns[i]).append(" TEXT");
-            if (i < columns.length - 1) {
-                createTableSQL.append(", ");
+            StringBuilder createTableSQL = new StringBuilder("CREATE TABLE IF NOT EXISTS " + tableName + " (");
+            for (int i = 0; i < columns.length; i++) {
+                if (fieldTypes.containsKey(columns[i])){
+                    String type = fieldTypes.get(columns[i]);
+                    createTableSQL.append(columns[i]).append(" "+ type);
+                }
+                else{
+                    createTableSQL.append(columns[i]).append(" TEXT");
+                }
+                if (i < columns.length - 1) {
+                    createTableSQL.append(", ");
+                }
             }
-        }
-        createTableSQL.append(");");
+            createTableSQL.append(");");
 
-        try (Statement stmt = connection.createStatement()) {
-            stmt.execute(createTableSQL.toString());
-            System.err.println("Table '" + tableName + "' has been created.");
-        }
+            try (Statement stmt = connection.createStatement()) {
+                stmt.execute(createTableSQL.toString());
+                System.err.println("Table '" + tableName + "' has been created.");
+            }
     }
 
     private void insertDataIntoTable(Connection connection, String tableName, String[] columns, BufferedReader br, File file) throws SQLException, IOException {
