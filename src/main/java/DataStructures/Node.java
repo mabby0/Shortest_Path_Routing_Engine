@@ -23,7 +23,7 @@ public class Node {
     private int gCost;
     private int hCost;
     private int fCost;
-    private List<Node> neighbors = new ArrayList<>();
+    private List<Node> neighbors;
     private Coordinate coordinate;
     private CoordinateQuery coordinateQuery = new CoordinateQuery();
     private WalkingCalculator wCal = new WalkingCalculator();
@@ -56,18 +56,15 @@ public class Node {
         this.edges = new ArrayList<>();
     }
 
-    public List<Node> getNeighbors() {
-        if (this.neighbors == null) {
-            generateNeighbors();
-            return this.neighbors;
+    public List<Node> generateNeighbors(){
+        neighbors = new ArrayList<>();
+        System.err.println("generating neighbors");
+        if (this.neighbors.size() > 1 || this.neighbors == null) {
+            this.neighbors = new ArrayList<>();
         }
-        return this.neighbors;
-    }
-
-    public void generateNeighbors(){
-        this.neighbors = new ArrayList<>();
         if (this.stopId != 0) {
-            List<String> trips = tripIdQuery.getTripId(this.stopId, this.time, 300); // change 30 to a global constant
+            List<String> trips = tripIdQuery.getTripIdd(this.stopId, this.time, 300); // change 30 to a global constant
+            System.err.println("trips size: " + trips.size()); 
             for (String tripId: trips) {
                 Stop nextStop = sequenceQuery.getNextImmediateNeighbor(this.stopId,this.tripId);
                 System.err.println("next stop: " + nextStop.getStopId());
@@ -76,9 +73,11 @@ public class Node {
             }
         }
         List<Node> nodesFromWalking = walkToStopQuery.queryWalkStops(this);
+        System.err.println("nodesFromWalking" + nodesFromWalking.size()); 
         for (Node node: nodesFromWalking) {
             neighbors.add(node);
         }
+        return neighbors;
     }
 
     public void setGCost(Node neighbor) {
@@ -97,7 +96,9 @@ public class Node {
     }
 
     public void addNeighbor(Node node) {
-
+        if (this.neighbors == null) {
+            neighbors = new ArrayList<>();
+        }
         this.neighbors.add(node);
     }
 

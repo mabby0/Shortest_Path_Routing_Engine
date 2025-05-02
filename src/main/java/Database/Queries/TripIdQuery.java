@@ -1,15 +1,14 @@
 package Database.Queries;
 
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Time;
 import java.util.ArrayList;
 import java.util.List;
 
 public class TripIdQuery extends DbQuery{
-    private List<String> trips = new ArrayList<>();
+    private List<String> trips;
 
-    public List<String> getTripId(int stopId, int startTime, int maximumTime) {
+    public List<String> getTripIdd(int stopId, int startTime, int maximumTime) {
       //calculate maximumtime: for now, we can pretend = 00:30:00 
       //?= prepared statements= objects -> see video form nimute 4 if needed: https://www.youtube.com/watch?v=0beocykXUag&ab_channel=LogicLambda
       //checkout this: https://www.sqlitetutorial.net/sqlite-java/select/ to undretsand terminology used
@@ -21,15 +20,18 @@ public class TripIdQuery extends DbQuery{
             AND departure_time <= ?
             ORDER BY departure_time
             """;
-        
-        Time timeUntil = new Time((maximumTime + startTime) * 60L * 1000);
-        Time startSearch = new Time(startTime * 60L * 1000);
+        trips = new ArrayList<>();
 
-        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
-            pstmt.setInt(1, stopId);
-            pstmt.setTime(2, startSearch);
-            pstmt.setTime(3, timeUntil);
-            var rs = pstmt.executeQuery();
+        try {
+            statement = connection.prepareStatement(sql);
+            Time timeUntil = new Time((maximumTime + startTime) * 60L * 1000);
+            Time startSearch = new Time(startTime * 60L * 1000);
+            System.err.println("time until: " + timeUntil);
+            System.err.println("time to string" + timeUntil.toString());
+            statement.setInt(1, stopId);
+            statement.setTime(2, startSearch);
+            statement.setTime(3, timeUntil);
+            var rs = statement.executeQuery();
 
             while (rs.next()) {
                 trips.add(rs.getString("trip_id"));
