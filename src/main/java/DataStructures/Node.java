@@ -58,12 +58,13 @@ public class Node {
 
     public List<Node> generateNeighbors(){
         neighbors = new ArrayList<>();
-        System.err.println("generating neighbors");
+        System.err.println("Generating neighbors...");
         if (this.neighbors.size() > 1 || this.neighbors == null) {
             this.neighbors = new ArrayList<>();
         }
         if (this.stopId != 0) {
-            List<String> trips = tripIdQuery.getTripIdd(this.stopId, this.time, 300); // change 30 to a global constant
+            System.err.println("Generating neighbors from current node to other stops");
+            List<String> trips = tripIdQuery.getTripId(this.stopId, this.time, 15); // change 30 to a global constant
             System.err.println("trips size: " + trips.size()); 
             for (String tripId: trips) {
                 Stop nextStop = sequenceQuery.getNextImmediateNeighbor(this.stopId,this.tripId);
@@ -73,10 +74,11 @@ public class Node {
             }
         }
         List<Node> nodesFromWalking = walkToStopQuery.queryWalkStops(this);
-        System.err.println("nodesFromWalking" + nodesFromWalking.size()); 
+        System.err.println("Number of nodes that we are willing to walk to from current node: " + nodesFromWalking.size()); 
         for (Node node: nodesFromWalking) {
             neighbors.add(node);
         }
+        System.err.println("Number of neighbors to the current node: " + neighbors.size());
         return neighbors;
     }
 

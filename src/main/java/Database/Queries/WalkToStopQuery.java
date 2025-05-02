@@ -14,7 +14,7 @@ public class WalkToStopQuery extends DbQuery{
         double lon = coord.getLongitude();
 
         int departMinutes = node.getTime();
-        int timePlus30 = departMinutes + 30;
+        int timePlus30 = departMinutes + 15;
 
         LocalTime departTime = LocalTime.of(departMinutes / 60, departMinutes % 60);
         LocalTime endTime = LocalTime.of(timePlus30 / 60 % 24, timePlus30 % 60);
@@ -32,7 +32,7 @@ public class WalkToStopQuery extends DbQuery{
                         cos(radians(s.stop_lon) - radians(?)) +
                         sin(radians(?)) * sin(radians(s.stop_lat))
                     )
-                ) <= 2500
+                ) <= 75
                 AND time(st.departure_time) BETWEEN time(?) AND time(?)
                 ORDER BY st.departure_time;
                 """;

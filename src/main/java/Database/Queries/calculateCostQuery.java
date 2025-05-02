@@ -24,8 +24,7 @@ public class CalculateCostQuery extends DbQuery{
             System.err.println("current: " + current.getStopId() + ", " + current.getTripId());
             pstmt.setInt(1, neighbor.getStopId());
             pstmt.setString(2, neighbor.getTripId());
-            // pstmt.setInt(1, 1050417);
-            // pstmt.setString(2, "1001_20250319_Ke_1_0547");
+
             resultSet = pstmt.executeQuery();
             
             while (resultSet.next()) {

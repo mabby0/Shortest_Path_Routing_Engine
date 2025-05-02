@@ -58,7 +58,8 @@ public class AStar {
             if (walkingCalculator.calculateTime(current.getCoordinate(), destinationNode.getCoordinate()) < 30) {
                 current.addNeighbor(destinationNode);
             }
-            for (Node neighbor: current.getNeighbors()) {
+            System.err.println("Processing node: " + current.getStopId() + ", " + current.getTripId());
+            for (Node neighbor: current.generateNeighbors()) {
                 System.err.println("current H cost: " + current.getHCost());
 
                 //Currently I am pruning a connection based on 30 mins walking time (We can later decide to prune based on total cost,

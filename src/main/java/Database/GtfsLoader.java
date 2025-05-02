@@ -38,8 +38,8 @@ public class GtfsLoader {
         fieldTypes.put("stop_lat", "REAL");
         fieldTypes.put("stop_lon", "REAL");
         fieldTypes.put("stop_name", "TEXT");
-        fieldTypes.put("arrival_time", "TIME");
-        fieldTypes.put("departure_time", "TIME");
+        fieldTypes.put("arrival_time", "TEXT");
+        fieldTypes.put("departure_time", "TEXT");
         fieldTypes.put("shape_seg_id", "TEXT");
         fieldTypes.put("shape_id", "TEXT");
         fieldTypes.put("shape_lat", "REAL");
