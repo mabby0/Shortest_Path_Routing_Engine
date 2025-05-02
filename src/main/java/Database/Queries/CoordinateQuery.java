@@ -19,9 +19,9 @@ public class CoordinateQuery extends DbQuery{
             Coordinate coordinate;
             
             while (rs.next()) {
-                double lat = rs.getInt("stop_lat");
-                double lon = rs.getInt("stop_lon");
-                coordinate = new Coordinate(lon, lat);
+                double lat = rs.getDouble("stop_lat");
+                double lon = rs.getDouble("stop_lon");
+                coordinate = new Coordinate(lat, lon);
                 return coordinate;
             }
             
