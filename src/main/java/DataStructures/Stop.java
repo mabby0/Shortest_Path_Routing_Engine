@@ -8,7 +8,7 @@ public class Stop {
     private int stopId;
     private String stopName;
     private Coordinate stopCoordinate;
-    private Time arrivalTime;
+    private String arrivalTime;
 
     public Stop(int stopId, String stopName, Coordinate stopCoordinate) {
         this.stopId = stopId;
@@ -16,12 +16,8 @@ public class Stop {
         this.stopCoordinate = stopCoordinate;
     }
 
-    public Stop(int stopId, Time arrivalTime) {
+    public Stop(int stopId, String arrivalTime) {
         this.stopId = stopId;
         this.arrivalTime = arrivalTime;
-    }
-
-    public int getStopId(){
-        return this.stopId;
     }
 }

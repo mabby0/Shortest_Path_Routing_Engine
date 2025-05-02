@@ -85,6 +85,9 @@ public class AStar {
                     neighbor.setParent(current);
                 }
             }
+
+            System.err.println("closed array size: " + closed.size());
+            System.err.println("open array size: " + open.size());
         }
     }
 

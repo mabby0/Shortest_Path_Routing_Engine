@@ -68,6 +68,7 @@ public class Node {
             System.err.println("trips size: " + trips.size()); 
             for (String tripId: trips) {
                 Stop nextStop = sequenceQuery.getNextImmediateNeighbor(this.stopId,this.tripId);
+                if (nextStop == null) continue;
                 System.err.println("next stop: " + nextStop.getStopId());
                 int totalMinutes = timeToMinutes(nextStop.getArrivalTime());
                 neighbors.add(new Node(nextStop.getStopId(), tripId, totalMinutes));
@@ -114,9 +115,10 @@ public class Node {
         return gCost + hCost;
     }
 
-    public int timeToMinutes(Time time) {
-        int hours = time.getHours();
-        int minutes = time.getMinutes();
+    public int timeToMinutes(String time) {
+        String[] parts = time.split(":");
+        int hours = Integer.parseInt(parts[0]);
+        int minutes = Integer.parseInt(parts[1]);
         return hours * 60 + minutes;
     }
 }

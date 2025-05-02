@@ -2,7 +2,6 @@ package Database.Queries;
 
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.sql.Time;
 
 import DataStructures.Stop;
 
@@ -27,7 +26,8 @@ public class SequenceQuery extends DbQuery{
             
             while (rs.next()) {
                 int stopIdNeighbor = rs.getInt("stop_id");
-                Time arrivalTime = rs.getTime("arrival_time");
+                String arrivalTime = rs.getString("arrival_time");
+                System.err.println("inside sequence query, stopIdNeighbor: " + stopIdNeighbor +  " arrival time: " + arrivalTime);
                 return new Stop(stopIdNeighbor, arrivalTime);
             }
             
