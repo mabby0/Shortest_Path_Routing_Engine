@@ -1,13 +1,9 @@
 package DataStructures;
-import java.util.*;
 
-import Database.Queries.CalculateCostQuery;
-import Database.Queries.CoordinateQuery;
-import Database.Queries.SequenceQuery;
-import Database.Queries.TripIdQuery;
-import Database.Queries.WalkToStopQuery;
-import Helper.Calculator.RadCalculator;
-import Helper.Calculator.WalkingCalculator;
+import java.util.*;
+import Database.Queries.*;
+import Helper.Calculator.*;
+
 import lombok.Getter;
 import lombok.Setter;
 @Getter
@@ -113,8 +109,6 @@ public class Node {
         System.err.println("Total neighbors: " + neighbors.size());
         return neighbors;
     }
-
-
 
     public void setGCost(Node neighbor) {
         this.gCost = calculateCostQuery.movementCost(this, neighbor);
