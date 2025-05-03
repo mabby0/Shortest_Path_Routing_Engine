@@ -4,7 +4,6 @@ import javafx.scene.control.Label;
 import javafx.scene.text.Font;
 import javafx.scene.paint.Color;
 import javafx.scene.layout.HBox;
-import UI.Config.UIConfig;
 import javafx.geometry.Pos;
 
 public class TemperatureDisplay {

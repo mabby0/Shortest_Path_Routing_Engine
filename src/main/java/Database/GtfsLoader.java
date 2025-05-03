@@ -92,15 +92,34 @@ public class GtfsLoader {
             File[] listOfFiles = getTxtFilesFromFolder();
             if (listOfFiles != null) {
                 for (File file : listOfFiles) {
-
                     createTable(connection, file);
                 }
             }
+
+            createIndexes(connection);
+
             return connection;
         } catch (SQLException e) {
             System.err.println("Error while creating database: " + e.getMessage());
         }
         return null;
+    }
+
+    private void createIndexes(Connection connection) {
+        String[] indexSQLs = {
+            "CREATE INDEX IF NOT EXISTS index_StopTimes_On_StopId_And_DepartureTime ON stop_times (stop_id, departure_time);",
+            "CREATE INDEX IF NOT EXISTS index_StopTimes_On_ripId_And_StopSequence ON stop_times (trip_id, stop_sequence);",
+            "CREATE INDEX IF NOT EXISTS idx_Stops_On_lat_lon ON stops (stop_lat, stop_lon);"
+        };
+
+        try (Statement stmt = connection.createStatement()) {
+            for (String sql : indexSQLs) {
+                stmt.execute(sql);
+                System.err.println("Index created: " + sql);
+            }
+        } catch (SQLException e) {
+            System.err.println("Error creating indexes: " + e.getMessage());
+        }
     }
 
     private File[] getTxtFilesFromFolder() {
