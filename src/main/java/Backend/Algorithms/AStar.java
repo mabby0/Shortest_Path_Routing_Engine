@@ -1,12 +1,10 @@
 package Backend.Algorithms;
-import java.util.*;
-import java.sql.Connection;
 
+import java.util.*;
 import DataStructures.*;
-import Database.Database;
-import Database.Queries.CalculateCostQuery;
-import Database.Queries.TripIdQuery;
-import Helper.Calculator.WalkingCalculator;
+import Database.Queries.*;
+import Helper.Calculator.*;
+
 import lombok.Getter;
 
 @Getter
@@ -14,6 +12,7 @@ public class AStar {
     private Node startingNode;
     private Node destinationNode;
     private int startTime;
+    private int tripTime;
     private PriorityQueue<Node> open = new PriorityQueue<>(Comparator.comparingInt(Node::getFCost));
     private List<Node> closed = new ArrayList<>();
     private List<Node> path;
@@ -22,14 +21,18 @@ public class AStar {
     private int threshold;
 
     public static void main(String[] args) {
-        Connection connection = Database.getDbConnection("helsinki");
-        Node startingNode = new Node(new Coordinate(60.158541, 24.933045), 462);
-        Node destinationNode = new Node(new Coordinate(60.174084, 24.954763), 0);
-        AStar a = new AStar(startingNode, destinationNode, 462);
+        Node startingNode = new Node(new Coordinate(60.186657, 24.962632), 660);
+        Node destinationNode = new Node(new Coordinate(60.151571, 24.926431), 0);
+
+        AStar a = new AStar(startingNode, destinationNode, 660);
         for (Node node : a.getPath()) {
             Coordinate coordinate = node.getCoordinate();
             System.err.println(coordinate.getLatitude() + ", " + coordinate.getLongitude());
+            System.err.println("current gCost: " + node.getGCost());
+            System.err.println("time at destination: " + node.getDateTime());
         }
+        System.err.println("final time: " + a.getTripTime() + " minutes");
+
     }
 
     public AStar(Node startingNode, Node destinationNode, int startTime) {
@@ -113,6 +116,14 @@ public class AStar {
     private void retracePath (Node startNode, Node destinationNode){
         path = new ArrayList<>();
         Node currentNode = destinationNode;
+         if (currentNode.getParent() == null) { // edge case when we walk from start to destination without taking public transit
+            tripTime = startNode.getHCost();
+            path.add(startNode);
+            path.add(destinationNode);
+            return;  
+        }
+        tripTime = currentNode.getGCost();
+        currentNode.setDateTime(tripTime + startTime);
         while (currentNode != startNode) {
             path.add(currentNode);
             currentNode = currentNode.getParent();

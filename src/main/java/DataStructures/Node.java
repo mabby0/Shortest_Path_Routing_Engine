@@ -1,5 +1,4 @@
 package DataStructures;
-import java.sql.Time;
 import java.util.*;
 
 import Database.Queries.CalculateCostQuery;
@@ -17,6 +16,7 @@ public class Node {
     private int stopId;
     private String tripId;
     private int time;
+    private String dateTime;
     private List<Edge> edges;
     private Node parent;
     private int gCost;
@@ -153,5 +153,24 @@ public class Node {
         int hours = Integer.parseInt(parts[0]);
         int minutes = Integer.parseInt(parts[1]);
         return hours * 60 + minutes;
+    }
+
+    private String minuteToString(int minutes) {
+        String s = "";
+        String hours = String.valueOf(minutes / 60);
+        String newMinutes = String.valueOf(minutes % 60);
+        if (Integer.valueOf(hours) < 10) hours = "0" + hours;
+        if (Integer.valueOf(newMinutes) < 10) newMinutes = "0" + newMinutes;
+
+        s = hours + ":" + newMinutes + ":" + "00";
+        return s;
+    }
+
+    public String getDateTime() {
+        return minuteToString(this.time);
+    }
+
+    public void setDateTime(int time) {
+        this.dateTime = minuteToString(time);
     }
 }
