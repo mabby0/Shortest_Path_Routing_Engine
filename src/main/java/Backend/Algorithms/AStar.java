@@ -19,16 +19,20 @@ public class AStar {
     private TripIdQuery tripIdQuery = new TripIdQuery();
     private WalkingCalculator walkingCalculator = new WalkingCalculator();
     private int threshold;
+    private Route route;
 
     public static void main(String[] args) {
         Node startingNode = new Node(new Coordinate(60.186657, 24.962632), 660);
         Node destinationNode = new Node(new Coordinate(60.151571, 24.926431), 0);
-        startingNode = new Node(new Coordinate(60.158541, 24.933045), 485);
-        destinationNode = new Node(new Coordinate(60.174084, 24.954763), 0);
-        startingNode = new Node(new Coordinate(60.168024, 24.941472), 600);
-        destinationNode = new Node(new Coordinate(60.158043, 24.940887), 0);
+        // startingNode = new Node(new Coordinate(60.158541, 24.933045), 485);
+        // destinationNode = new Node(new Coordinate(60.174084, 24.954763), 0);
+        startingNode = new Node(new Coordinate(60.171648, 24.938769), 600);
+        destinationNode = new Node(new Coordinate(60.205517, 24.899378), 0);
 
+        long start = System.currentTimeMillis();
         AStar a = new AStar(startingNode, destinationNode, 600);
+        System.err.println("A* runtime = " + (System.currentTimeMillis() - start) + " ms");
+
         for (Node node : a.getPath()) {
             Coordinate coordinate = node.getCoordinate();
             System.err.println(coordinate.getLatitude() + ", " + coordinate.getLongitude());
@@ -51,6 +55,7 @@ public class AStar {
         open.add(this.startingNode);
         calculatePath();
         retracePath(this.startingNode, this.destinationNode);
+        this.route = new Route(path, tripTime);
     }
 
     private void calculatePath() {
