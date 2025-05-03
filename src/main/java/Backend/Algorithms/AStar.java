@@ -70,7 +70,8 @@ public class AStar {
             closed.add(current);
 
             System.err.println("Processing node: " + current.getStopId() + ", " + current.getTripId());
-            for (Node neighbor : current.generateNeighbors(100000)) {
+                                                            // I have made it so that maxtimes are now 30 mins after getting to a node
+            for (Node neighbor : current.generateNeighbors(current.getGCost()+startTime+30)) {
                 System.err.println(current.getCoordinate().getLatitude() + " " + current.getCoordinate().getLongitude() + ":C   D:" + destinationNode.getCoordinate().getLatitude() + " " + destinationNode.getCoordinate().getLongitude());
                 System.err.println("current H cost: " + current.getHCost());
 
