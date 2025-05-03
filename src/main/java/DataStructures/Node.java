@@ -1,7 +1,5 @@
 package DataStructures;
-import java.sql.Time;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 import Database.Queries.CalculateCostQuery;
 import Database.Queries.CoordinateQuery;
@@ -18,6 +16,7 @@ public class Node {
     private int stopId;
     private String tripId;
     private int time;
+    private String dateTime;
     private List<Edge> edges;
     private Node parent;
     private int gCost;
@@ -42,6 +41,22 @@ public class Node {
         this.gCost = Integer.MAX_VALUE;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Node)) return false;
+        Node other = (Node) o;
+        return stopId == other.stopId
+                && time   == other.time
+                && Objects.equals(tripId, other.tripId);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(stopId, tripId, time);
+    }
+
+
     /**
      * Special constructor in case we have to create a node for the starting coordinate or destination coordinate
      * @param stopId
@@ -56,32 +71,50 @@ public class Node {
         this.edges = new ArrayList<>();
     }
 
-    public List<Node> generateNeighbors(){
-        neighbors = new ArrayList<>();
-        System.err.println("Generating neighbors...");
-        if (this.neighbors.size() > 1 || this.neighbors == null) {
-            this.neighbors = new ArrayList<>();
-        }
+    public List<Node> generateNeighbors(int maxArrival) {
+        Set<Node> neighborSet = new LinkedHashSet<>();
+
         if (this.stopId != 0) {
-            System.err.println("Generating neighbors from current node to other stops");
-            List<String> trips = tripIdQuery.getTripId(this.stopId, this.time, 15); // change 30 to a global constant
-            System.err.println("trips size: " + trips.size()); 
-            for (String tripId: trips) {
-                Stop nextStop = sequenceQuery.getNextImmediateNeighbor(this.stopId,this.tripId);
+            List<String> tripIds = tripIdQuery.getTripId(this.stopId, this.time, 30);
+            for (String tripId : tripIds) {
+                Stop nextStop = sequenceQuery.getNextImmediateNeighbor(this.stopId, tripId);
                 if (nextStop == null) continue;
-                System.err.println("next stop: " + nextStop.getStopId());
-                int totalMinutes = timeToMinutes(nextStop.getArrivalTime());
-                neighbors.add(new Node(nextStop.getStopId(), tripId, totalMinutes));
+
+                int arrival = timeToMinutes(nextStop.getArrivalTime());
+                if (arrival <= this.time || arrival > this.time + maxArrival) continue;
+
+                Node neighbor = new Node(nextStop.getStopId(), tripId, arrival);
+                neighborSet.add(neighbor);  // duplicates removed by set
             }
         }
-        List<Node> nodesFromWalking = walkToStopQuery.queryWalkStops(this);
-        System.err.println("Number of nodes that we are willing to walk to from current node: " + nodesFromWalking.size()); 
-        for (Node node: nodesFromWalking) {
-            neighbors.add(node);
+
+        final int WALK_LIMIT = 10;
+        Map<Integer, Node> bestWalkNodes = new HashMap<>();
+        List<Node> walkables = walkToStopQuery.queryWalkStops(this);
+        for (Node walkNode : walkables) {
+            int wStop = walkNode.getStopId();
+            int wTime = walkNode.getTime();
+            if (wStop == this.stopId
+                    || wTime <= this.time
+                    || wTime > maxArrival
+                    || wTime - this.time > WALK_LIMIT) {
+                continue;
+            }
+            Node existing = bestWalkNodes.get(wStop);
+            if (existing == null || wTime < existing.getTime()) {
+                bestWalkNodes.put(wStop, walkNode);
+            }
         }
-        System.err.println("Number of neighbors to the current node: " + neighbors.size());
+        for (Node walkNode : bestWalkNodes.values()) {
+            neighborSet.add(walkNode);
+        }
+
+        List<Node> neighbors = new ArrayList<>(neighborSet);
+        System.err.println("Total neighbors: " + neighbors.size());
         return neighbors;
     }
+
+
 
     public void setGCost(Node neighbor) {
         this.gCost = calculateCostQuery.movementCost(this, neighbor);
@@ -120,5 +153,24 @@ public class Node {
         int hours = Integer.parseInt(parts[0]);
         int minutes = Integer.parseInt(parts[1]);
         return hours * 60 + minutes;
+    }
+
+    private String minuteToString(int minutes) {
+        String s = "";
+        String hours = String.valueOf(minutes / 60);
+        String newMinutes = String.valueOf(minutes % 60);
+        if (Integer.valueOf(hours) < 10) hours = "0" + hours;
+        if (Integer.valueOf(newMinutes) < 10) newMinutes = "0" + newMinutes;
+
+        s = hours + ":" + newMinutes + ":" + "00";
+        return s;
+    }
+
+    public String getDateTime() {
+        return minuteToString(this.time);
+    }
+
+    public void setDateTime(int time) {
+        this.dateTime = minuteToString(time);
     }
 }

@@ -12,14 +12,16 @@ public class TripIdQuery extends DbQuery{
       //calculate maximumtime: for now, we can pretend = 00:30:00 
       //?= prepared statements= objects -> see video form nimute 4 if needed: https://www.youtube.com/watch?v=0beocykXUag&ab_channel=LogicLambda
       //checkout this: https://www.sqlitetutorial.net/sqlite-java/select/ to undretsand terminology used
-      String sql = """
-            SELECT trip_id
-            FROM stop_times
-            WHERE stop_id = ?
-            AND departure_time >= ?
-            AND departure_time <= ?
-            ORDER BY departure_time
-            """;
+            String sql = """
+        SELECT trip_id,
+               departure_time
+        FROM stop_times
+        WHERE stop_id         = ?
+          AND departure_time >= ?
+          AND departure_time <= ?
+        ORDER BY departure_time       -- soonest first
+        LIMIT 1;                      -- only the very first row
+        """;
         trips = new ArrayList<>();
 
         try {

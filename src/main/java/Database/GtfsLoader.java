@@ -16,6 +16,8 @@ public class GtfsLoader {
     private static final List<String> tableNames = new ArrayList<>();
 
     static {
+        tableNames.add("calendar_dates");
+        tableNames.add("calendar");
         tableNames.add("stops");
         tableNames.add("stop_times");
         tableNames.add("routes");
