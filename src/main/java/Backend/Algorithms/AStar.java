@@ -28,6 +28,10 @@ public class AStar {
         // destinationNode = new Node(new Coordinate(60.174084, 24.954763), 0);
         startingNode = new Node(new Coordinate(60.171648, 24.938769), 600);
         destinationNode = new Node(new Coordinate(60.205517, 24.899378), 0);
+        startingNode = new Node(new Coordinate(60.171648, 24.938769), 600);
+        destinationNode = new Node(new Coordinate(60.189674, 24.952948), 0);
+        startingNode = new Node(new Coordinate(60.168024, 24.941472), 600);
+        destinationNode = new Node(new Coordinate(60.158043, 24.940887), 0);
 
         long start = System.currentTimeMillis();
         AStar a = new AStar(startingNode, destinationNode, 600);
@@ -140,6 +144,8 @@ public class AStar {
         }
         path.add(startNode);
         Collections.reverse(path);
+        int destinationTime = destinationNode.getGCost() + this.startTime;
+        destinationNode.setTime(destinationTime);
     }
 }
 
