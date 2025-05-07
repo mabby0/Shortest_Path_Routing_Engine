@@ -11,6 +11,7 @@ import javafx.geometry.Point2D;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.input.MouseEvent;
+import UI.Components.Helper.RoutePainter;
 import javax.swing.SwingUtilities;
 import javax.swing.event.MouseInputListener;
 import UI.Components.Helper.PixelToCoordinate;
@@ -29,6 +30,7 @@ public class MapComponent {
     private final MapZoomHandler zoomHandler;
     private final WaypointManager waypointManager;
     private final CompoundPainter<JXMapViewer> painter;
+    private final RoutePainter routePainter;
 
     public MapComponent() {
         this.config = new MapConfig();
@@ -37,6 +39,7 @@ public class MapComponent {
         this.zoomHandler = new MapZoomHandler(mapViewer, config);
         this.waypointManager = new WaypointManager();
         this.painter = new CompoundPainter<>(); 
+        this.routePainter = new RoutePainter();
         initializeMap();
     }
 
@@ -71,6 +74,7 @@ public class MapComponent {
         mapPane.setPrefSize(800, 600);
 
         List<Painter<JXMapViewer>> painters = new ArrayList<>();
+        painters.add(routePainter);
         painters.add(waypointManager.getPainter());
         painter.setPainters(painters);
         mapViewer.setOverlayPainter(painter);
@@ -84,6 +88,18 @@ public class MapComponent {
             SwingUtilities.invokeLater(() -> {
                 mapViewer.repaint();
             });
+
+            if (waypointManager.hasRoute()) {
+                List<GeoPosition> route = new ArrayList<>();
+                route.add(waypointManager.getStartWaypoint().getPosition());
+                route.add(waypointManager.getEndWaypoint().getPosition());
+                routePainter.setTrack(route);
+            }
+
+            SwingUtilities.invokeLater(() -> {
+                mapViewer.repaint();
+            });
+
             System.out.println("clicked on geo-coord: " + geo.getLatitude() + " / " + geo.getLongitude());
         });
     }
