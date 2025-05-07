@@ -4,8 +4,10 @@ import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.OSMTileFactoryInfo;
 import org.jxmapviewer.input.PanMouseInputListener;
 import org.jxmapviewer.viewer.DefaultTileFactory;
+import org.jxmapviewer.viewer.GeoPosition;
 import org.jxmapviewer.viewer.TileFactoryInfo;
 import javafx.embed.swing.SwingNode;
+import javafx.geometry.Point2D;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 
@@ -14,6 +16,7 @@ import javafx.scene.input.MouseEvent;
 import javax.swing.SwingUtilities;
 import javax.swing.event.MouseInputListener;
 
+import UI.Components.Helper.PixelToCoordinate;
 import UI.Config.MapConfig;
 
 public class MapComponent {
@@ -74,6 +77,15 @@ public class MapComponent {
         mapPane.getChildren().add(swingNodeContainer);
         mapPane.setMinSize(400, 300);
         mapPane.setPrefSize(800, 600);
+
+
+        PixelToCoordinate converter = new PixelToCoordinate(mapViewer);
+        swingNode.setOnMouseClicked(evt -> {
+        Point2D fxPt = new Point2D(evt.getX(), evt.getY());
+        GeoPosition geo = converter.pixelToGeo(fxPt);
+        System.out.println("clicked on geo-coord: " + geo.getLatitude()
+                           + " / " + geo.getLongitude());
+    });
     }
     
     private void setupDragFunctionality(JXMapViewer mapViewer){
