@@ -96,12 +96,8 @@ public class MapComponent {
     }
 
     private void setupEventHandlers(StackPane container) {
-        container.addEventFilter(MouseEvent.ANY, event -> {
-            System.err.println("Event: " + event.getEventType() + " at " + event.getX() + "," + event.getY());
-        });
         // Scroll handler for zooming
         container.setOnScroll(event -> {
-            System.err.println("Scroll event");
             zoomHandler.handleScroll(event);
         });
     }
