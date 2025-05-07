@@ -1,5 +1,7 @@
 package UI.Components;
 
+import org.jxmapviewer.viewer.GeoPosition;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -148,6 +150,23 @@ public class DirectionsWindow {
         minutes.setVisible(false);
         colon.setVisible(false);
         directionsBox.setPadding( new Insets(40,20,260,20));    
+    }
+
+    public void updateWaypoints(GeoPosition start, GeoPosition end){
+        VBox content = (VBox) directionsBox.getChildren().get(0);
+        content.getChildren().clear();
+    
+        if (start != null) {
+            Label startLabel = new Label(String.format("Start: %.6f, %.6f", 
+                start.getLatitude(), start.getLongitude()));
+            content.getChildren().add(startLabel);
+        }
+        
+        if (end != null) {
+            Label endLabel = new Label(String.format("End: %.6f, %.6f", 
+                end.getLatitude(), end.getLongitude()));
+            content.getChildren().add(endLabel);
+        }
     }
     
 }

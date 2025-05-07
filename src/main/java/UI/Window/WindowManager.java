@@ -64,6 +64,10 @@ public class WindowManager {
         mapContainer.setPadding(new Insets(25, 25, 25, 25));
         root.setTop(topBar);
         root.setCenter(mapContainer);
+
+        mapComponent.getMapPane().setOnMouseClicked(event -> {
+            directionsWindow.updateWaypoints(mapComponent.getStartWaypoint(), mapComponent.getEndWaypoint());
+        });
     }
 
     private void createScene() {
