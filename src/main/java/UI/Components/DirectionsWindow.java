@@ -1,13 +1,19 @@
 package UI.Components;
 
+import Backend.Engine;
+
+import java.time.LocalTime;
+
 import org.jxmapviewer.viewer.GeoPosition;
 
+import DataStructures.Coordinate;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.effect.Light.Point;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -32,11 +38,11 @@ public class DirectionsWindow {
     public VBox createLeftDirectionsWindow(){
         HBox directionsHeader = createHeader(directionsTitle);
 
-        startField = createTextField("Start");
-        endField = createTextField("End");  
+        startField = createTextField("Start Coordinate");
+        endField = createTextField("End Coordinate");  
         
         timeOptions = new ComboBox<>();
-        timeOptions.getItems().addAll("Leave now", "Leave at ...", "Arrive at ...");
+        timeOptions.getItems().addAll("Leave now", "Leave at ...");
         timeOptions.setValue("Leave now");
         timeOptions.setStyle(  "-fx-font-family: 'Raleway';" +  
                              "-fx-font-size: 12px;" +          
@@ -110,11 +116,23 @@ public class DirectionsWindow {
         
         goButton.setOnAction(event -> {
             removeComponentsGoButton();
+            Coordinate startCoordinate = stringToCoordinate(startField.getText());
+            Coordinate endCoordinate = stringToCoordinate(endField.getText());
+            Engine engine = new Engine();
+            engine.calculateTrip(startCoordinate, endCoordinate, LocalTime.now());
+
         });
         VBox container = new VBox();
         container.getChildren().addAll(directionsHeader, directionsBox);
 
         return container;
+    }
+
+    private Coordinate stringToCoordinate(String coordinateString){
+        String[] split = coordinateString.trim().split(", "); 
+        double x = Double.parseDouble(split[0]);
+        double y = Double.parseDouble(split[1]);
+        return new Coordinate(x, y);
     }
 
     private TextField createTextField(String title){
