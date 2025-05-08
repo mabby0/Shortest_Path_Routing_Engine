@@ -22,26 +22,18 @@ public class AStar {
     private Route route;
 
     public static void main(String[] args) {
-        Node startingNode = new Node(new Coordinate(60.186657, 24.962632), 660);
-        Node destinationNode = new Node(new Coordinate(60.151571, 24.926431), 0);
-        // startingNode = new Node(new Coordinate(60.158541, 24.933045), 485);
-        // destinationNode = new Node(new Coordinate(60.174084, 24.954763), 0);
-        startingNode = new Node(new Coordinate(60.171648, 24.938769), 600);
-        destinationNode = new Node(new Coordinate(60.205517, 24.899378), 0);
-        startingNode = new Node(new Coordinate(60.171648, 24.938769), 600);
-        destinationNode = new Node(new Coordinate(60.189674, 24.952948), 0);
-        startingNode = new Node(new Coordinate(60.168024, 24.941472), 600);
-        destinationNode = new Node(new Coordinate(60.158043, 24.940887), 0);
+        Node startingNode = new Node(new Coordinate(60.157342, 24.941463), 660);
+        Node destinationNode = new Node(new Coordinate(60.165478, 24.938631), 0);
 
         long start = System.currentTimeMillis();
-        AStar a = new AStar(startingNode, destinationNode, 600);
+        AStar a = new AStar(startingNode, destinationNode, 660);
         System.err.println("A* runtime = " + (System.currentTimeMillis() - start) + " ms");
-
         for (Node node : a.getPath()) {
             Coordinate coordinate = node.getCoordinate();
             System.err.println(coordinate.getLatitude() + ", " + coordinate.getLongitude());
             System.err.println("current gCost: " + node.getGCost());
             System.err.println("time at destination: " + node.getDateTime());
+            System.err.println("type: " + node.getTransportType());
         }
         System.err.println("final time: " + a.getTripTime() + " minutes");
 
@@ -127,23 +119,42 @@ public class AStar {
         }
     }
 
-    private void retracePath (Node startNode, Node destinationNode){
+    private void retracePath(Node startNode, Node destinationNode) {
         path = new ArrayList<>();
         Node currentNode = destinationNode;
-         if (currentNode.getParent() == null) { // edge case when we walk from start to destination without taking public transit
+
+        if (currentNode.getParent() == null) { // edge case when we walk from start to destination without taking public transit
             tripTime = startNode.getHCost();
             path.add(startNode);
             path.add(destinationNode);
-            return;  
+            return;
         }
+
         tripTime = currentNode.getGCost();
         currentNode.setDateTime(tripTime + startTime);
+
         while (currentNode != startNode) {
             path.add(currentNode);
             currentNode = currentNode.getParent();
         }
         path.add(startNode);
         Collections.reverse(path);
+
+        // Remove consecutive walking nodes
+        List<Node> filteredPath = new ArrayList<>();
+        Node previousNode = null;
+
+        for (Node node : path) {
+            if (previousNode != null && "walk".equals(previousNode.getTransportType()) && "walk".equals(node.getTransportType())) {
+                // Skip adding this node if it's a consecutive walking node
+                continue;
+            }
+            filteredPath.add(node);
+            previousNode = node;
+        }
+
+        path = filteredPath;
+
         int destinationTime = destinationNode.getGCost() + this.startTime;
         destinationNode.setTime(destinationTime);
     }
