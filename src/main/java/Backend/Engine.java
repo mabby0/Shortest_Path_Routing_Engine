@@ -4,19 +4,23 @@ import Database.*;
 
 import java.io.*;
 import java.sql.*;
-import java.time.*;
 import java.util.*;
 import com.leastfixedpoint.json.*;
 
 import Backend.Algorithms.AStar;
-import DataStructures.Coordinate;
-import DataStructures.Node;
-import DataStructures.Route;
+import DataStructures.*;
 
 public class Engine {
     private JSONReader requestReader = new JSONReader(new InputStreamReader(System.in));
     private JSONWriter<OutputStreamWriter> responseWriter = new JSONWriter<>(new OutputStreamWriter(System.out));
     private GtfsLoader loader;
+
+    public static void main(String[] args) throws IOException {
+        // {"load":"helsinki"}
+        // {"routeFrom":{"lat":60.157342,"lon":24.941463},"to":{"lat":60.165478,"lon":24.938631},"startingAt":"08:30"}
+        // {"routeFrom":{"lat":60.157342,"lon":24.941463},"to":{"lat":60.165478,"lon":24.938631},"startingAt":"10:00"}
+        new Engine().run();
+    }
 
     public void run() throws IOException {
         System.err.println("Starting");
@@ -48,18 +52,69 @@ public class Engine {
                         sendError("File not found");
                         continue;
                     }
-                    
+                }
+
+                else if (request.containsKey("routeFrom")) {
+                    try {
+                        Coordinate startingCoordinate = loadCoordinate(request.get("routeFrom").toString());
+                        Coordinate destinationCoordinate = loadCoordinate(request.get("to").toString());
+                        String startingTime = (request.get("startingAt").toString());
+
+                        System.err.println(startingCoordinate.getLatitude() + ", " + startingCoordinate.getLongitude());
+                        Route route = calculateTrip(startingCoordinate, destinationCoordinate, startingTime);
+                        List<Node> path = route.getPath();
+
+                        List<Map<String, Object>> steps = new ArrayList<>();
+
+                        for (int i = 1; i < path.size(); i++) {
+                            Map<String, Object> step = new LinkedHashMap<>();
+                            Node currentNode = path.get(i);
+                            Node previousNode = path.get(i - 1);
+
+                            String mode = currentNode.getTransportType();
+                            step.put("mode", mode);
+
+                            Coordinate coordinate = currentNode.getCoordinate();
+                            double lat = coordinate.getLatitude();
+                            double lon = coordinate.getLongitude();
+                            Map<String, Object> toMap = Map.of("lat", lat,"lon", lon);
+                            step.put("to", toMap);
+
+                            int duration = currentNode.getGCost() - previousNode.getGCost();
+                            step.put("duration", duration);
+
+                            step.put("startTime", previousNode.getDateTime());
+
+                            steps.add(step);
+                        }
+
+                        sendOk(steps);
+                        
+                    } catch (Exception e) {
+                        sendError("Invalid routeFrom request: " + e.getMessage());
+                        continue;
+                    }
                 }
             }
-
-            sendError("Bad request");
+            else sendError("Bad request");
         }
     }
 
-    public Route calculateTrip(Coordinate startingCoordinate, Coordinate destinationCoordinate, LocalTime startTime){
-        int startTimeMinutes = startTime.getMinute();
+    private Coordinate loadCoordinate(String stringCoordinate) throws Exception{
+        String[] split = stringCoordinate.split("=");
+        System.err.println(stringCoordinate);
+        System.err.println(split[0] + " " );
+        String lon = split[1].split(",")[0];
+        String lat = split[2].split("}")[0];
+        double latitude = Double.parseDouble(lat);
+        double longitude = Double.parseDouble(lon);
+        return new Coordinate(latitude, longitude);
+    }
+
+    public Route calculateTrip(Coordinate startingCoordinate, Coordinate destinationCoordinate, String startTime){
+        int startTimeMinutes = timeToMinutes(startTime);
         Node startingNode = new Node(startingCoordinate, startTimeMinutes);
-        Node finalDestinationNode = new Node(destinationCoordinate, 3000);
+        Node finalDestinationNode = new Node(destinationCoordinate, 0);
         AStar aStar = new AStar(startingNode, finalDestinationNode, startTimeMinutes);
         return aStar.getRoute();
     }
@@ -74,6 +129,13 @@ public class Engine {
         responseWriter.write(Map.of("error", message));
         responseWriter.getWriter().write('\n');
         responseWriter.getWriter().flush();
+    }
+
+    private int timeToMinutes(String time) {
+        String[] parts = time.split(":");
+        int hours = Integer.parseInt(parts[0]);
+        int minutes = Integer.parseInt(parts[1]);
+        return hours * 60 + minutes;
     }
 }
 
