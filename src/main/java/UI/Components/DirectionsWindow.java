@@ -64,9 +64,8 @@ public class DirectionsWindow {
            "-fx-background-color: white;" +
             "-fx-control-inner-background: rgb(255, 255, 255);" + 
                    "-fx-text-fill: rgb(0, 0, 0);"
-);
-            // hours.setPromptText("H");
-            hours.setPrefWidth(25);
+            );
+            hours.setPrefWidth(40);
 
             colon = new Label();
             colon.setText(":");
@@ -82,9 +81,8 @@ public class DirectionsWindow {
            "-fx-background-color: white;" +
             "-fx-control-inner-background: rgb(255, 255, 255);" + 
                    "-fx-text-fill: rgb(0, 0, 0);"
-);
-            // minutes.setPromptText("M");
-            minutes.setPrefWidth(25);
+            );
+            minutes.setPrefWidth(40);
           
             HBox hourMinBox = new HBox( 3, timeOptions, hours, colon, minutes);
             hourMinBox.setAlignment(Pos.CENTER_LEFT);
@@ -94,7 +92,7 @@ public class DirectionsWindow {
             
         timeOptions.setOnAction(e -> {
             String selection = timeOptions.getValue();
-            boolean show = selection.equals("Leave at ...") || selection.equals("Arrive at ..."); 
+            boolean show = selection.equals("Leave at ..."); 
                 hours.setVisible(show);
                 minutes.setVisible(show);
                 colon.setVisible(show);
@@ -118,8 +116,19 @@ public class DirectionsWindow {
             removeComponentsGoButton();
             Coordinate startCoordinate = stringToCoordinate(startField.getText());
             Coordinate endCoordinate = stringToCoordinate(endField.getText());
+
+            LocalTime selectedTime = LocalTime.now();
+
+            String selectedOption = timeOptions.getValue();
+            if (selectedOption.equals("Leave at ...")){
+                int selectedHour = hours.getValue();
+                int selectedMinute = minutes.getValue();
+                selectedTime = LocalTime.of(selectedHour, selectedMinute);
+            }
+
+
             Engine engine = new Engine();
-            engine.calculateTrip(startCoordinate, endCoordinate, LocalTime.now());
+            engine.calculateTrip(startCoordinate, endCoordinate, selectedTime);
 
         });
         VBox container = new VBox();
