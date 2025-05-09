@@ -65,9 +65,9 @@ public class WindowManager {
         root.setTop(topBar);
         root.setCenter(mapContainer);
 
-        mapComponent.getMapPane().setOnMouseClicked(event -> {
+        /*mapComponent.getMapPane().setOnMouseClicked(event -> {
             directionsWindow.updateWaypoints(mapComponent.getStartWaypoint(), mapComponent.getEndWaypoint());
-        });
+        });*/
     }
 
     private void createScene() {

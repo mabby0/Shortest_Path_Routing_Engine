@@ -14,6 +14,8 @@ import javafx.scene.input.MouseEvent;
 import UI.Components.Helper.RoutePainter;
 import javax.swing.SwingUtilities;
 import javax.swing.event.MouseInputListener;
+
+import UI.Components.Helper.CustomWaypoint;
 import UI.Components.Helper.PixelToCoordinate;
 import UI.Config.MapConfig;
 import UI.Components.Helper.WaypointManager;
@@ -85,14 +87,9 @@ public class MapComponent {
             GeoPosition geo = converter.pixelToGeo(fxPt);
             waypointManager.addWaypoint(geo);
 
-            SwingUtilities.invokeLater(() -> {
-                mapViewer.repaint();
-            });
-
             if (waypointManager.hasRoute()) {
-                List<GeoPosition> route = new ArrayList<>();
-                route.add(waypointManager.getStartWaypoint().getPosition());
-                route.add(waypointManager.getEndWaypoint().getPosition());
+                // Get ordered list of positions and update route
+                List<GeoPosition> route = waypointManager.getRoutePositions();
                 routePainter.setTrack(route);
             }
 
@@ -146,13 +143,5 @@ public class MapComponent {
 
     public boolean hasRoute() {
         return waypointManager.hasRoute();
-    }
-
-    public GeoPosition getStartWaypoint() {
-        return waypointManager.getStartWaypoint().getPosition();
-    }  
-
-    public GeoPosition getEndWaypoint() {
-        return waypointManager.getEndWaypoint().getPosition();
     }
 }
