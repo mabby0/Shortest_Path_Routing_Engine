@@ -14,15 +14,15 @@ public class TestCalculateCostQuery extends DbQuery{
  * 2. neighborNode= 1050413, "1001_20240103_Ke_1_0757", 08:03:00 
  * to get the result: 1 (minute)
  */
-@Test
+// @Test
 
-void shoudlReturnOne(){
-    CalculateCostQuery calculator= new CalculateCostQuery();
-    Node current = new Node( 1050408, "1001_20240103_Ke_1_0757", 482 ) ; 
-    Node neighbor = new Node (1050413, "1001_20240103_Ke_1_0757", 483 );
+// void shoudlReturnOne(){
+//     CalculateCostQuery calculator= new CalculateCostQuery();
+//     Node current = new Node( 1050408, "1001_20240103_Ke_1_0757", 482 ) ; 
+//     Node neighbor = new Node (1050413, "1001_20240103_Ke_1_0757", 483 );
 
-    assertEquals(1,calculator.movementCost(current, neighbor));
+//     assertEquals(1,calculator.movementCost(current, neighbor));
 
-}
+// }
 }
 

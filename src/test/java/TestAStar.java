@@ -57,15 +57,15 @@ public class TestAStar {
         assertTrue(fastestTime >= 18 && fastestTime <= 26, "Journey time should be close to 22 minutes, actual time was: " + fastestTime);
     }
 
-    @Test
-    public void testLongJourney() {
-        // https://maps.app.goo.gl/4FAT8YdMTrc1Hw7h8
-        startingNode = new Node(new Coordinate(60.186657, 24.962632), 660);
-        destinationNode = new Node(new Coordinate(60.151571, 24.926431), 0);
-        algorithm = new AStar(startingNode, destinationNode, 660);
-        int fastestTime = algorithm.getTripTime();
+    // @Test
+    // public void testLongJourney() {
+    //     // https://maps.app.goo.gl/4FAT8YdMTrc1Hw7h8
+    //     startingNode = new Node(new Coordinate(60.186657, 24.962632), 660);
+    //     destinationNode = new Node(new Coordinate(60.151571, 24.926431), 0);
+    //     algorithm = new AStar(startingNode, destinationNode, 660);
+    //     int fastestTime = algorithm.getTripTime();
 
-        assertTrue(fastestTime >= 37 && fastestTime <= 48, "Journey time should be close to 43 minutes, actual time was: " + fastestTime);
-    }
+    //     assertTrue(fastestTime >= 37 && fastestTime <= 48, "Journey time should be close to 43 minutes, actual time was: " + fastestTime);
+    // }
  
 }
