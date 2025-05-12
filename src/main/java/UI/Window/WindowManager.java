@@ -8,6 +8,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import UI.Config.UIConfig;
 import UI.Style.BackgroundFactory;
 import UI.Components.CityDisplay;
@@ -40,17 +41,10 @@ public class WindowManager {
         configureStage();
     }
 
-    // private void configureRoot() {
-    //     root.setBackground(BackgroundFactory.createGradientBackground());
-    //     root.setPrefSize(UIConfig.WINDOW_WIDTH, UIConfig.WINDOW_HEIGHT);
-    //     root.getChildren().addAll(
-    //         cityDisplay.getDisplay(),
-    //         temperatureDisplay.getDisplay()
-    //     );
-    // }
 
     private void configureRoot(){
         root.setBackground(BackgroundFactory.createGradientBackground());
+        root.setPadding(new Insets(13));
         root.setPrefSize(UIConfig.WINDOW_WIDTH, UIConfig.WINDOW_HEIGHT);
 
         HBox topBar = new HBox();
@@ -59,16 +53,24 @@ public class WindowManager {
         topBar.setPadding(new Insets(30, 40, 0, 40));
         topBar.getChildren().addAll(cityDisplay.getDisplay(), spacer, temperatureDisplay.getDisplay());
 
-        root.setLeft(directionsWindow.createLeftDirectionsWindow());
 
-        Pane mapPlaceholder = new Pane();  //Map
-        mapPlaceholder.setPadding(new Insets(25, 25, 25, 25));
-        mapPlaceholder.setStyle("-fx-background-color: white;");
+        //for the space between the map and the directions
+        VBox leftSide = directionsWindow.createLeftDirectionsWindow();
+        BorderPane.setMargin(leftSide, new Insets(0, 20, 0, 0));
+        root.setLeft(leftSide);
+
+        directionsWindow.setWaypointManager(mapComponent.getWaypointManager());
+        mapComponent.setDirectionsWindow(directionsWindow);
         
         Pane mapContainer = mapComponent.getMapPane();
         mapContainer.setPadding(new Insets(25, 25, 25, 25));
         root.setTop(topBar);
         root.setCenter(mapContainer);
+
+        /*mapComponent.getMapPane().setOnMouseClicked(event -> {
+            directionsWindow.updateWaypoints(mapComponent.getStartWaypoint(), mapComponent.getEndWaypoint());
+        });*/
+
     }
 
     private void createScene() {

@@ -1,44 +1,228 @@
 package UI.Components;
 
+import org.jxmapviewer.viewer.GeoPosition;
+import org.jxmapviewer.viewer.Waypoint;
+
+import UI.Components.Helper.WaypointManager;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 public class DirectionsWindow {
     private String directionsTitle = "GET DIRECTIONS";
     private static final String FONT_FAMILY = "Raleway";
     private static final int FONT_SIZE = 20;
+    private TextField startField;
+    private TextField endField;
+    private ComboBox<String> timeOptions;
+    private ComboBox<Integer> hours;
+    private ComboBox<Integer> minutes;
+    private Label colon;
+    private VBox directionsBox;
+    private Button goButton;
+    private Button resetButton;
 
+    private TextField activeField = null; //Track which field is active
+    private WaypointManager waypointManager;
 
     public DirectionsWindow(){}
-    
+
+    public void setWaypointManager(WaypointManager waypointManager){
+        this.waypointManager = waypointManager;
+    }
+
     public VBox createLeftDirectionsWindow(){
-        Label getDirectionsTitle = new Label (directionsTitle);
-        getDirectionsTitle.setFont(new Font(FONT_FAMILY, FONT_SIZE));
-        getDirectionsTitle.setTextFill(Color.WHITE);
+        HBox directionsHeader = createHeader(directionsTitle);
+
+        startField = createTextField("Start");
+        endField = createTextField("End");  
         
-        TextField startField = createTextField("Start");
-        TextField endField = createTextField("End");  
-        
-        ComboBox<String> timeOptions = new ComboBox<>();
+        timeOptions = new ComboBox<>();
         timeOptions.getItems().addAll("Leave now", "Leave at ...", "Arrive at ...");
         timeOptions.setValue("Leave now");
+        timeOptions.setStyle(  "-fx-font-family: 'Raleway';" +  
+                             "-fx-font-size: 12px;" +          
+                            "-fx-font-weight: bold;" +  
+                            "-fx-background-color: white;" +
+                             "-fx-control-inner-background: rgb(255, 255, 255);" + 
+                                    "-fx-text-fill: rgb(0, 0, 0);"
+        );
+        timeOptions.setPrefWidth(120);
+            
+            hours = new ComboBox<>();
+            for(int i = 00; i<24; i++){
+            hours.getItems().add(i);
+            }
+            //TODO: make all these same styles in a css doc
+            hours.setStyle(  "-fx-font-family: 'Raleway';" +  
+            "-fx-font-size: 10px;" +          
+           "-fx-font-weight: bold;" +  
+           "-fx-background-color: white;" +
+            "-fx-control-inner-background: rgb(255, 255, 255);" + 
+                   "-fx-text-fill: rgb(0, 0, 0);"
+);
+            // hours.setPromptText("H");
+            hours.setPrefWidth(25);
 
-        Button goButton = new Button ("Go");
+            colon = new Label();
+            colon.setText(":");
 
-        VBox directionsBox = new VBox (10, getDirectionsTitle, startField, endField, timeOptions, goButton);
-        directionsBox.setPadding( new Insets(40,20,20,40));
+
+            minutes = new ComboBox<>();
+            for(int j = 0; j<60; j++){
+                minutes.getItems().add(j);
+            }
+            minutes.setStyle(  "-fx-font-family: 'Raleway';" +  
+            "-fx-font-size: 10px;" +          
+           "-fx-font-weight: bold;" +  
+           "-fx-background-color: white;" +
+            "-fx-control-inner-background: rgb(255, 255, 255);" + 
+                   "-fx-text-fill: rgb(0, 0, 0);"
+);
+            // minutes.setPromptText("M");
+            minutes.setPrefWidth(25);
+          
+            HBox hourMinBox = new HBox( 3, timeOptions, hours, colon, minutes);
+            hourMinBox.setAlignment(Pos.CENTER_LEFT);
+            hours.setVisible(false);
+            minutes.setVisible(false);
+            colon.setVisible(false);
+            
+        timeOptions.setOnAction(e -> {
+            String selection = timeOptions.getValue();
+            boolean show = selection.equals("Leave at ...") || selection.equals("Arrive at ..."); 
+                hours.setVisible(show);
+                minutes.setVisible(show);
+                colon.setVisible(show);
+        });
+
+
+
+        goButton = new Button ("Go");
+        resetButton = new Button ("Reset");
+        String buttonStyle = "-fx-background-color: rgb(173, 173, 173);" +    
+                            "-fx-text-fill: rgb(9, 9, 9);";
+        goButton.setStyle(buttonStyle);
+        goButton.setPrefWidth(80);
+        resetButton.setStyle(buttonStyle);
+        resetButton.setPrefWidth(80);
+        
+        directionsBox = new VBox (10, startField, endField, hourMinBox, goButton, resetButton);
+        directionsBox.setStyle("-fx-background-color: white;");
+        directionsBox.setPadding( new Insets(40,20,20,20));
         directionsBox.setPrefWidth(250);
-        return directionsBox;
+        
+        goButton.setOnAction(event -> {
+            removeComponentsGoButton();
+        });
+        VBox container = new VBox();
+
+        resetButton.setOnAction(e -> {
+            resetMap();
+        });
+        container.getChildren().addAll(directionsHeader, directionsBox);
+        
+        return container;
     }
+
     private TextField createTextField(String title){
         TextField textField =  new TextField();
         textField.setPromptText(title);
+        textField.setFont(Font.font("Raleway", 10));
+        textField.setStyle( "-fx-control-inner-background: rgb(255, 255, 255);" + 
+                                    "-fx-text-fill: rgb(132, 132, 132);" + 
+                                    "-fx-border-color: rgb(8, 185, 255);" 
+        );
+        textField.setOnMouseClicked(e -> {
+            activeField = textField;
+        });
+
         return textField;
     }
-}
+
+    public HBox createHeader (String header){
+    HBox headerBox = new HBox();
+
+    headerBox.setPadding(new Insets (10));
+    headerBox.setStyle("-fx-background-color:rgb(126, 137, 218);");
+    Label getDirectionsTitle = new Label (directionsTitle);
+    getDirectionsTitle.setFont(new Font(FONT_FAMILY, FONT_SIZE));
+    getDirectionsTitle.setTextFill(Color.WHITE);
+    headerBox.getChildren().add(getDirectionsTitle);
+
+    return headerBox;
+    }
+    
+    private void removeComponentsGoButton(){
+        startField.setVisible(false);
+        endField.setVisible(false);
+        timeOptions.setVisible(false);
+        goButton.setVisible(false);
+        hours.setVisible(false);
+        minutes.setVisible(false);
+        colon.setVisible(false);
+        directionsBox.setPadding( new Insets(40,20,260,20));    
+    }
+
+    public void updateWaypoints(GeoPosition start, GeoPosition end){
+        VBox content = (VBox) directionsBox.getChildren().get(0);
+        content.getChildren().clear();
+    
+        if (start != null) {
+            Label startLabel = new Label(String.format("Start: %.6f, %.6f", 
+                start.getLatitude(), start.getLongitude()));
+            content.getChildren().add(startLabel);
+        }
+        
+        if (end != null) {
+            Label endLabel = new Label(String.format("End: %.6f, %.6f", 
+                end.getLatitude(), end.getLongitude()));
+            content.getChildren().add(endLabel);
+        }
+    }
+    
+    public TextField getActiveField() {
+        return activeField;
+    }
+
+    public void setCoordinates(GeoPosition position){
+        if(activeField == null) return;
+
+        String coords = String.format("%.6f, %.6f", position.getLatitude(), position.getLongitude());
+        if(activeField == startField){
+            startField.setText(coords);
+            waypointManager.setStartWaypoint(position);
+        } else if(activeField == endField){
+            endField.setText(coords);
+            waypointManager.setEndWaypoint(position);
+        }
+
+        activeField = null; //Reset active field after use
+    }
+
+    private void resetMap(){
+        if (waypointManager != null) {
+            waypointManager.clearWaypoints();
+            waypointManager.clearRoute();
+        }
+
+        startField.clear();
+        endField.clear();
+
+        activeField = null;
+
+        startField.setVisible(true);
+        endField.setVisible(true);
+        timeOptions.setVisible(true);
+        goButton.setVisible(true);
+
+    }
+}   

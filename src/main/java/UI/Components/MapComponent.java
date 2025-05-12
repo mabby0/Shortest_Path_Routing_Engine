@@ -4,48 +4,60 @@ import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.OSMTileFactoryInfo;
 import org.jxmapviewer.input.PanMouseInputListener;
 import org.jxmapviewer.viewer.DefaultTileFactory;
+import org.jxmapviewer.viewer.GeoPosition;
 import org.jxmapviewer.viewer.TileFactoryInfo;
 import javafx.embed.swing.SwingNode;
+import javafx.geometry.Point2D;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
-
+import javafx.scene.control.skin.TextInputControlSkin.Direction;
 import javafx.scene.input.MouseEvent;
-
+import UI.Components.Helper.RoutePainter;
 import javax.swing.SwingUtilities;
 import javax.swing.event.MouseInputListener;
 
+import UI.Components.Helper.CustomWaypoint;
+import UI.Components.Helper.PixelToCoordinate;
 import UI.Config.MapConfig;
+import UI.Components.Helper.WaypointManager;
+import org.jxmapviewer.painter.CompoundPainter;
+import org.jxmapviewer.painter.Painter;
+import java.util.ArrayList;
+import java.util.List;
+
 
 public class MapComponent {
     private final Pane mapPane;
     private final JXMapViewer mapViewer;
     private final MapConfig config;
     private final MapZoomHandler zoomHandler;
+    private final WaypointManager waypointManager;
+    private final CompoundPainter<JXMapViewer> painter;
+    private final RoutePainter routePainter;
+    private DirectionsWindow directionsWindow;
 
     public MapComponent() {
         this.config = new MapConfig();
         this.mapPane = new Pane();
         this.mapViewer = createMapViewer();
         this.zoomHandler = new MapZoomHandler(mapViewer, config);
+        this.waypointManager = new WaypointManager();
+        this.painter = new CompoundPainter<>(); 
+        this.routePainter = new RoutePainter();
         initializeMap();
     }
 
-    private JXMapViewer createMapViewer() {
-        JXMapViewer viewer = new JXMapViewer();
-        configureTileFactory(viewer);
-        viewer.setZoom(config.getDefaultZoom());
-        viewer.setAddressLocation(config.getDefaultCenter());
-        return viewer;
+    public void setDirectionsWindow(DirectionsWindow directionsWindow) {
+        this.directionsWindow = directionsWindow;
     }
 
-    private void configureTileFactory(JXMapViewer viewer) {
-        TileFactoryInfo info = new OSMTileFactoryInfo();
-        DefaultTileFactory tileFactory = new DefaultTileFactory(info);
-        tileFactory.setThreadPoolSize(config.getThreadPoolSize());
-        viewer.setTileFactory(tileFactory);
-    }
+    public WaypointManager getWaypointManager() {
+        return waypointManager;
+    }   
 
     private void initializeMap() {
+        waypointManager.setMapViewer(mapViewer);
+        waypointManager.setRoutePainter(routePainter);
         SwingNode swingNode = new SwingNode();
         
         SwingUtilities.invokeLater(() -> {
@@ -74,7 +86,70 @@ public class MapComponent {
         mapPane.getChildren().add(swingNodeContainer);
         mapPane.setMinSize(400, 300);
         mapPane.setPrefSize(800, 600);
+
+        List<Painter<JXMapViewer>> painters = new ArrayList<>();
+        painters.add(routePainter);
+        painters.add(waypointManager.getPainter());
+        painter.setPainters(painters);
+        mapViewer.setOverlayPainter(painter);
+        
+        PixelToCoordinate converter = new PixelToCoordinate(mapViewer);
+        swingNode.setOnMouseClicked(evt -> {
+            Point2D fxPt = new Point2D(evt.getX(), evt.getY());
+            GeoPosition geo = converter.pixelToGeo(fxPt);
+            waypointManager.addWaypoint(geo);
+
+            if (waypointManager.hasRoute()) {
+                // Get ordered list of positions and update route
+                List<GeoPosition> route = waypointManager.getRoutePositions();
+                routePainter.setTrack(route);
+            }
+
+            SwingUtilities.invokeLater(() -> {
+                mapViewer.repaint();
+            });
+
+            System.out.println("clicked on geo-coord: " + geo.getLatitude() + " / " + geo.getLongitude());
+        });
+
+        PixelToCoordinate pixelToCoordinate = new PixelToCoordinate(mapViewer);
+        swingNode.setOnMouseClicked(evt -> {
+            Point2D fxPt = new Point2D(evt.getX(), evt.getY());
+            GeoPosition geo = pixelToCoordinate.pixelToGeo(fxPt);
+            
+            if (directionsWindow != null && directionsWindow.getActiveField() != null){
+                directionsWindow.setCoordinates(geo);
+                return;
+            }
+
+            waypointManager.addWaypoint(geo);
+            if(waypointManager.hasRoute()) {
+                List<GeoPosition> route = waypointManager.getRoutePositions();
+                routePainter.setTrack(route);
+            }
+
+            SwingUtilities.invokeLater(() -> {
+                mapViewer.repaint();
+            });
+        });
     }
+
+    private JXMapViewer createMapViewer() {
+        JXMapViewer viewer = new JXMapViewer();
+        configureTileFactory(viewer);
+        viewer.setZoom(config.getDefaultZoom());
+        viewer.setAddressLocation(config.getDefaultCenter());
+        return viewer;
+    }
+
+    private void configureTileFactory(JXMapViewer viewer) {
+        TileFactoryInfo info = new OSMTileFactoryInfo();
+        DefaultTileFactory tileFactory = new DefaultTileFactory(info);
+        tileFactory.setThreadPoolSize(config.getThreadPoolSize());
+        viewer.setTileFactory(tileFactory);
+    }
+
+    
     
     private void setupDragFunctionality(JXMapViewer mapViewer){
         MouseInputListener mia = new PanMouseInputListener(mapViewer);
@@ -84,12 +159,8 @@ public class MapComponent {
     }
 
     private void setupEventHandlers(StackPane container) {
-        container.addEventFilter(MouseEvent.ANY, event -> {
-            System.err.println("Event: " + event.getEventType() + " at " + event.getX() + "," + event.getY());
-        });
         // Scroll handler for zooming
         container.setOnScroll(event -> {
-            System.err.println("Scroll event");
             zoomHandler.handleScroll(event);
         });
     }
@@ -101,5 +172,9 @@ public class MapComponent {
 
     public Pane getMapPane() {
         return mapPane;
+    }
+
+    public boolean hasRoute() {
+        return waypointManager.hasRoute();
     }
 }
