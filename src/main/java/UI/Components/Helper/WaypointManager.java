@@ -7,11 +7,17 @@ import java.util.Set;
 
 import javax.swing.SwingUtilities;
 
+import java.util.HashSet;
+import java.util.Set;
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.viewer.GeoPosition;
 import org.jxmapviewer.viewer.WaypointPainter;
+
+import lombok.Getter;
+
 import org.jxmapviewer.viewer.Waypoint;
 
+@Getter
 public class WaypointManager {
     private final List<CustomWaypoint> routeWaypoints;
     private CustomWaypoint startWaypoint;

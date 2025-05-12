@@ -4,12 +4,21 @@ import org.jxmapviewer.viewer.GeoPosition;
 import org.jxmapviewer.viewer.Waypoint;
 
 import UI.Components.Helper.WaypointManager;
+import Backend.Engine;
+
+import java.time.LocalTime;
+
+import org.jxmapviewer.viewer.GeoPosition;
+
+import DataStructures.Coordinate;
+import DataStructures.Route;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.effect.Light.Point;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -119,18 +128,46 @@ public class DirectionsWindow {
         directionsBox.setStyle("-fx-background-color: white;");
         directionsBox.setPadding( new Insets(40,20,20,20));
         directionsBox.setPrefWidth(250);
-        
-        goButton.setOnAction(event -> {
-            removeComponentsGoButton();
-        });
-        VBox container = new VBox();
 
         resetButton.setOnAction(e -> {
             resetMap();
         });
-        container.getChildren().addAll(directionsHeader, directionsBox);
         
+        goButton.setOnAction(event -> {
+            removeComponentsGoButton();
+            Coordinate startCoordinate = stringToCoordinate(startField.getText());
+            Coordinate endCoordinate = stringToCoordinate(endField.getText());
+
+            LocalTime selectedTime = LocalTime.now();
+
+            String selectedOption = timeOptions.getValue();
+            if (selectedOption.equals("Leave at ...")){
+                int selectedHour = hours.getValue();
+                int selectedMinute = minutes.getValue();
+                selectedTime = LocalTime.of(selectedHour, selectedMinute);
+            }
+
+
+            Engine engine = new Engine();
+
+            Route route = engine.calculateTrip(startCoordinate, endCoordinate, selectedTime.toString());
+            route.printRoute();
+            System.err.println("finished");
+
+        });
+
+
+        VBox container = new VBox();
+        container.getChildren().addAll(directionsHeader, directionsBox);
+
         return container;
+    }
+
+    private Coordinate stringToCoordinate(String coordinateString){
+        String[] split = coordinateString.trim().split(", "); 
+        double x = Double.parseDouble(split[0]);
+        double y = Double.parseDouble(split[1]);
+        return new Coordinate(x, y);
     }
 
     private TextField createTextField(String title){
@@ -223,6 +260,6 @@ public class DirectionsWindow {
         endField.setVisible(true);
         timeOptions.setVisible(true);
         goButton.setVisible(true);
-
+        directionsBox.setPadding( new Insets(40,20,20,20));
     }
 }   

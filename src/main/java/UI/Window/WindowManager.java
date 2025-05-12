@@ -71,6 +71,9 @@ public class WindowManager {
             directionsWindow.updateWaypoints(mapComponent.getStartWaypoint(), mapComponent.getEndWaypoint());
         });*/
 
+        mapComponent.getMapPane().setOnMouseClicked(event -> {
+            directionsWindow.updateWaypoints(mapComponent.getStartWaypoint(), mapComponent.getEndWaypoint());
+        });
     }
 
     private void createScene() {
