@@ -3,6 +3,7 @@ package UI.Components;
 import org.jxmapviewer.viewer.GeoPosition;
 import org.jxmapviewer.viewer.Waypoint;
 
+import UI.Components.Helper.RoutePainter;
 import UI.Components.Helper.WaypointManager;
 import Backend.Engine;
 
@@ -41,7 +42,7 @@ public class DirectionsWindow {
     private VBox directionsBox;
     private Button goButton;
     private Button resetButton;
-
+    private RoutePainter routePainter;
     private TextField activeField = null; //Track which field is active
     private WaypointManager waypointManager;
 
@@ -49,7 +50,10 @@ public class DirectionsWindow {
 
     public void setWaypointManager(WaypointManager waypointManager){
         this.waypointManager = waypointManager;
+        this.routePainter = new RoutePainter();
+        waypointManager.setRoutePainter(routePainter);
     }
+
 
     public VBox createLeftDirectionsWindow(){
         HBox directionsHeader = createHeader(directionsTitle);
@@ -168,7 +172,10 @@ public class DirectionsWindow {
                         routePoints.add(geo);
                     }
                 }
-                
+                if(!routePoints.isEmpty()){
+                    routePainter.setTrack(routePoints);
+                    waypointManager.updateMap();
+                }
             }
         });
 
