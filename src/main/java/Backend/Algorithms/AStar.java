@@ -51,6 +51,7 @@ public class AStar {
         open.add(this.startingNode);
         calculatePath();
         retracePath(this.startingNode, this.destinationNode);
+        if (path.size() == 1) path.add(destinationNode); 
         this.route = new Route(path, tripTime);
     }
 
@@ -100,6 +101,7 @@ public class AStar {
                     open.add(neighbor);
                     neighbor.setParent(current);
                 }
+                
                 if (current.getHCost() < 5) {
                     if (current.getHCost() < threshold) {
                         open.add(destinationNode);

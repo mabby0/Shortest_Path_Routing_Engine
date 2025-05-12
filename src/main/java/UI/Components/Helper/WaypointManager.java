@@ -116,4 +116,8 @@ public class WaypointManager {
         }
         updatePainter();
     }
+
+    public void updateMap(){
+        mapViewer.repaint();
+    }
 }

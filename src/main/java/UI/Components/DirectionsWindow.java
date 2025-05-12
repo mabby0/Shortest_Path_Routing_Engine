@@ -3,14 +3,18 @@ package UI.Components;
 import org.jxmapviewer.viewer.GeoPosition;
 import org.jxmapviewer.viewer.Waypoint;
 
+import UI.Components.Helper.RoutePainter;
 import UI.Components.Helper.WaypointManager;
 import Backend.Engine;
 
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.jxmapviewer.viewer.GeoPosition;
 
 import DataStructures.Coordinate;
+import DataStructures.Node;
 import DataStructures.Route;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -38,7 +42,7 @@ public class DirectionsWindow {
     private VBox directionsBox;
     private Button goButton;
     private Button resetButton;
-
+    private RoutePainter routePainter;
     private TextField activeField = null; //Track which field is active
     private WaypointManager waypointManager;
 
@@ -46,7 +50,10 @@ public class DirectionsWindow {
 
     public void setWaypointManager(WaypointManager waypointManager){
         this.waypointManager = waypointManager;
+        this.routePainter = new RoutePainter();
+        waypointManager.setRoutePainter(routePainter);
     }
+
 
     public VBox createLeftDirectionsWindow(){
         HBox directionsHeader = createHeader(directionsTitle);
@@ -154,6 +161,22 @@ public class DirectionsWindow {
             route.printRoute();
             System.err.println("finished");
 
+            if (waypointManager != null) {
+                waypointManager.clearWaypoints(); 
+                List<GeoPosition> routePoints = new ArrayList<>();
+                for (Node node : route.getPath()) {
+                    Coordinate coord = node.getCoordinate();
+                    if (coord != null) {
+                        GeoPosition geo = new GeoPosition(coord.getLatitude(), coord.getLongitude());
+                        waypointManager.addWaypoint(geo); 
+                        routePoints.add(geo);
+                    }
+                }
+                if(!routePoints.isEmpty()){
+                    routePainter.setTrack(routePoints);
+                    waypointManager.updateMap();
+                }
+            }
         });
 
 
