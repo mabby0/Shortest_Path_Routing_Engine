@@ -7,10 +7,13 @@ import UI.Components.Helper.WaypointManager;
 import Backend.Engine;
 
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.jxmapviewer.viewer.GeoPosition;
 
 import DataStructures.Coordinate;
+import DataStructures.Node;
 import DataStructures.Route;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -154,6 +157,19 @@ public class DirectionsWindow {
             route.printRoute();
             System.err.println("finished");
 
+            if (waypointManager != null) {
+                waypointManager.clearWaypoints(); 
+                List<GeoPosition> routePoints = new ArrayList<>();
+                for (Node node : route.getPath()) {
+                    Coordinate coord = node.getCoordinate();
+                    if (coord != null) {
+                        GeoPosition geo = new GeoPosition(coord.getLatitude(), coord.getLongitude());
+                        waypointManager.addWaypoint(geo); 
+                        routePoints.add(geo);
+                    }
+                }
+                
+            }
         });
 
 
