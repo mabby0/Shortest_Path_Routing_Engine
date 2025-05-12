@@ -61,7 +61,14 @@ public class GtfsLoader {
      *
      * @return A Connection object to the SQLite database, or null if an error occurs.
      */
+
     public Connection loadGtfsFolder() {
+        File folder = new File(folderPath);
+        if (!folder.exists() || !folder.isDirectory()) {
+            System.err.println("Error: No GTF file found here:" + folderPath);
+            return null;
+        }
+
         String dbPath = folderName + ".db";
         File dbFile = new File(dbPath);
         if (dbFile.exists() && !dbFile.isDirectory()) {
