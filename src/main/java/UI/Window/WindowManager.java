@@ -59,6 +59,8 @@ public class WindowManager {
         BorderPane.setMargin(leftSide, new Insets(0, 20, 0, 0));
         root.setLeft(leftSide);
 
+        directionsWindow.setWaypointManager(mapComponent.getWaypointManager());
+        mapComponent.setDirectionsWindow(directionsWindow);
         
         Pane mapContainer = mapComponent.getMapPane();
         mapContainer.setPadding(new Insets(25, 25, 25, 25));
@@ -68,6 +70,7 @@ public class WindowManager {
         /*mapComponent.getMapPane().setOnMouseClicked(event -> {
             directionsWindow.updateWaypoints(mapComponent.getStartWaypoint(), mapComponent.getEndWaypoint());
         });*/
+
     }
 
     private void createScene() {

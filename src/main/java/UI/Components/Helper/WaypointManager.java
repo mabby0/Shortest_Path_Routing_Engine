@@ -4,40 +4,64 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
+import javax.swing.SwingUtilities;
+
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.viewer.GeoPosition;
 import org.jxmapviewer.viewer.WaypointPainter;
 import org.jxmapviewer.viewer.Waypoint;
 
 public class WaypointManager {
-    private final List<CustomWaypoint> orderedWaypoints;
-    private final Set<CustomWaypoint> waypointSet;
+    private final List<CustomWaypoint> routeWaypoints;
+    private CustomWaypoint startWaypoint;
+    private CustomWaypoint endWaypoint;
+    private final Set<CustomWaypoint> allWaypoints;
     private final WaypointPainter<Waypoint> painter;
+    private JXMapViewer mapViewer;
+    private RoutePainter routePainter;
+
 
     public WaypointManager() {
-        this.orderedWaypoints = new ArrayList<>();
-        this.waypointSet = new HashSet<>();
+        this.routeWaypoints = new ArrayList<>();
+        this.allWaypoints = new HashSet<>();
         this.painter = new WaypointPainter<>();
+        ((WaypointPainter<Waypoint>)painter).setRenderer(new CustomWaypointRenderer());
     }
+
+    public void setMapViewer(JXMapViewer mapViewer) {
+        this.mapViewer = mapViewer;
+    }
+
+    public void setRoutePainter(RoutePainter routePainter) {
+        this.routePainter = routePainter;
+    }   
+
 
     public void addWaypoint(GeoPosition position) {
         CustomWaypoint waypoint = new CustomWaypoint(
             position, 
             CustomWaypoint.WaypointType.ROUTE
         );
-        orderedWaypoints.add(waypoint);
-        waypointSet.add(waypoint);
+        routeWaypoints.add(waypoint);
+        allWaypoints.add(waypoint);
         updatePainter();
     }
 
     public void clearWaypoints() {
-        orderedWaypoints.clear();
-        waypointSet.clear();
+        routeWaypoints.clear();
+        allWaypoints.clear();
         updatePainter();
     }
 
     private void updatePainter() {
-        painter.setWaypoints(waypointSet);
+        painter.setWaypoints(allWaypoints);
+
+        if (mapViewer != null) {
+            SwingUtilities.invokeLater(() -> {
+                mapViewer.repaint();
+            });
+        }
     }
 
     public WaypointPainter<Waypoint> getPainter() {
@@ -45,18 +69,45 @@ public class WaypointManager {
     }
 
     public boolean hasRoute() {
-        return orderedWaypoints.size() >= 2;
+        return routeWaypoints.size() >= 2;
     }
 
     public List<GeoPosition> getRoutePositions() {
         List<GeoPosition> positions = new ArrayList<>();
-        for (CustomWaypoint waypoint : orderedWaypoints) {
+        for (CustomWaypoint waypoint : routeWaypoints) {
             positions.add(waypoint.getPosition());
         }
         return positions;
     }
     
     public List<CustomWaypoint> getWaypoints() {
-        return new ArrayList<>(orderedWaypoints);
+        return new ArrayList<>(routeWaypoints);
+    }
+
+    public void setStartWaypoint(GeoPosition position) {
+        if (startWaypoint != null) {
+            allWaypoints.remove(startWaypoint);
+        }
+
+        startWaypoint = new CustomWaypoint(position, CustomWaypoint.WaypointType.START);
+        allWaypoints.add(startWaypoint);
+        updatePainter();
+    }
+
+    public void setEndWaypoint(GeoPosition position) {
+        if (endWaypoint != null) {
+            allWaypoints.remove(endWaypoint);
+        }
+
+        endWaypoint = new CustomWaypoint(position, CustomWaypoint.WaypointType.END);
+        allWaypoints.add(endWaypoint);
+        updatePainter();
+    }
+
+    public void clearRoute() {
+        if (routePainter != null){
+            routePainter.setTrack(new ArrayList<>());   
+        }
+        updatePainter();
     }
 }

@@ -1,7 +1,9 @@
 package UI.Components;
 
 import org.jxmapviewer.viewer.GeoPosition;
+import org.jxmapviewer.viewer.Waypoint;
 
+import UI.Components.Helper.WaypointManager;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -26,9 +28,17 @@ public class DirectionsWindow {
     private Label colon;
     private VBox directionsBox;
     private Button goButton;
+    private Button resetButton;
+
+    private TextField activeField = null; //Track which field is active
+    private WaypointManager waypointManager;
 
     public DirectionsWindow(){}
-    
+
+    public void setWaypointManager(WaypointManager waypointManager){
+        this.waypointManager = waypointManager;
+    }
+
     public VBox createLeftDirectionsWindow(){
         HBox directionsHeader = createHeader(directionsTitle);
 
@@ -97,13 +107,15 @@ public class DirectionsWindow {
 
 
         goButton = new Button ("Go");
-        goButton.setStyle( "-fx-background-color: rgb(173, 173, 173);" +    
-                            "-fx-text-fill: rgb(9, 9, 9);"
-                            );
+        resetButton = new Button ("Reset");
+        String buttonStyle = "-fx-background-color: rgb(173, 173, 173);" +    
+                            "-fx-text-fill: rgb(9, 9, 9);";
+        goButton.setStyle(buttonStyle);
         goButton.setPrefWidth(80);
-
+        resetButton.setStyle(buttonStyle);
+        resetButton.setPrefWidth(80);
         
-        directionsBox = new VBox (10, startField, endField, hourMinBox, goButton);
+        directionsBox = new VBox (10, startField, endField, hourMinBox, goButton, resetButton);
         directionsBox.setStyle("-fx-background-color: white;");
         directionsBox.setPadding( new Insets(40,20,20,20));
         directionsBox.setPrefWidth(250);
@@ -112,8 +124,12 @@ public class DirectionsWindow {
             removeComponentsGoButton();
         });
         VBox container = new VBox();
-        container.getChildren().addAll(directionsHeader, directionsBox);
 
+        resetButton.setOnAction(e -> {
+            resetMap();
+        });
+        container.getChildren().addAll(directionsHeader, directionsBox);
+        
         return container;
     }
 
@@ -125,6 +141,10 @@ public class DirectionsWindow {
                                     "-fx-text-fill: rgb(132, 132, 132);" + 
                                     "-fx-border-color: rgb(8, 185, 255);" 
         );
+        textField.setOnMouseClicked(e -> {
+            activeField = textField;
+        });
+
         return textField;
     }
 
@@ -169,4 +189,40 @@ public class DirectionsWindow {
         }
     }
     
-}
+    public TextField getActiveField() {
+        return activeField;
+    }
+
+    public void setCoordinates(GeoPosition position){
+        if(activeField == null) return;
+
+        String coords = String.format("%.6f, %.6f", position.getLatitude(), position.getLongitude());
+        if(activeField == startField){
+            startField.setText(coords);
+            waypointManager.setStartWaypoint(position);
+        } else if(activeField == endField){
+            endField.setText(coords);
+            waypointManager.setEndWaypoint(position);
+        }
+
+        activeField = null; //Reset active field after use
+    }
+
+    private void resetMap(){
+        if (waypointManager != null) {
+            waypointManager.clearWaypoints();
+            waypointManager.clearRoute();
+        }
+
+        startField.clear();
+        endField.clear();
+
+        activeField = null;
+
+        startField.setVisible(true);
+        endField.setVisible(true);
+        timeOptions.setVisible(true);
+        goButton.setVisible(true);
+
+    }
+}   

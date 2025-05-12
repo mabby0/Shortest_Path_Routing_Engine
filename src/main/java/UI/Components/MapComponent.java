@@ -10,6 +10,7 @@ import javafx.embed.swing.SwingNode;
 import javafx.geometry.Point2D;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.control.skin.TextInputControlSkin.Direction;
 import javafx.scene.input.MouseEvent;
 import UI.Components.Helper.RoutePainter;
 import javax.swing.SwingUtilities;
@@ -33,6 +34,7 @@ public class MapComponent {
     private final WaypointManager waypointManager;
     private final CompoundPainter<JXMapViewer> painter;
     private final RoutePainter routePainter;
+    private DirectionsWindow directionsWindow;
 
     public MapComponent() {
         this.config = new MapConfig();
@@ -45,7 +47,17 @@ public class MapComponent {
         initializeMap();
     }
 
+    public void setDirectionsWindow(DirectionsWindow directionsWindow) {
+        this.directionsWindow = directionsWindow;
+    }
+
+    public WaypointManager getWaypointManager() {
+        return waypointManager;
+    }   
+
     private void initializeMap() {
+        waypointManager.setMapViewer(mapViewer);
+        waypointManager.setRoutePainter(routePainter);
         SwingNode swingNode = new SwingNode();
         
         SwingUtilities.invokeLater(() -> {
@@ -98,6 +110,27 @@ public class MapComponent {
             });
 
             System.out.println("clicked on geo-coord: " + geo.getLatitude() + " / " + geo.getLongitude());
+        });
+
+        PixelToCoordinate pixelToCoordinate = new PixelToCoordinate(mapViewer);
+        swingNode.setOnMouseClicked(evt -> {
+            Point2D fxPt = new Point2D(evt.getX(), evt.getY());
+            GeoPosition geo = pixelToCoordinate.pixelToGeo(fxPt);
+            
+            if (directionsWindow != null && directionsWindow.getActiveField() != null){
+                directionsWindow.setCoordinates(geo);
+                return;
+            }
+
+            waypointManager.addWaypoint(geo);
+            if(waypointManager.hasRoute()) {
+                List<GeoPosition> route = waypointManager.getRoutePositions();
+                routePainter.setTrack(route);
+            }
+
+            SwingUtilities.invokeLater(() -> {
+                mapViewer.repaint();
+            });
         });
     }
 

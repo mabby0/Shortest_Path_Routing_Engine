@@ -11,11 +11,17 @@ public class CustomWaypoint extends DefaultWaypoint{
     private final WaypointType type;
 
     public enum WaypointType {
-        ROUTE
+        ROUTE,
+        START,
+        END
     }
 
     public CustomWaypoint(GeoPosition coord, WaypointType type) {
         super(coord);
         this.type = type;
     }
+
+    public WaypointType getType() {
+        return type;
+    }   
 }
