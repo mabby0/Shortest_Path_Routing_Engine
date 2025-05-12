@@ -124,21 +124,18 @@ public class MapComponent {
             
             if (directionsWindow != null && directionsWindow.getActiveField() != null){
                 directionsWindow.setCoordinates(geo);
-                return;
-            }
+                
+                if(waypointManager.hasRoute()) {
+                    List<GeoPosition> route = waypointManager.getRoutePositions();
+                    routePainter.setTrack(route);
+                }
 
-            waypointManager.addWaypoint(geo);
-            if(waypointManager.hasRoute()) {
-                List<GeoPosition> route = waypointManager.getRoutePositions();
-                routePainter.setTrack(route);
+                SwingUtilities.invokeLater(() -> {
+                    mapViewer.repaint();
+                });
             }
-
-            SwingUtilities.invokeLater(() -> {
-                mapViewer.repaint();
-            });
         });
     }
-
     private JXMapViewer createMapViewer() {
         JXMapViewer viewer = new JXMapViewer();
         configureTileFactory(viewer);
