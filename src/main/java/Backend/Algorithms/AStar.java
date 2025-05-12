@@ -51,13 +51,14 @@ public class AStar {
         open.add(this.startingNode);
         calculatePath();
         retracePath(this.startingNode, this.destinationNode);
-        if (path.size() == 1) path.add(destinationNode); 
+        path.add(destinationNode); 
         this.route = new Route(path, tripTime);
     }
 
     private void calculatePath() {
         Node current;
         CalculateCostQuery calculateCostQuery = new CalculateCostQuery();
+        long start = System.currentTimeMillis();
         System.err.println("First H cost (walking time from source to destination): " + open.peek().getHCost());
         while (!open.isEmpty()) {
             current = open.remove();
@@ -66,6 +67,10 @@ public class AStar {
             current.setFCost(current.calculateFCost());
 
             if (current.equals(destinationNode)) {
+                break;
+            }
+            if ((System.currentTimeMillis() - start) > 10000) {
+                System.err.println("runtime exceeded 10s");
                 break;
             }
 

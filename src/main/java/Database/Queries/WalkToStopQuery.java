@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class WalkToStopQuery extends DbQuery{
-    private int rad = 75;
+    private int rad = 100;
 
     public List<Node> queryWalkStops(Node node){
         List<Node> nearbyNodes = new ArrayList<>();
@@ -64,7 +64,11 @@ public class WalkToStopQuery extends DbQuery{
             catch (Exception e){
                 e.printStackTrace();
             }
-            if (rad < 250) rad += 5;
+            if (rad < 0) {
+                rad = 75;
+                break;
+            }
+            if (rad < 400) rad += 5;
             else rad *= 2;
         }
 
