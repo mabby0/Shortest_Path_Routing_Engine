@@ -1,5 +1,6 @@
 package DataStructures;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import lombok.Getter;
@@ -24,19 +25,39 @@ public class Route {
         }
         System.err.println("final time: " + tripTime + " minutes");
     }
-
-    public void printRouteGUI() {
+    
+    public List<String> printRouteGUI() {
+        List<String> routeInstructions = new ArrayList<>();
+        
         Node startingNode = path.getFirst();
         Coordinate startingCoordinate = startingNode.getCoordinate();
-        System.err.println("Origin: " + startingCoordinate.getLatitude() + ", " + startingCoordinate.getLongitude() + "Starting time: " + startingNode.getDateTime() + "stop number " + 0 + "Transport type:" + startingNode.getTransportType());
-        for (int i = 1; i < path.size() - 1; i++) {
-            Node node =path.get(i);
-            Coordinate coordinate = node.getCoordinate();
-            System.err.println("Intermediary node: " + coordinate.getLatitude() + ", " + coordinate.getLongitude() + ", Arrival Time" + node.getDateTime() + "stop number: " + i + " Transport type:" + node.getTransportType());
+        routeInstructions.add(String.format("Origin: %.6f, %.6f Starting time: %s stop number %d Transport type: %s",
+            startingCoordinate.getLatitude(), 
+            startingCoordinate.getLongitude(),
+            startingNode.getDateTime(),
+            0,
+            startingNode.getTransportType()));
 
+        for (int i = 1; i < path.size() - 1; i++) {
+            Node node = path.get(i);
+            Coordinate coordinate = node.getCoordinate();
+            routeInstructions.add(String.format("Intermediary node: %.6f, %.6f Arrival Time: %s stop number: %d Transport type: %s",
+                coordinate.getLatitude(),
+                coordinate.getLongitude(),
+                node.getDateTime(),
+                i,
+                node.getTransportType()));
         }
+
         Node destinationNode = path.getLast();
         Coordinate destinationCoordinate = destinationNode.getCoordinate();
-        System.err.println("Origin: " + destinationCoordinate.getLatitude() + ", " + destinationCoordinate.getLongitude() + "Starting time: " + destinationNode.getDateTime() + "stop number " + (path.size() - 1) + " Transport type:" + destinationNode.getTransportType());
+        routeInstructions.add(String.format("Destination: %.6f, %.6f Arrival time: %s stop number %d Transport type: %s",
+            destinationCoordinate.getLatitude(),
+            destinationCoordinate.getLongitude(),
+            destinationNode.getDateTime(),
+            path.size() - 1,
+            destinationNode.getTransportType()));
+
+        return routeInstructions;
     }
 }

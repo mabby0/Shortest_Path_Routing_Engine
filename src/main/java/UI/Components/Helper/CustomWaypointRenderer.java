@@ -23,6 +23,8 @@ public class CustomWaypointRenderer implements WaypointRenderer<Waypoint> {
         Color color;
         switch (custom.getType()) {
             case START:
+                color = Color.BLUE;
+                break;
             case END:
                 color = Color.BLUE;
                 break;
