@@ -45,7 +45,7 @@ public class AStar {
         open.add(this.startingNode);
         calculatePath();
         retracePath(this.startingNode, this.destinationNode);
-        path.add(destinationNode); 
+        path.add(destinationNode);
         int walkingTime = walkingCalculator.calculateTime(startingNode.getCoordinate(), destinationNode.getCoordinate());
         System.err.println("time from source to destination walking: " + walkingTime + " minutes");
         // if (tripTime > walkingTime || (walkingTime < 10)) {
@@ -61,12 +61,25 @@ public class AStar {
 
     private void calculatePath() {
         Node current;
-        CalculateCostQuery calculateCostQuery = new CalculateCostQuery();
         long start = System.currentTimeMillis();
         System.err.println("First H cost (walking time from source to destination): " + open.peek().getHCost());
         while (!open.isEmpty()) {
             current = open.remove();
             closed.add(current);
+            int walkingTimeFromCurrent = walkingCalculator.calculateTime(
+                    current.getCoordinate(),
+                    destinationNode.getCoordinate()
+            );
+            if (!"walk".equals(current.getTransportType()) && walkingTimeFromCurrent <= 10) {
+                // Create a walking edge to destination
+                destinationNode.setGCost(current.getGCost() + walkingTimeFromCurrent);
+                destinationNode.setParent(current);
+                destinationNode.setTransportType("walk");
+                destinationNode.setTime(startTime + destinationNode.getGCost());
+                System.err.println("Transit stop close to destination. Walking directly from here.");
+                break;
+            }
+
             current.setHCost(destinationNode);
             current.setFCost(current.calculateFCost());
 
@@ -81,7 +94,7 @@ public class AStar {
             closed.add(current);
 
             System.err.println("Processing node: " + current.getStopId() + ", " + current.getTripId());
-                                                            // I have made it so that maxtimes are now 30 mins after getting to a node
+            // I have made it so that maxtimes are now 30 mins after getting to a node
             for (Node neighbor : current.generateNeighbors(current.getGCost()+startTime+30)) {
                 System.err.println(current.getCoordinate().getLatitude() + " " + current.getCoordinate().getLongitude() + ":C   D:" + destinationNode.getCoordinate().getLatitude() + " " + destinationNode.getCoordinate().getLongitude());
                 System.err.println("current H cost: " + current.getHCost());
@@ -97,13 +110,19 @@ public class AStar {
                     if (("ride".equals(neighbor.getTransportType())) && (current.getTransportType().equals("walk"))) {
                         edgeTime = walkingCalculator.calculateTime(current.getCoordinate(), neighbor.getCoordinate());
                     }
-
+                    if ((current.getTransportType().equals("ride")) && (neighbor.getTransportType().equals("walk"))) {
+                        // Ensure walking starts AFTER transit arrival time
+                        int walkingTime = walkingCalculator.calculateTime(current.getCoordinate(), neighbor.getCoordinate());
+                        edgeTime = walkingTime;
+                        // Set neighbor's time to current time + walking time (ensures correct sequencing)
+                        neighbor.setTime(current.getTime() + walkingTime);
+                    }
                     else {
-                        edgeTime = calculateCostQuery.movementCost(current, neighbor);
+                        edgeTime = neighbor.getTime()-current.getTime();
                     }
 
                 } catch (NullPointerException e) { // this is for the first node
-                    edgeTime = calculateCostQuery.movementCost(current, neighbor);
+                    edgeTime = neighbor.getTime()-current.getTime();
                 }
 
 
@@ -114,6 +133,7 @@ public class AStar {
                 if ((edgeTime > 30) && (neighbor.getTripId().equals("0"))) {
                     continue;
                 }
+
                 if (open.contains(neighbor) && cumulativeGCost < neighbor.getGCost()) {
                     open.remove(neighbor);
                 }
@@ -129,13 +149,13 @@ public class AStar {
                     open.add(neighbor);
                     neighbor.setParent(current);
                 }
-                
+
                 if (current.getHCost() < 5) {
                     if (current.getHCost() < threshold) {
                         open.add(destinationNode);
                         destinationNode.setGCost(cumulativeGCost);
                         destinationNode.setHCost(destinationNode);
-                        destinationNode.setFCost(neighbor.calculateFCost());
+                        destinationNode.setFCost(destinationNode.calculateFCost());
                         destinationNode.setParent(current);
                         break;
                     } else if (threshold < 10) {
@@ -189,5 +209,3 @@ public class AStar {
         destinationNode.setTime(destinationTime);
     }
 }
-
-

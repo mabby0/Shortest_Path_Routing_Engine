@@ -1,9 +1,4 @@
-import static org.junit.jupiter.api.Assertions.*;
-
-import org.junit.jupiter.api.Test;
-import DataStructures.Node;
 import Database.Queries.DbQuery;
-import Database.Queries.CalculateCostQuery;
 
 public class TestCalculateCostQuery extends DbQuery{
 /**
