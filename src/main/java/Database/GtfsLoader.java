@@ -51,7 +51,9 @@ public class GtfsLoader {
     }
 
     public GtfsLoader(String folderPath) {
-        this.folderPath = folderPath;
+        String[] breakZip = folderPath.split(".zip");
+        System.err.println(Arrays.deepToString(breakZip));
+        this.folderPath = breakZip[0];
         this.folderName = folderPath.substring(folderPath.lastIndexOf("/") + 1);
     }
     
