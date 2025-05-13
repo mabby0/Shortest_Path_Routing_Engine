@@ -64,7 +64,7 @@ public class WalkToStopQuery extends DbQuery{
             catch (Exception e){
                 e.printStackTrace();
             }
-            if (rad < 0) {
+            if (rad < 0 || rad > 3000) {
                 rad = 75;
                 break;
             }

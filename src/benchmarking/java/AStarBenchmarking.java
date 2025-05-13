@@ -32,20 +32,21 @@ public class AStarBenchmarking {
         String name;
         Coordinate source;
         Coordinate dest;
-        int startTime;
+        int startTime, distanceMeters;
+        WalkingCalculator walkingCalculator = new WalkingCalculator();
         Test(String name, Coordinate source, Coordinate dest, int startTime) {
             this.name = name;
             this.source = source;
             this.dest = dest;
             this.startTime = startTime;
+            this.distanceMeters = (int) walkingCalculator.calculateDistanceMeters(source, dest);
+            System.err.println("distanceMEters: " + this.distanceMeters);
         }
-    
-    }
+    } 
+
 
     public static void main(String[] args) {
-     Connection connection = Database.getDbConnection("helsinki");
-
-        List<Test> tests = List.of(
+        List<Test> tests = new ArrayList<>(List.of(
             // both source and destination on actual bus stops, very far away (54 min): https://maps.app.goo.gl/YBayFEymaqWpS73d9
             new Test("VeryFarBustStop",
                          new Coordinate(60.194560, 25.030990),
@@ -76,7 +77,29 @@ public class AStarBenchmarking {
                          new Coordinate(60.1497287, 24.9238802),
                          new Coordinate(60.237511, 24.960109),
                          462)
-        );
+        ));
+
+        Random r = new Random();
+        double minLat = 60.146469;
+        double maxLat = 60.231139;
+        double minLon = 24.910537;
+        double maxLon = 24.961901;
+
+        for (int i = 0; i < 100; i++) {
+            // Generate random latitude and longitude within the rectangle
+            double randomLat = minLat + (maxLat - minLat) * r.nextDouble();
+            double randomLon = minLon + (maxLon - minLon) * r.nextDouble();
+
+            double destinationLat = minLat + (maxLat - minLat) * r.nextDouble();
+            double destinationLon = minLon + (maxLon - minLon) * r.nextDouble();
+
+            int startTime = r.nextInt(1000); // Random start time between 0 and 999
+
+            Coordinate startCoordinate = new Coordinate(randomLat, randomLon);
+            Coordinate destinationCoordinate = new Coordinate(destinationLat, destinationLon);
+
+            tests.add(new Test(String.valueOf(i), startCoordinate, destinationCoordinate, startTime));
+        }
 
 //csv file creation
         File csvFile= new File("differentPaths.csv");
@@ -88,20 +111,21 @@ public class AStarBenchmarking {
                 return;
             }
         
-        out.println("Test,Time_ms,Path_Length");
+        out.println("Test,Route_Time_minutes,Time_ms,Time_s,Path_Length,Distance_meters");
         for (Test t : tests) {
             //we get the nodes structure from Astar in this case 
             Node sourceNode = new Node(t.source, t.startTime);
-            Node destNode = new Node(t.dest, t.startTime);;
+            Node destNode = new Node(t.dest, 0);
 
             long t0 = System.nanoTime();
             AStar astar = new AStar(sourceNode, destNode, t.startTime);
             List<Node> path = astar.getPath();
+            int routeTimeMinutes = astar.getTripTime();
             long elapsedNs = System.nanoTime() - t0;
 
             long elapsedMs  = TimeUnit.MILLISECONDS.convert(elapsedNs, TimeUnit.NANOSECONDS);
             double elapsedSec = TimeUnit.SECONDS.convert(elapsedNs, TimeUnit.NANOSECONDS);
-
+            if (elapsedSec == 2) continue;
             //we can also count the path size 
             int NodesNum;
             if (path != null && path.size() > 0) {
@@ -109,13 +133,15 @@ public class AStarBenchmarking {
             } else {
                 NodesNum = 0;
             }
+            System.err.println(t.distanceMeters);
 
-
-            out.printf("%s,%d,%.0f,%d%n",
+            out.printf("%s,%d,%d,%.0f,%d,%d%n",
             t.name,
+            routeTimeMinutes,
             elapsedMs,
             elapsedSec,
-            NodesNum);
+            NodesNum,
+            t.distanceMeters);
         }
 
         out.close();

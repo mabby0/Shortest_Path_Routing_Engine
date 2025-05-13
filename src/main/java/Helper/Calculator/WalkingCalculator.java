@@ -14,7 +14,12 @@ public class WalkingCalculator {
     private double walkingSpeed = 5; // km/h
 
     public int calculateTime(Coordinate start, Coordinate end) {
+        double distance = calculateDistance(start, end);
+        int time = (int) ((distance / walkingSpeed) * 60);
+        return time;
+    }
 
+    public double calculateDistance(Coordinate start, Coordinate end) {
         final double R = 6371; // radius of the earth in KM
 
         double lat1 = toRadians(start.getLatitude());
@@ -34,8 +39,11 @@ public class WalkingCalculator {
         double a = Math.sin(deltaLat / 2) * Math.sin(deltaLat / 2) + Math.cos(lat1) * Math.cos(lat2) * Math.sin(deltaLon / 2) * Math.sin(deltaLon / 2);
         double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
-        double distance = R * c;
-        int time = (int) ((distance / walkingSpeed) * 60);
-        return time;
+        return  R * c;
+    }
+
+    public int calculateDistanceMeters(Coordinate start, Coordinate end) {
+        double km = calculateDistance(start, end);
+        return (int) (km * 1000);
     }
 }
