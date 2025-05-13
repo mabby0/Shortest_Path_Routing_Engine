@@ -1,5 +1,7 @@
 package UI.Components;
 
+import org.jxmapviewer.JXMapViewer;
+import org.jxmapviewer.painter.CompoundPainter;
 import org.jxmapviewer.viewer.GeoPosition;
 import org.jxmapviewer.viewer.Waypoint;
 
@@ -7,12 +9,15 @@ import UI.Components.Helper.RoutePainter;
 import UI.Components.Helper.WaypointManager;
 import Backend.RoutingEngine;
 
+import javafx.scene.control.TextArea;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.jxmapviewer.viewer.GeoPosition;
-
+import org.jxmapviewer.painter.CompoundPainter;
+import org.jxmapviewer.painter.Painter;
+import org.jxmapviewer.JXMapViewer;
 import DataStructures.Coordinate;
 import DataStructures.Node;
 import DataStructures.Route;
@@ -45,7 +50,8 @@ public class DirectionsWindow {
     private RoutePainter routePainter;
     private TextField activeField = null; //Track which field is active
     private WaypointManager waypointManager;
-
+    private TextArea routeInformation; 
+    
     public DirectionsWindow(){}
 
     public void setWaypointManager(WaypointManager waypointManager){
@@ -133,15 +139,28 @@ public class DirectionsWindow {
         
         directionsBox = new VBox (10, startField, endField, hourMinBox, goButton, resetButton);
         directionsBox.setStyle("-fx-background-color: white;");
-        directionsBox.setPadding( new Insets(40,20,20,20));
+        directionsBox.setPadding( new Insets(20,20,20,20));
         directionsBox.setPrefWidth(250);
 
         resetButton.setOnAction(e -> {
             resetMap();
         });
         
+        routeInformation = new TextArea();
+        routeInformation.setEditable(false);
+        routeInformation.setWrapText(true);
+        routeInformation.setPrefRowCount(20);
+        routeInformation.setPrefWidth(250);
+        routeInformation.setStyle("-fx-control-inner-background: rgb(255, 255, 255);" + 
+                                    "-fx-text-fill: rgb(132, 132, 132);" + 
+                                    "-fx-border-color: rgb(8, 185, 255);"
+        );
+        routeInformation.setVisible(false);
+
+
         goButton.setOnAction(event -> {
             removeComponentsGoButton();
+
             Coordinate startCoordinate = stringToCoordinate(startField.getText());
             Coordinate endCoordinate = stringToCoordinate(endField.getText());
 
@@ -161,27 +180,53 @@ public class DirectionsWindow {
             route.printRoute();
             System.err.println("finished");
 
+            StringBuilder routeText = new StringBuilder();
+            for (String instruction: route.printRouteGUI()) {
+                routeText.append(instruction).append("\n");
+            }
+
+            System.out.println(routeText.toString());
+            routeInformation.setText(routeText.toString());
+            routeInformation.setVisible(true);
+
             if (waypointManager != null) {
-                waypointManager.clearWaypoints(); 
                 List<GeoPosition> routePoints = new ArrayList<>();
+
+                GeoPosition startGeo = new GeoPosition(startCoordinate.getLatitude(), startCoordinate.getLongitude());
+                routePoints.add(startGeo);
+                waypointManager.setStartWaypoint(startGeo);
+
                 for (Node node : route.getPath()) {
                     Coordinate coord = node.getCoordinate();
                     if (coord != null) {
                         GeoPosition geo = new GeoPosition(coord.getLatitude(), coord.getLongitude());
-                        waypointManager.addWaypoint(geo); 
                         routePoints.add(geo);
+                        waypointManager.addWaypoint(geo);
                     }
                 }
-                if(!routePoints.isEmpty()){
+                
+                GeoPosition endGeo = new GeoPosition(endCoordinate.getLatitude(), endCoordinate.getLongitude());
+                routePoints.add(endGeo);
+                waypointManager.setEndWaypoint(endGeo);
+
+                if (!routePoints.isEmpty()) {
                     routePainter.setTrack(routePoints);
+
+                    CompoundPainter<JXMapViewer> painter = new CompoundPainter<>();
+                    List<Painter<JXMapViewer>> painters = new ArrayList<>();
+                    painters.add(routePainter);  
+                    painters.add(waypointManager.getPainter());  
+                    painter.setPainters(painters);
+
+                    waypointManager.getMapViewer().setOverlayPainter(painter);
                     waypointManager.updateMap();
                 }
             }
         });
 
 
-        VBox container = new VBox();
-        container.getChildren().addAll(directionsHeader, directionsBox);
+        VBox container = new VBox(0);
+        container.getChildren().addAll(directionsHeader, directionsBox, routeInformation);
 
         return container;
     }
@@ -222,14 +267,9 @@ public class DirectionsWindow {
     }
     
     private void removeComponentsGoButton(){
-        startField.setVisible(false);
-        endField.setVisible(false);
         timeOptions.setVisible(false);
+        colon.setVisible(false);   
         goButton.setVisible(false);
-        hours.setVisible(false);
-        minutes.setVisible(false);
-        colon.setVisible(false);
-        directionsBox.setPadding( new Insets(40,20,260,20));    
     }
 
     public void updateWaypoints(GeoPosition start, GeoPosition end){
@@ -284,5 +324,7 @@ public class DirectionsWindow {
         timeOptions.setVisible(true);
         goButton.setVisible(true);
         directionsBox.setPadding( new Insets(40,20,20,20));
+        routeInformation.clear();
+        routeInformation.setVisible(false);
     }
 }   
