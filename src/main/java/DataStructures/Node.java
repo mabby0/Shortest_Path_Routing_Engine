@@ -23,7 +23,6 @@ public class Node {
     private CoordinateQuery coordinateQuery = new CoordinateQuery();
     private WalkingCalculator wCal = new WalkingCalculator();
     private RadCalculator rCal = new RadCalculator(30);
-    private CalculateCostQuery calculateCostQuery = new CalculateCostQuery();
     private SequenceQuery sequenceQuery = new SequenceQuery();
     private TripIdQuery tripIdQuery = new TripIdQuery();
     private WalkToStopQuery walkToStopQuery = new WalkToStopQuery();
@@ -77,7 +76,8 @@ public class Node {
             List<String> tripIds = tripIdQuery.getTripId(this.stopId, this.time, 30);
             for (String tripId : tripIds) {
                 Stop nextStop = sequenceQuery.getNextImmediateNeighbor(this.stopId, tripId);
-                if (nextStop == null) continue;
+                if (nextStop == null)
+                    continue;
 
                 int arrival = timeToMinutes(nextStop.getArrivalTime());
                 if (arrival <= this.time || arrival > this.time + maxArrival) continue;
@@ -88,33 +88,42 @@ public class Node {
             }
         }
 
-        final int WALK_LIMIT = 10;
-        Map<Integer, Node> bestWalkNodes = new HashMap<>();
+//        final int WALK_LIMIT = 10;
+//        Map<Integer, Node> bestWalkNodes = new HashMap<>();
+//        List<Node> walkables = walkToStopQuery.queryWalkStops(this);
+//        for (Node walkNode : walkables) {
+//            int wStop = walkNode.getStopId();
+//            int wTime = walkNode.getTime();
+//            //stops walking back
+//            if (wStop == this.stopId
+//            || wTime <= this.time
+//            || wTime > maxArrival
+//            || wTime - this.time > WALK_LIMIT) {
+//                continue;
+//            }
+//            Node existing = bestWalkNodes.get(wStop);
+//            if (existing == null || wTime < existing.getTime()) {
+//                walkNode.setTransportType("walk");
+//                bestWalkNodes.put(wStop, walkNode);
+//            }
+//        }
+//        for (Node walkNode : bestWalkNodes.values()) {
+//            neighborSet.add(walkNode);
+//        }
         List<Node> walkables = walkToStopQuery.queryWalkStops(this);
         for (Node walkNode : walkables) {
             int wStop = walkNode.getStopId();
             int wTime = walkNode.getTime();
-            //stops walking back
-            if (wStop == this.stopId || wTime <= this.time || wTime > maxArrival || wTime - this.time > WALK_LIMIT) {
+            if (wStop == this.stopId || wTime <= this.time || wTime > this.time + maxArrival){
                 continue;
             }
-            Node existing = bestWalkNodes.get(wStop);
-            if (existing == null || wTime < existing.getTime()) {
-                walkNode.setTransportType("walk");
-                bestWalkNodes.put(wStop, walkNode);
-            }
-        }
-        for (Node walkNode : bestWalkNodes.values()) {
+            walkNode.setTransportType("walk");
             neighborSet.add(walkNode);
         }
 
         List<Node> neighbors = new ArrayList<>(neighborSet);
         System.err.println("Total neighbors: " + neighbors.size());
         return neighbors;
-    }
-
-    public void setGCost(Node neighbor) {
-        this.gCost = calculateCostQuery.movementCost(this, neighbor);
     }
 
     public void setGCost (int gCost) {

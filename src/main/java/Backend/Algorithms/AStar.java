@@ -61,7 +61,6 @@ public class AStar {
 
     private void calculatePath() {
         Node current;
-        CalculateCostQuery calculateCostQuery = new CalculateCostQuery();
         long start = System.currentTimeMillis();
         System.err.println("First H cost (walking time from source to destination): " + open.peek().getHCost());
         while (!open.isEmpty()) {
@@ -96,6 +95,11 @@ public class AStar {
                     }
                     if (("ride".equals(neighbor.getTransportType())) && (current.getTransportType().equals("walk"))) {
                         edgeTime = walkingCalculator.calculateTime(current.getCoordinate(), neighbor.getCoordinate());
+                    }
+                    if ((current.getTransportType().equals("ride"))&& (neighbor.getTransportType().equals("walk"))) {
+                        System.err.println("JUUUUUUUUUUMP");
+                        edgeTime = walkingCalculator.calculateTime(current.getCoordinate(), neighbor.getCoordinate());
+                        System.err.println();
                     }
 
                     else {

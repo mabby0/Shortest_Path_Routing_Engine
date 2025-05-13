@@ -9,7 +9,7 @@ public class SequenceQuery extends DbQuery{
     //get neighbors class/method
     public Stop getNextImmediateNeighbor(int stopId, String tripId){
          String sql = """
-            SELECT stop_id, arrival_time
+            SELECT stop_id, departure_time
             FROM stop_times
             WHERE trip_id = ? AND stop_sequence = 
                 (SELECT stop_sequence +1 
@@ -26,7 +26,7 @@ public class SequenceQuery extends DbQuery{
             
             while (rs.next()) {
                 int stopIdNeighbor = rs.getInt("stop_id");
-                String arrivalTime = rs.getString("arrival_time");
+                String arrivalTime = rs.getString("departure_time");
                 System.err.println("inside sequence query, stopIdNeighbor: " + stopIdNeighbor +  " arrival time: " + arrivalTime);
                 return new Stop(stopIdNeighbor, arrivalTime);
             }

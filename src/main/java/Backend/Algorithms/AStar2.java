@@ -41,7 +41,7 @@ public class AStar2 {
 
             closed.add(current);
                                                             //30 minutes after NOW
-            for (Node neighbor : current.generateNeighbors(current.getGCost()+startTime+30)){
+            for (Node neighbor : current.generateNeighbors(30)){
 
             }
 
