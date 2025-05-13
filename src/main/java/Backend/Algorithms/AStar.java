@@ -22,13 +22,13 @@ public class AStar {
     private Route route;
 
     public static void main(String[] args) {
-        Node startingNode = new Node(new Coordinate(60.157342, 24.941463), 660);
-        Node destinationNode = new Node(new Coordinate(60.165478, 24.938631), 0);
+        Node startingNode = new Node(new Coordinate(60.194560, 25.030990), 660);
+        Node destinationNode = new Node(new Coordinate(60.156807, 24.911678), 0);
 
         long start = System.currentTimeMillis();
         AStar a = new AStar(startingNode, destinationNode, 660);
         System.err.println("A* runtime = " + (System.currentTimeMillis() - start) + " ms");
-        a.getRoute().printRouteGUI();
+        a.getRoute().printRoute();
         System.err.println("final time: " + a.getTripTime() + " minutes");
 
     }
@@ -73,8 +73,8 @@ public class AStar {
             if (current.equals(destinationNode)) {
                 break;
             }
-            if ((System.currentTimeMillis() - start) > 10000) {
-                System.err.println("runtime exceeded 10s");
+            if ((System.currentTimeMillis() - start) > 2000) {
+                System.err.println("runtime exceeded 2s");
                 break;
             }
 

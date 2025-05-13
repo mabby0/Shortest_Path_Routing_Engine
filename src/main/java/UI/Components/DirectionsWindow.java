@@ -174,7 +174,6 @@ public class DirectionsWindow {
                 }
                 if(!routePoints.isEmpty()){
                     routePainter.setTrack(routePoints);
-                    waypointManager.getMapViewer().setOverlayPainter(routePainter);
                     waypointManager.updateMap();
                 }
             }
