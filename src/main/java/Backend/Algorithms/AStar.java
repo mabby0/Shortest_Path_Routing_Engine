@@ -28,13 +28,7 @@ public class AStar {
         long start = System.currentTimeMillis();
         AStar a = new AStar(startingNode, destinationNode, 660);
         System.err.println("A* runtime = " + (System.currentTimeMillis() - start) + " ms");
-        for (Node node : a.getPath()) {
-            Coordinate coordinate = node.getCoordinate();
-            System.err.println(coordinate.getLatitude() + ", " + coordinate.getLongitude());
-            System.err.println("current gCost: " + node.getGCost());
-            System.err.println("time at destination: " + node.getDateTime());
-            System.err.println("type: " + node.getTransportType());
-        }
+        a.getRoute().printRouteGUI();
         System.err.println("final time: " + a.getTripTime() + " minutes");
 
     }
@@ -97,11 +91,11 @@ public class AStar {
                 //try() catch \\ work on later null pointer should default
                 int edgeTime;
                 try {
-                    if ("walk".equals(current.getParent().getTransportType())) {
-                        edgeTime = walkingCalculator.calculateTime(current.getParent().getCoordinate(), current.getCoordinate());
+                    if ("walk".equals(neighbor.getTransportType())) {
+                        edgeTime = walkingCalculator.calculateTime(current.getCoordinate(), neighbor.getCoordinate());
                     }
-                    if (("transit".equals(current.getParent().getTransportType())) && (current.getTransportType().equals("walk"))) {
-                        edgeTime = walkingCalculator.calculateTime(current.getParent().getCoordinate(), current.getCoordinate());
+                    if (("ride".equals(neighbor.getTransportType())) && (current.getTransportType().equals("walk"))) {
+                        edgeTime = walkingCalculator.calculateTime(current.getCoordinate(), neighbor.getCoordinate());
                     }
 
                     else {

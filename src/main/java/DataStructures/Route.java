@@ -24,4 +24,19 @@ public class Route {
         }
         System.err.println("final time: " + tripTime + " minutes");
     }
+
+    public void printRouteGUI() {
+        Node startingNode = path.getFirst();
+        Coordinate startingCoordinate = startingNode.getCoordinate();
+        System.err.println("Origin: " + startingCoordinate.getLatitude() + ", " + startingCoordinate.getLongitude() + "Starting time: " + startingNode.getDateTime() + "stop number " + 0 + "Transport type:" + startingNode.getTransportType());
+        for (int i = 1; i < path.size() - 1; i++) {
+            Node node =path.get(i);
+            Coordinate coordinate = node.getCoordinate();
+            System.err.println("Intermediary node: " + coordinate.getLatitude() + ", " + coordinate.getLongitude() + ", Arrival Time" + node.getDateTime() + "stop number: " + i + " Transport type:" + node.getTransportType());
+
+        }
+        Node destinationNode = path.getLast();
+        Coordinate destinationCoordinate = destinationNode.getCoordinate();
+        System.err.println("Origin: " + destinationCoordinate.getLatitude() + ", " + destinationCoordinate.getLongitude() + "Starting time: " + destinationNode.getDateTime() + "stop number " + (path.size() - 1) + " Transport type:" + destinationNode.getTransportType());
+    }
 }
