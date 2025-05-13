@@ -104,6 +104,7 @@ public class GtfsLoader {
             }
 
             createIndexes(connection);
+            filterForFirstCalendarDay(connection);
 
             return connection;
         } catch (SQLException e) {
@@ -126,6 +127,46 @@ public class GtfsLoader {
             }
         } catch (SQLException e) {
             System.err.println("Error creating indexes: " + e.getMessage());
+        }
+    }
+
+    private void filterForFirstCalendarDay(Connection connection) {
+        try (Statement stmt = connection.createStatement()) {
+            String firstDate = null;
+            ResultSet rs = stmt.executeQuery("SELECT start_date FROM calendar ORDER BY start_date LIMIT 1");
+            if (rs.next()) {
+                firstDate = rs.getString(1);
+            }
+            if (firstDate == null) {
+                System.err.println("No start_date found in calendar table.");
+                return;
+            }
+            Set<String> validServiceIds = new HashSet<>();
+            rs = stmt.executeQuery("SELECT service_id, monday, tuesday, wednesday, thursday, friday, saturday, sunday, start_date, end_date FROM calendar");
+            java.time.LocalDate date = java.time.LocalDate.parse(firstDate, java.time.format.DateTimeFormatter.BASIC_ISO_DATE);
+            int weekday = date.getDayOfWeek().getValue(); // 1=Monday ... 7=Sunday
+            while (rs.next()) {
+                String sid = rs.getString("service_id");
+                String sDate = rs.getString("start_date");
+                String eDate = rs.getString("end_date");
+                int weekdayVal = rs.getInt(1 + weekday); // columns: service_id, monday(2), ... sunday(8)
+                if (firstDate.compareTo(sDate) >= 0 && firstDate.compareTo(eDate) <= 0 && weekdayVal == 1) {
+                    validServiceIds.add(sid);
+                }
+            }
+            if (validServiceIds.isEmpty()) {
+                System.err.println("No valid service_ids for date: " + firstDate);
+                return;
+            }
+            String serviceIdList = "'" + String.join("','", validServiceIds) + "'";
+            stmt.executeUpdate("DELETE FROM trips WHERE service_id NOT IN (" + serviceIdList + ")");
+            stmt.executeUpdate("DELETE FROM stop_times WHERE trip_id NOT IN (SELECT trip_id FROM trips)");
+            stmt.executeUpdate("DELETE FROM routes WHERE route_id NOT IN (SELECT DISTINCT route_id FROM trips)");
+            stmt.executeUpdate("DELETE FROM shapes WHERE shape_id NOT IN (SELECT DISTINCT shape_id FROM trips)");
+            stmt.executeUpdate("DELETE FROM stops WHERE stop_id NOT IN (SELECT DISTINCT stop_id FROM stop_times)");
+            System.err.println("Database filtered for first calendar day: " + firstDate);
+        } catch (Exception e) {
+            System.err.println("Error filtering for first calendar day: " + e.getMessage());
         }
     }
 
