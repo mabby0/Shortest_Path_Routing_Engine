@@ -18,8 +18,7 @@ public class TripIdQuery extends DbQuery{
         WHERE stop_id         = ?
           AND departure_time >= ?
           AND departure_time <= ?
-        ORDER BY departure_time       -- soonest first
-        LIMIT 1;                      -- only the very first row
+        ORDER BY departure_time;
         """;
         trips = new ArrayList<>();
 
