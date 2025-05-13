@@ -99,11 +99,11 @@ public class AStar {
                     }
 
                     else {
-                        edgeTime = calculateCostQuery.movementCost(current, neighbor);
+                        edgeTime = neighbor.getTime()-current.getTime();
                     }
 
                 } catch (NullPointerException e) { // this is for the first node
-                    edgeTime = calculateCostQuery.movementCost(current, neighbor);
+                    edgeTime = neighbor.getTime()-current.getTime();
                 }
 
 
