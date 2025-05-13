@@ -2,9 +2,23 @@
     "configurations": [
         {
             "type": "java",
+            "name": "RoutingEngine",
+            "request": "launch",
+            "mainClass": "Backend.RoutingEngine",
+            "projectName": "bcs1600"
+        },
+        {
+            "type": "java",
             "name": "AStarBenchmarking",
             "request": "launch",
-            "mainClass": "Backend.Algorithms.AStarBenchmarking",
+            "mainClass": "AStarBenchmarking",
+            "projectName": "bcs1600"
+        },
+        {
+            "type": "java",
+            "name": "AStarBenchmarking",
+            "request": "launch",
+            "mainClass": "benchmarking.java.AStarBenchmarking",
             "projectName": "bcs1600"
         },
         {
@@ -51,6 +65,13 @@
             "mainClass": "Engine.RoutingEngine",
             "projectName": "bcs1600",
             "vmArgs": "-Xmx16G -Xms512M"
+        },
+        {
+            "type": "java",
+            "name": "AStarBenchmarking (benchmarking)",
+            "request": "launch",
+            "mainClass": "Backend.Algorithms.AStarBenchmarking",
+            "projectName": "bcs1600"
         }
     ]
 }
