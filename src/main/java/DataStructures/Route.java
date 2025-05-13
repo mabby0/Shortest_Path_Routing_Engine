@@ -19,6 +19,7 @@ public class Route {
             Coordinate coordinate = node.getCoordinate();
             System.err.println(coordinate.getLatitude() + ", " + coordinate.getLongitude());
             System.err.println("current gCost: " + node.getGCost());
+            System.err.println("current integer time: " + node.getTime());
             System.err.println("time at destination: " + node.getDateTime());
             System.err.println("type: " + node.getTransportType());
         }
