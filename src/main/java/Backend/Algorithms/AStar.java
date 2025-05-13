@@ -114,6 +114,7 @@ public class AStar {
                 if ((edgeTime > 30) && (neighbor.getTripId().equals("0"))) {
                     continue;
                 }
+
                 if (open.contains(neighbor) && cumulativeGCost < neighbor.getGCost()) {
                     open.remove(neighbor);
                 }
@@ -135,7 +136,7 @@ public class AStar {
                         open.add(destinationNode);
                         destinationNode.setGCost(cumulativeGCost);
                         destinationNode.setHCost(destinationNode);
-                        destinationNode.setFCost(neighbor.calculateFCost());
+                        destinationNode.setFCost(destinationNode.calculateFCost());
                         destinationNode.setParent(current);
                         break;
                     } else if (threshold < 10) {

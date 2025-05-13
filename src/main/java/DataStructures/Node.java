@@ -94,10 +94,8 @@ public class Node {
         for (Node walkNode : walkables) {
             int wStop = walkNode.getStopId();
             int wTime = walkNode.getTime();
-            if (wStop == this.stopId
-                    || wTime <= this.time
-                    || wTime > maxArrival
-                    || wTime - this.time > WALK_LIMIT) {
+            //stops walking back
+            if (wStop == this.stopId || wTime <= this.time || wTime > maxArrival || wTime - this.time > WALK_LIMIT) {
                 continue;
             }
             Node existing = bestWalkNodes.get(wStop);
