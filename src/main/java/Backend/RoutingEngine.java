@@ -10,7 +10,7 @@ import com.leastfixedpoint.json.*;
 import Backend.Algorithms.AStar;
 import DataStructures.*;
 
-public class Engine {
+public class RoutingEngine {
     private JSONReader requestReader = new JSONReader(new InputStreamReader(System.in));
     private JSONWriter<OutputStreamWriter> responseWriter = new JSONWriter<>(new OutputStreamWriter(System.out));
     private GtfsLoader loader;
@@ -19,7 +19,7 @@ public class Engine {
         // {"load":"helsinki"}
         // {"routeFrom":{"lat":60.157342,"lon":24.941463},"to":{"lat":60.165478,"lon":24.938631},"startingAt":"08:30"}
         // {"routeFrom":{"lat":60.157342,"lon":24.941463},"to":{"lat":60.165478,"lon":24.938631},"startingAt":"10:00"}
-        new Engine().run();
+        new RoutingEngine().run();
     }
 
     public void run() throws IOException {
