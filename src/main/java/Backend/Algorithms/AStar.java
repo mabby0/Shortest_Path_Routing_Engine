@@ -52,6 +52,16 @@ public class AStar {
         calculatePath();
         retracePath(this.startingNode, this.destinationNode);
         path.add(destinationNode); 
+        int walkingTime = walkingCalculator.calculateTime(startingNode.getCoordinate(), destinationNode.getCoordinate());
+        System.err.println("time from source to destination walking: " + walkingTime + " minutes");
+        // if (tripTime > walkingTime || (walkingTime < 10)) {
+        //     System.err.println("walking directly is faster:  " + walkingTime + " minutes. Route using transit takes " + tripTime + " minutes");
+        //     tripTime = walkingTime;
+        //     path = new ArrayList<>();
+        //     path.add(startingNode);
+        //     destinationNode.setDateTime(startTime + walkingTime);
+        //     path.add(destinationNode);
+        // }
         this.route = new Route(path, tripTime);
     }
 
