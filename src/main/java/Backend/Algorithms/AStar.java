@@ -73,10 +73,10 @@ public class AStar {
             if (current.equals(destinationNode)) {
                 break;
             }
-            if ((System.currentTimeMillis() - start) > 2000) {
-                System.err.println("runtime exceeded 2s");
-                break;
-            }
+            // if ((System.currentTimeMillis() - start) > 2000) {
+            //     System.err.println("runtime exceeded 2s");
+            //     break;
+            // }
 
             closed.add(current);
 

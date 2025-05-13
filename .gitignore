@@ -3,6 +3,8 @@
 *.jar
 *.txt
 *.db
+*.png
+*.csv
 *.zip
 .DS_Store
 .idea

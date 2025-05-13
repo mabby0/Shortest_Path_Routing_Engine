@@ -2,6 +2,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "QueryBenchmarking",
+            "request": "launch",
+            "mainClass": "Database.Queries.QueryBenchmarking",
+            "projectName": "bcs1600"
+        },
+        {
+            "type": "java",
             "name": "RoutingEngine",
             "request": "launch",
             "mainClass": "Backend.RoutingEngine",
