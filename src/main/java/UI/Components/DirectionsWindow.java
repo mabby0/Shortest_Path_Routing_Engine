@@ -5,7 +5,7 @@ import org.jxmapviewer.viewer.Waypoint;
 
 import UI.Components.Helper.RoutePainter;
 import UI.Components.Helper.WaypointManager;
-import Backend.Engine;
+import Backend.RoutingEngine;
 
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -155,7 +155,7 @@ public class DirectionsWindow {
             }
 
 
-            Engine engine = new Engine();
+            RoutingEngine engine = new RoutingEngine();
 
             Route route = engine.calculateTrip(startCoordinate, endCoordinate, selectedTime.toString());
             route.printRoute();

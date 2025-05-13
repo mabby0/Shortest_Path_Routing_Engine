@@ -36,7 +36,7 @@ public class Node {
         this.edges = new ArrayList<>();
         this.coordinate = coordinateQuery.getCoordinateByStopId(this.stopId);
         this.gCost = Integer.MAX_VALUE;
-        this.transportType = "public transit";
+        this.transportType = "ride";
     }
 
     @Override
@@ -83,7 +83,7 @@ public class Node {
                 if (arrival <= this.time || arrival > this.time + maxArrival) continue;
 
                 Node neighbor = new Node(nextStop.getStopId(), tripId, arrival);
-                neighbor.setTransportType("public transit");
+                neighbor.setTransportType("ride");
                 neighborSet.add(neighbor);  // duplicates removed by set
             }
         }
