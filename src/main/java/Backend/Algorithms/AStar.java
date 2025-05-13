@@ -83,9 +83,28 @@ public class AStar {
                 System.err.println("current H cost: " + current.getHCost());
 
                 //Currently I am pruning a connection based on 30 mins walking time (We can later decide to prune based on total cost,
-                // What I mean by this, is if a trip take 2hours then prune)
-                int edgeTime = calculateCostQuery.movementCost(current, neighbor);
+                // What I mean by this, is if a trip take 2hours then prune)]
+                //try() catch \\ work on later null pointer should default
+                int edgeTime;
+                try {
+                    if ("walk".equals(current.getParent().getTransportType())) {
+                        edgeTime = walkingCalculator.calculateTime(current.getParent().getCoordinate(), current.getCoordinate());
+                    }
+                    if (("transit".equals(current.getParent().getTransportType())) && (current.getTransportType().equals("walk"))) {
+                        edgeTime = walkingCalculator.calculateTime(current.getParent().getCoordinate(), current.getCoordinate());
+                    }
+
+                    else {
+                        edgeTime = calculateCostQuery.movementCost(current, neighbor);
+                    }
+
+                } catch (NullPointerException e) { // this is for the first node
+                    edgeTime = calculateCostQuery.movementCost(current, neighbor);
+                }
+
+
                 int cumulativeGCost = current.getGCost() + edgeTime;
+
 
                 //I've also assumed walking nodes added to the graph have a negative id
                 if ((edgeTime > 30) && (neighbor.getTripId().equals("0"))) {
