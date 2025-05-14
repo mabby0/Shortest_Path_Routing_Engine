@@ -5,9 +5,9 @@ import org.jxmapviewer.viewer.GeoPosition;
 public class MapConfig {
     private static final double HELSINKI_LAT = 60.1699;
     private static final double HELSINKI_LON = 24.9384;
-    private static final int MIN_ZOOM = 1;
-    private static final int MAX_ZOOM = 15;
-    private static final int DEFAULT_ZOOM = 5;
+    private static final int MIN_ZOOM = 4;
+    private static final int MAX_ZOOM = 8;
+    private static final int DEFAULT_ZOOM = 6;
     private static final int THREAD_POOL_SIZE = 8;
 
     public GeoPosition getDefaultCenter() {
