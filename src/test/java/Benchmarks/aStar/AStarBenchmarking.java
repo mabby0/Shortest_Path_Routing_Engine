@@ -1,7 +1,10 @@
-package Backend.Algorithms;
+package Benchmarks.aStar;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+
+import Backend.Algorithms.AStar;
+
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
@@ -9,7 +12,7 @@ import java.io.PrintWriter;
 import DataStructures.*;
 import Helper.Calculator.WalkingCalculator;
 
-public class AStarBenchmarking {
+public class AStarBenchmarking {    
     private static class Test {
         String name;
         Coordinate source;
@@ -22,7 +25,6 @@ public class AStarBenchmarking {
             this.dest = dest;
             this.startTime = startTime;
             this.distanceMeters = (int) walkingCalculator.calculateDistanceMeters(source, dest);
-            System.err.println("distanceMEters: " + this.distanceMeters);
         }
     } 
 
@@ -68,7 +70,7 @@ public class AStarBenchmarking {
 
         Random r = new Random();
         
-        List<Coordinate> polygon = Arrays.asList(
+        List<Coordinate> polygon = Arrays.asList( // used google to generate a map and extracted coordinates. Did this to draw a shape that does not include water/sea 
             new Coordinate(60.1535061, 24.9560814),
             new Coordinate(60.1568167, 24.9627293),  
             new Coordinate(60.165785, 24.9534596),  
@@ -97,7 +99,7 @@ public class AStarBenchmarking {
             new Coordinate(60.1478197, 24.9268442)
         );
         
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 250; i++) {
             Coordinate startCoordinate = generateRandomPointInPolygon(polygon, r);
             Coordinate destinationCoordinate = generateRandomPointInPolygon(polygon, r);
             int startTime = r.nextInt(1000);
@@ -105,8 +107,9 @@ public class AStarBenchmarking {
             tests.add(new Test(String.valueOf(i), startCoordinate, destinationCoordinate, startTime));
         }
 
-        // CSV file creation
-        File csvFile = new File("differentPaths.csv");
+        String benchmarkName = "results";
+        File csvFile = new File("src/test/java/Benchmarks/aStar/" + benchmarkName + ".csv");
+
         try (PrintWriter out = new PrintWriter(csvFile)) {
             out.println("Test,Start_Lat,Start_Lon,Dest_Lat,Dest_Lon,Route_Time_minutes,Time_ms,Time_s,Path_Length,Distance_meters");
             for (Test t : tests) {
@@ -129,7 +132,6 @@ public class AStarBenchmarking {
                 } else {
                     NodesNum = 0;
                 }
-                System.err.println(t.distanceMeters);
             
                 out.printf("%s,%.7f,%.7f,%.7f,%.7f,%d,%d,%.0f,%d,%d%n",
                     t.name,

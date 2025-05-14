@@ -10,13 +10,10 @@ import javafx.embed.swing.SwingNode;
 import javafx.geometry.Point2D;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
-import javafx.scene.control.skin.TextInputControlSkin.Direction;
-import javafx.scene.input.MouseEvent;
 import UI.Components.Helper.RoutePainter;
 import javax.swing.SwingUtilities;
 import javax.swing.event.MouseInputListener;
 
-import UI.Components.Helper.CustomWaypoint;
 import UI.Components.Helper.PixelToCoordinate;
 import UI.Config.MapConfig;
 import UI.Components.Helper.WaypointManager;

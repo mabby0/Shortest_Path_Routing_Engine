@@ -3,7 +3,6 @@ package UI.Components;
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.painter.CompoundPainter;
 import org.jxmapviewer.viewer.GeoPosition;
-import org.jxmapviewer.viewer.Waypoint;
 
 import UI.Components.Helper.RoutePainter;
 import UI.Components.Helper.WaypointManager;
@@ -14,10 +13,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.jxmapviewer.viewer.GeoPosition;
-import org.jxmapviewer.painter.CompoundPainter;
 import org.jxmapviewer.painter.Painter;
-import org.jxmapviewer.JXMapViewer;
 import DataStructures.Coordinate;
 import DataStructures.Node;
 import DataStructures.Route;
@@ -27,12 +23,11 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.effect.Light.Point;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
+
 
 public class DirectionsWindow {
     private String directionsTitle = "GET DIRECTIONS";
@@ -177,8 +172,6 @@ public class DirectionsWindow {
             RoutingEngine engine = new RoutingEngine();
 
             Route route = engine.calculateTrip(startCoordinate, endCoordinate, selectedTime.toString());
-            route.printRoute();
-            System.err.println("finished");
 
             StringBuilder routeText = new StringBuilder();
             for (String instruction: route.printRouteGUI()) {

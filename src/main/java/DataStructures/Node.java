@@ -88,28 +88,6 @@ public class Node {
             }
         }
 
-//        final int WALK_LIMIT = 10;
-//        Map<Integer, Node> bestWalkNodes = new HashMap<>();
-//        List<Node> walkables = walkToStopQuery.queryWalkStops(this);
-//        for (Node walkNode : walkables) {
-//            int wStop = walkNode.getStopId();
-//            int wTime = walkNode.getTime();
-//            //stops walking back
-//            if (wStop == this.stopId
-//            || wTime <= this.time
-//            || wTime > maxArrival
-//            || wTime - this.time > WALK_LIMIT) {
-//                continue;
-//            }
-//            Node existing = bestWalkNodes.get(wStop);
-//            if (existing == null || wTime < existing.getTime()) {
-//                walkNode.setTransportType("walk");
-//                bestWalkNodes.put(wStop, walkNode);
-//            }
-//        }
-//        for (Node walkNode : bestWalkNodes.values()) {
-//            neighborSet.add(walkNode);
-//        }
         List<Node> walkables = walkToStopQuery.queryWalkStops(this);
         for (Node walkNode : walkables) {
             int wStop = walkNode.getStopId();
@@ -122,7 +100,7 @@ public class Node {
         }
 
         List<Node> neighbors = new ArrayList<>(neighborSet);
-        System.err.println("Total neighbors: " + neighbors.size());
+        // System.err.println("Total neighbors: " + neighbors.size());
         return neighbors;
     }
 

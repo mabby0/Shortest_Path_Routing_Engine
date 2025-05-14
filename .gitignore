@@ -5,6 +5,7 @@
 *.db
 *.png
 *.csv
+*.html
 *.zip
 .DS_Store
 .idea

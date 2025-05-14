@@ -7,7 +7,8 @@ import java.util.*;
 /**
  * The GtfsLoader class is responsible for loading GTFS data
  * from a folder containing `.txt` files into an SQLite database. Each `.txt` file is converted
- * into a corresponding table in the database, with the table structure and data matching the file's content.
+ * into a corresponding table in the database, with the table structure and data matching the file's content. It also selects the first
+ * day of the database and deletes all information about days that aren't this one
  */
 public class GtfsLoader {
     private String folderPath;
@@ -146,12 +147,12 @@ public class GtfsLoader {
             Set<String> validServiceIds = new HashSet<>();
             rs = stmt.executeQuery("SELECT service_id, monday, tuesday, wednesday, thursday, friday, saturday, sunday, start_date, end_date FROM calendar");
             java.time.LocalDate date = java.time.LocalDate.parse(firstDate, java.time.format.DateTimeFormatter.BASIC_ISO_DATE);
-            int weekday = date.getDayOfWeek().getValue(); // 1=Monday ... 7=Sunday
+            int weekday = date.getDayOfWeek().getValue(); 
             while (rs.next()) {
                 String sid = rs.getString("service_id");
                 String sDate = rs.getString("start_date");
                 String eDate = rs.getString("end_date");
-                int weekdayVal = rs.getInt(1 + weekday); // columns: service_id, monday(2), ... sunday(8)
+                int weekdayVal = rs.getInt(1 + weekday);
                 if (firstDate.compareTo(sDate) >= 0 && firstDate.compareTo(eDate) <= 0 && weekdayVal == 1) {
                     validServiceIds.add(sid);
                 }

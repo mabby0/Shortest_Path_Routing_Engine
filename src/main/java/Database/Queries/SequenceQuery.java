@@ -27,7 +27,7 @@ public class SequenceQuery extends DbQuery{
             while (rs.next()) {
                 int stopIdNeighbor = rs.getInt("stop_id");
                 String arrivalTime = rs.getString("departure_time");
-                System.err.println("inside sequence query, stopIdNeighbor: " + stopIdNeighbor +  " arrival time: " + arrivalTime);
+                // System.err.println("inside sequence query, stopIdNeighbor: " + stopIdNeighbor +  " arrival time: " + arrivalTime);
                 return new Stop(stopIdNeighbor, arrivalTime);
             }
             

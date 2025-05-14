@@ -38,7 +38,7 @@ public class WalkToStopQuery extends DbQuery{
                 ORDER BY st.departure_time;
                 """;
         while (nearbyNodes.size() < 1) {
-            System.err.println("rad is " + rad);
+            // System.err.println("rad is " + rad);
             try {
                 statement = connection.prepareStatement(sql);
                 statement.setDouble(1, lat);       

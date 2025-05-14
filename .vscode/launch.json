@@ -2,6 +2,20 @@
     "configurations": [
         {
             "type": "java",
+            "name": "AStarBenchmarking",
+            "request": "launch",
+            "mainClass": "Benchmarks.aStar.AStarBenchmarking",
+            "projectName": "bcs1600"
+        },
+        {
+            "type": "java",
+            "name": "QueryBenchmarking",
+            "request": "launch",
+            "mainClass": "Benchmarks.Query.QueryBenchmarking",
+            "projectName": "bcs1600"
+        },
+        {
+            "type": "java",
             "name": "QueryBenchmarking",
             "request": "launch",
             "mainClass": "Database.Queries.QueryBenchmarking",

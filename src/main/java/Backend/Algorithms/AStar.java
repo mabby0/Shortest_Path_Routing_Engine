@@ -45,24 +45,14 @@ public class AStar {
         open.add(this.startingNode);
         calculatePath();
         retracePath(this.startingNode, this.destinationNode);
-        path.add(destinationNode);
-        int walkingTime = walkingCalculator.calculateTime(startingNode.getCoordinate(), destinationNode.getCoordinate());
-        System.err.println("time from source to destination walking: " + walkingTime + " minutes");
-        // if (tripTime > walkingTime || (walkingTime < 10)) {
-        //     System.err.println("walking directly is faster:  " + walkingTime + " minutes. Route using transit takes " + tripTime + " minutes");
-        //     tripTime = walkingTime;
-        //     path = new ArrayList<>();
-        //     path.add(startingNode);
-        //     destinationNode.setDateTime(startTime + walkingTime);
-        //     path.add(destinationNode);
-        // }
+        if (!path.contains(startingNode)) path.add(startingNode);
+        if (!path.contains(destinationNode)) path.add(destinationNode);
         this.route = new Route(path, tripTime);
     }
 
     private void calculatePath() {
         Node current;
         long start = System.currentTimeMillis();
-        System.err.println("First H cost (walking time from source to destination): " + open.peek().getHCost());
         while (!open.isEmpty()) {
             current = open.remove();
             closed.add(current);
@@ -76,7 +66,7 @@ public class AStar {
                 destinationNode.setParent(current);
                 destinationNode.setTransportType("walk");
                 destinationNode.setTime(startTime + destinationNode.getGCost());
-                System.err.println("Transit stop close to destination. Walking directly from here.");
+                // System.err.println("Transit stop close to destination. Walking directly from here.");
                 break;
             }
 
@@ -86,18 +76,18 @@ public class AStar {
             if (current.equals(destinationNode)) {
                 break;
             }
-            // if ((System.currentTimeMillis() - start) > 2000) {
-            //     System.err.println("runtime exceeded 2s");
-            //     break;
-            // }
+            if ((System.currentTimeMillis() - start) > 2000) {
+                System.err.println("runtime exceeded 2s");
+                break;
+            }
 
             closed.add(current);
 
-            System.err.println("Processing node: " + current.getStopId() + ", " + current.getTripId());
+            // System.err.println("Processing node: " + current.getStopId() + ", " + current.getTripId());
             // I have made it so that maxtimes are now 30 mins after getting to a node
             for (Node neighbor : current.generateNeighbors(current.getGCost()+startTime+30)) {
-                System.err.println(current.getCoordinate().getLatitude() + " " + current.getCoordinate().getLongitude() + ":C   D:" + destinationNode.getCoordinate().getLatitude() + " " + destinationNode.getCoordinate().getLongitude());
-                System.err.println("current H cost: " + current.getHCost());
+                // System.err.println(current.getCoordinate().getLatitude() + " " + current.getCoordinate().getLongitude() + ":C   D:" + destinationNode.getCoordinate().getLatitude() + " " + destinationNode.getCoordinate().getLongitude());
+                // System.err.println("current H cost: " + current.getHCost());
 
                 //Currently I am pruning a connection based on 30 mins walking time (We can later decide to prune based on total cost,
                 // What I mean by this, is if a trip take 2hours then prune)]
@@ -164,8 +154,8 @@ public class AStar {
                 }
             }
 
-            System.err.println("closed array size: " + closed.size());
-            System.err.println("open array size: " + open.size());
+            // System.err.println("closed array size: " + closed.size());
+            // System.err.println("open array size: " + open.size());
         }
     }
 
