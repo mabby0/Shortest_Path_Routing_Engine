@@ -1,6 +1,8 @@
 package Database;
 
 import java.io.*;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.*;
 import java.util.*;
 
@@ -11,8 +13,7 @@ import java.util.*;
  * day of the database and deletes all information about days that aren't this one
  */
 public class GtfsLoader {
-    private String folderPath;
-    private String folderName;
+    private final Path folderPath;
     private static final Map<String, String> fieldTypes = new HashMap<>();
     private static final List<String> tableNames = new ArrayList<>();
 
@@ -52,10 +53,7 @@ public class GtfsLoader {
     }
 
     public GtfsLoader(String folderPath) {
-        String[] breakZip = folderPath.split(".zip");
-        System.err.println(Arrays.deepToString(breakZip));
-        this.folderPath = breakZip[0];
-        this.folderName = folderPath.substring(folderPath.lastIndexOf("/") + 1);
+        this.folderPath = Paths.get(folderPath);
     }
     
     /**
@@ -66,19 +64,27 @@ public class GtfsLoader {
      */
 
     public Connection loadGtfsFolder() {
-        File folder = new File(folderPath);
-        if (!folder.exists() || !folder.isDirectory()) {
+        File folder = this.folderPath.toFile();
+        if (!folder.exists() || folder.isDirectory()) {
             System.err.println("Error: No GTF file found here:" + folderPath);
             return null;
         }
 
-        String dbPath = folderName + ".db";
+        String dbName = this.folderPath.getFileName().toString().replace(".zip", "");
+        String dbPath = dbName + ".db";
         File dbFile = new File(dbPath);
+        Connection connection = null;
         if (dbFile.exists() && !dbFile.isDirectory()) {
-            return connectToExistingDb(dbPath);
+            connection = connectToExistingDb(dbPath);
         } else {
-            return createDatabase(dbPath);
+            connection = createDatabase(dbPath);
         }
+
+        if (connection != null) {
+            //DbQuery.setCity(dbName);
+        }
+
+        return connection;
     }
 
     private Connection connectToExistingDb(String dbPath) {
@@ -174,7 +180,7 @@ public class GtfsLoader {
     }
 
     private File[] getTxtFilesFromFolder() {
-        File folder = new File(folderPath);
+        File folder = this.folderPath.toFile();
         //now pulling out only the tables we use
         return folder.listFiles((_, name) -> name.endsWith(".txt") && (tableNames.contains(name.toLowerCase().substring(0, name.toLowerCase().indexOf(".")))));
     }
