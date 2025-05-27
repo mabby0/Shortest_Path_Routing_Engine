@@ -3,10 +3,10 @@
 *.jar
 *.txt
 *.db
+*.db-journal
 *.png
 *.csv
 *.html
-*.zip
 .DS_Store
 .idea
 !src/main/java/DataStructures/graph.txt

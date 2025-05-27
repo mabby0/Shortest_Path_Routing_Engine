@@ -170,7 +170,7 @@ public class DirectionsWindow {
 
 
             RoutingEngine engine = new RoutingEngine();
-
+            engine.loadDatabase("src/main/resources/hsl.zip");
             Route route = engine.calculateTrip(startCoordinate, endCoordinate, selectedTime.toString());
 
             StringBuilder routeText = new StringBuilder();
