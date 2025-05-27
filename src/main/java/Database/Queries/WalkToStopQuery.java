@@ -1,6 +1,10 @@
 package Database.Queries;
 
 import DataStructures.*;
+import Database.GtfsLoader;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,16 +43,16 @@ public class WalkToStopQuery extends DbQuery{
                 """;
         while (nearbyNodes.size() < 1) {
             // System.err.println("rad is " + rad);
-            try {
-                statement = connection.prepareStatement(sql);
-                statement.setDouble(1, lat);       
-                statement.setDouble(2, lon);       
-                statement.setDouble(3, lat);
-                statement.setInt(4, rad);       
-                statement.setString(5, departTime.toString());      
-                statement.setString(6, endTime.toString());     
+            try (Connection connection = GtfsLoader.getConnection();
+                 PreparedStatement pstmt = connection.prepareStatement(sql)){
+                pstmt.setDouble(1, lat);
+                pstmt.setDouble(2, lon);
+                pstmt.setDouble(3, lat);
+                pstmt.setInt(4, rad);
+                pstmt.setString(5, departTime.toString());
+                pstmt.setString(6, endTime.toString());
                 
-                resultSet = statement.executeQuery();
+                resultSet = pstmt.executeQuery();
 
                 while (resultSet.next()) {
                     int stopId = resultSet.getInt("stop_id");

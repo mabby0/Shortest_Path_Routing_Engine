@@ -1,9 +1,11 @@
 package Database.Queries;
 
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 import DataStructures.Coordinate;
+import Database.GtfsLoader;
 
 public class CoordinateQuery extends DbQuery{
     public Coordinate getCoordinateByStopId(int stopId) {
@@ -13,9 +15,10 @@ public class CoordinateQuery extends DbQuery{
             WHERE stop_id = ?
             """;
         
-         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
-            pstmt.setInt(1, stopId);
-            var rs = pstmt.executeQuery();
+         try (Connection connection = GtfsLoader.getConnection();
+              PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, stopId);
+            var rs = statement.executeQuery();
             Coordinate coordinate;
             
             while (rs.next()) {
@@ -55,22 +58,23 @@ public class CoordinateQuery extends DbQuery{
             HAVING distance
             LIMIT 20    
             """;
-        
-            try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
-                pstmt.setDouble(1, lat);
-                pstmt.setDouble(2, lon);
-                pstmt.setDouble(3, lat);
-                var rs = pstmt.executeQuery();
-                
-                while (rs.next()) {
-                    int stopId = rs.getInt("stop_id");
-                    //TODO: add something that only returns a coordinate that's not already been visitedif()
-                    return stopId;
-                }
-                
-            } catch (SQLException e) {
-                System.err.println("Error getIdByCoordinate: " + e.getMessage());
+
+        try (Connection connection = GtfsLoader.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setDouble(1, lat);
+            statement.setDouble(2, lon);
+            statement.setDouble(3, lat);
+            var rs = statement.executeQuery();
+
+            while (rs.next()) {
+                int stopId = rs.getInt("stop_id");
+                //TODO: add something that only returns a coordinate that's not already been visitedif()
+                return stopId;
             }
+        } catch (SQLException e) {
+            System.err.println("Error getIdByCoordinate: " + e.getMessage());
+        }
         return 0;
     }
 }

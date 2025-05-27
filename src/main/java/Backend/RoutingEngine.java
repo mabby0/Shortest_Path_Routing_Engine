@@ -46,15 +46,7 @@ public class RoutingEngine {
                 }
                 else if (request.containsKey("load")) {
                     String loadPath = request.get("load").toString();
-                    loader = new GtfsLoader(loadPath);
-                    Connection connection = loader.loadGtfsFolder();
-                    if (connection != null) {
-                        sendOk(("loaded"));
-                        continue;
-                    } else {
-                        sendError("File not found");
-                        continue;
-                    }
+                    loadDatabase(loadPath);
                 }
 
                 else if (request.containsKey("routeFrom")) {
@@ -112,6 +104,21 @@ public class RoutingEngine {
         double latitude = Double.parseDouble(lat);
         double longitude = Double.parseDouble(lon);
         return new Coordinate(latitude, longitude);
+    }
+
+    public void loadDatabase(String dbPath) {
+        loader = new GtfsLoader(dbPath);
+        loader.loadGtfsFolder();
+        try {
+            try (Connection conn = GtfsLoader.getConnection()) {
+                sendOk(("loaded"));
+            } catch (SQLException ex) {
+                sendError("File not found");
+            }
+        } catch (IOException ex) {
+            throw new RuntimeException("Failed to send response", ex);
+        }
+
     }
 
     public Route calculateTrip(Coordinate startingCoordinate, Coordinate destinationCoordinate, String startTime){

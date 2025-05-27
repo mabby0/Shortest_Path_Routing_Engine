@@ -1,10 +1,11 @@
 package Database;
 
 import java.io.*;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.nio.file.*;
 import java.sql.*;
 import java.util.*;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 /**
  * The GtfsLoader class is responsible for loading GTFS data
@@ -13,6 +14,7 @@ import java.util.*;
  * day of the database and deletes all information about days that aren't this one
  */
 public class GtfsLoader {
+    private static String SQLITE_URL;
     private final Path folderPath;
     private static final Map<String, String> fieldTypes = new HashMap<>();
     private static final List<String> tableNames = new ArrayList<>();
@@ -25,6 +27,7 @@ public class GtfsLoader {
         tableNames.add("routes");
         tableNames.add("trips");
         tableNames.add("shapes");
+        tableNames.add("agency");
     }
 
     static {
@@ -63,63 +66,41 @@ public class GtfsLoader {
      * @return A Connection object to the SQLite database, or null if an error occurs.
      */
 
-    public Connection loadGtfsFolder() {
+    public void loadGtfsFolder() {
         File folder = this.folderPath.toFile();
         if (!folder.exists() || folder.isDirectory()) {
             System.err.println("Error: No GTF file found here:" + folderPath);
-            return null;
+            return;
         }
 
         String dbName = this.folderPath.getFileName().toString().replace(".zip", "");
         String dbPath = dbName + ".db";
+        SQLITE_URL = "jdbc:sqlite:" + dbPath;
         File dbFile = new File(dbPath);
-        Connection connection = null;
-        if (dbFile.exists() && !dbFile.isDirectory()) {
-            connection = connectToExistingDb(dbPath);
-        } else {
-            connection = createDatabase(dbPath);
+        if (!dbFile.exists() && !dbFile.isDirectory()) {
+            createDatabase();
         }
-
-        if (connection != null) {
-            //DbQuery.setCity(dbName);
-        }
-
-        return connection;
     }
 
-    private Connection connectToExistingDb(String dbPath) {
+    public static Connection getConnection() {
         try {
-            String url = "jdbc:sqlite:" + dbPath;
-            Connection connection = DriverManager.getConnection(url);
-            System.err.println("Connection to SQLite has been established.");
-            return connection;
+            return DriverManager.getConnection(SQLITE_URL);
         } catch (SQLException e) {
-            System.err.println("Error while connecting to SQLite: " + e.getMessage());
-            return null;
+            throw new RuntimeException(e);
         }
     }
 
-    private Connection createDatabase(String dbPath) {
+    private void createDatabase() {
         try {
-            String url = "jdbc:sqlite:" + dbPath;
-            Connection connection = DriverManager.getConnection(url);
-            System.err.println("Connection to SQLite has been established.");
+            try (Connection connection = getConnection()) {
+                createAndLoadTablesFromZip(connection);
 
-            File[] listOfFiles = getTxtFilesFromFolder();
-            if (listOfFiles != null) {
-                for (File file : listOfFiles) {
-                    createTable(connection, file);
-                }
+                createIndexes(connection);
+                filterForFirstCalendarDay(connection);
             }
-
-            createIndexes(connection);
-            filterForFirstCalendarDay(connection);
-
-            return connection;
         } catch (SQLException e) {
             System.err.println("Error while creating database: " + e.getMessage());
         }
-        return null;
     }
 
     private void createIndexes(Connection connection) {
@@ -179,40 +160,47 @@ public class GtfsLoader {
         }
     }
 
-    private File[] getTxtFilesFromFolder() {
-        File folder = this.folderPath.toFile();
+    private void createAndLoadTablesFromZip(Connection connection) {
         //now pulling out only the tables we use
-        return folder.listFiles((_, name) -> name.endsWith(".txt") && (tableNames.contains(name.toLowerCase().substring(0, name.toLowerCase().indexOf(".")))));
+        try (ZipFile zipFile = new ZipFile(this.folderPath.toFile())){
+            Enumeration<? extends ZipEntry> entries = zipFile.entries();
+            while (entries.hasMoreElements()) {
+                ZipEntry entry = entries.nextElement();
+                if (entry.isDirectory()) {
+                    continue;
+                }
+                if (!entry.getName().endsWith(".txt")) {
+                    continue;
+                }
+                if (!tableNames.contains(entry.getName().replace(".txt", "").toLowerCase())) {
+                    continue;
+                }
+                createTable(connection, entry.getName(), zipFile.getInputStream(entry));
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
-    private void createTable(Connection connection, File file) {
-        String tableName = getTableNameFromFile(file);
+    private void createTable(Connection connection, String fileName, InputStream inputStream) {
+        String tableName = fileName.replace(".txt", "");
 
-        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
-            String[] columns = getColumnsFromHeader(br, file);
+        try (InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
+             BufferedReader br = new BufferedReader(inputStreamReader)) {
+            String[] columns = getColumnsFromHeader(br, fileName);
             if (columns == null) return;
 
             createTableInDatabase(connection, tableName, columns);
-            insertDataIntoTable(connection, tableName, columns, br, file);
+            insertDataIntoTable(connection, tableName, columns, br, fileName);
         } catch (IOException | SQLException e) {
-            System.err.println("Error processing file '" + file.getName() + "': " + e.getMessage());
+            System.err.println("Error processing file '" + fileName + "': " + e.getMessage());
         }
     }
 
-    private String getTableNameFromFile(File file) {
-        String fileName = file.getName();
-        if (tableNames.contains(fileName.substring(0, fileName.indexOf(".")))) {
-        return fileName.substring(0, fileName.indexOf("."));
-        }
-        else {
-            return null;
-        }
-    }
-
-    private String[] getColumnsFromHeader(BufferedReader br, File file) throws IOException {
+    private String[] getColumnsFromHeader(BufferedReader br, String fileName) throws IOException {
         String headerLine = br.readLine();
         if (headerLine == null) {
-            System.err.println("File '" + file.getName() + "' is empty. Skipping.");
+            System.err.println("File '" + fileName + "' is empty. Skipping.");
             return null;
         }
         return headerLine.split(",");
@@ -240,16 +228,16 @@ public class GtfsLoader {
             }
     }
 
-    private void insertDataIntoTable(Connection connection, String tableName, String[] columns, BufferedReader br, File file) throws SQLException, IOException {
+    private void insertDataIntoTable(Connection connection, String tableName, String[] columns, BufferedReader br, String fileName) throws SQLException, IOException {
         String insertSQL = buildInsertSQL(tableName, columns);
 
         connection.setAutoCommit(false);
         try (PreparedStatement pstmt = connection.prepareStatement(insertSQL)) {
-            batchInsertRows(br, pstmt, file);
+            batchInsertRows(br, pstmt, fileName);
             connection.commit();
         } catch (SQLException e) {
             connection.rollback();
-            System.err.println("Error inserting data from file '" + file.getName() + "': " + e.getMessage());
+            System.err.println("Error inserting data from file '" + fileName + "': " + e.getMessage());
         } finally {
             connection.setAutoCommit(true);
         }
@@ -267,7 +255,7 @@ public class GtfsLoader {
         return insertSQL.toString();
     }
 
-    private void batchInsertRows(BufferedReader br, PreparedStatement pstmt, File file) throws IOException, SQLException {
+    private void batchInsertRows(BufferedReader br, PreparedStatement pstmt, String fileName) throws IOException, SQLException {
         String line;
         int batchSize = 1000;
         int count = 0;
@@ -285,7 +273,7 @@ public class GtfsLoader {
             }
         }
         pstmt.executeBatch();
-        System.err.println("Data from file '" + file.getName() + "' has been inserted.");
+        System.err.println("Data from file '" + fileName + "' has been inserted.");
     }
 
     public void closeConnection(Connection connection) {
