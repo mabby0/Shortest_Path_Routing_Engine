@@ -225,10 +225,19 @@ public class DirectionsWindow {
     }
 
     private Coordinate stringToCoordinate(String coordinateString){
-        String[] split = coordinateString.trim().split(", "); 
-        double x = Double.parseDouble(split[0]);
-        double y = Double.parseDouble(split[1]);
-        return new Coordinate(x, y);
+        String[] split = coordinateString.trim().split(",");
+        if (split.length == 2) {
+            double x = Double.parseDouble(split[0]);
+            double y = Double.parseDouble(split[1]);
+            return new Coordinate(x, y);
+        } else if (split.length == 4) {
+            String xCord = String.join(".", List.of(split[0],split[1]));
+            String yCord = String.join(".", List.of(split[2],split[3]));
+            double x = Double.parseDouble(xCord);
+            double y = Double.parseDouble(yCord);
+            return new Coordinate(x, y);
+        }
+        throw new IllegalArgumentException("Inconsistent coordinate format!");
     }
 
     private TextField createTextField(String title){
