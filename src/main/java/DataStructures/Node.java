@@ -150,11 +150,22 @@ public class Node {
         return s;
     }
 
+    private String minuteToClient(int minutes) {
+        String s = "";
+        String hours = String.valueOf(minutes / 60);
+        String newMinutes = String.valueOf(minutes % 60);
+        if (Integer.valueOf(hours) < 10) hours = "0" + hours;
+        if (Integer.valueOf(newMinutes) < 10) newMinutes = "0" + newMinutes;
+
+        s = hours + ":" + newMinutes;
+        return s;
+    }
+
     public String getDateTime() {
-        return minuteToString(this.time);
+        return minuteToClient(this.time);
     }
 
     public void setDateTime(int time) {
-        this.dateTime = minuteToString(time);
+        this.dateTime = minuteToClient(time);
     }
 }
