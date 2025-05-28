@@ -3,6 +3,7 @@ package Database;
 import java.io.*;
 import java.nio.file.*;
 import java.sql.*;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -123,32 +124,38 @@ public class GtfsLoader {
     private void filterForFirstCalendarDay(Connection connection) {
         try (Statement stmt = connection.createStatement()) {
             String firstDate = null;
-            ResultSet rs = stmt.executeQuery("SELECT start_date FROM calendar ORDER BY start_date LIMIT 1");
-            if (rs.next()) {
-                firstDate = rs.getString(1);
-            }
-            if (firstDate == null) {
-                System.err.println("No start_date found in calendar table.");
-                return;
-            }
-            Set<String> validServiceIds = new HashSet<>();
-            rs = stmt.executeQuery("SELECT service_id, monday, tuesday, wednesday, thursday, friday, saturday, sunday, start_date, end_date FROM calendar");
-            java.time.LocalDate date = java.time.LocalDate.parse(firstDate, java.time.format.DateTimeFormatter.BASIC_ISO_DATE);
-            int weekday = date.getDayOfWeek().getValue(); 
+            Set<String> validDates = new HashSet<>();
+            ResultSet rs = stmt.executeQuery("SELECT service_id, start_date, end_date, monday, tuesday, wednesday, thursday, friday, saturday, sunday FROM calendar LIMIT 100");
             while (rs.next()) {
                 String sid = rs.getString("service_id");
                 String sDate = rs.getString("start_date");
                 String eDate = rs.getString("end_date");
-                int weekdayVal = rs.getInt(1 + weekday);
-                if (firstDate.compareTo(sDate) >= 0 && firstDate.compareTo(eDate) <= 0 && weekdayVal == 1) {
-                    validServiceIds.add(sid);
+
+                java.time.LocalDate date = java.time.LocalDate.parse(sDate, java.time.format.DateTimeFormatter.BASIC_ISO_DATE);
+                int weekdayIndex = date.getDayOfWeek().getValue(); 
+                int weekdayFlag = rs.getInt(1 + weekdayIndex);
+
+            if (weekdayFlag == 1) {
+                validDates.add(sid);
+                firstDate = sDate;
+                break;
+            }
+        }
+
+            if (validDates.isEmpty()){
+                rs = stmt.executeQuery("SELECT service_id, date FROM calendar_dates WHERE exception_type = 1 LIMIT 1");
+                if (rs.next()) {
+                validDates.add(rs.getString("service_id"));
+                firstDate = rs.getString("date");
                 }
             }
-            if (validServiceIds.isEmpty()) {
-                System.err.println("No valid service_ids for date: " + firstDate);
+
+            if (firstDate == null || validDates.isEmpty()) {
+                System.err.println("No start_date found neither in calendar nor calendar_dates table.");
                 return;
             }
-            String serviceIdList = "'" + String.join("','", validServiceIds) + "'";
+
+            String serviceIdList = "'" + String.join("','", validDates) + "'";
             stmt.executeUpdate("DELETE FROM trips WHERE service_id NOT IN (" + serviceIdList + ")");
             stmt.executeUpdate("DELETE FROM stop_times WHERE trip_id NOT IN (SELECT trip_id FROM trips)");
             stmt.executeUpdate("DELETE FROM routes WHERE route_id NOT IN (SELECT DISTINCT route_id FROM trips)");
@@ -159,6 +166,8 @@ public class GtfsLoader {
             System.err.println("Error filtering for first calendar day: " + e.getMessage());
         }
     }
+
+
 
     private void createAndLoadTablesFromZip(Connection connection) {
         //now pulling out only the tables we use
