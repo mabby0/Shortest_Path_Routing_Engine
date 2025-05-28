@@ -4,12 +4,12 @@ import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.painter.CompoundPainter;
 import org.jxmapviewer.viewer.GeoPosition;
 
-import UI.Components.Helper.HeatmapPainter;
+
 import UI.Components.Helper.RoutePainter;
 import UI.Components.Helper.WaypointManager;
 import UI.Window.WindowManager;
 import Backend.RoutingEngine;
-import Backend.Algorithms.Heatmap;
+
 import javafx.scene.control.TextArea;
 
 import java.time.LocalTime;
@@ -50,14 +50,13 @@ public class DirectionsWindow {
     private VBox directionsBox;
     private Button goButton;
     private Button resetButton;
-    private Button heatmapButton;
+
     private RoutePainter routePainter;
     private TextField activeField = null; //Track which field is active
     private WaypointManager waypointManager;
     private TextArea routeInformation;
     private WindowManager windowManager;
-    private HeatmapPainter heatmapPainter;
-    private Map<Coordinate, Integer> heatmapData = new HashMap<>(); 
+
     
     public DirectionsWindow(){}
 
@@ -125,11 +124,7 @@ public class DirectionsWindow {
         resetButton.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
         resetButton.setPrefWidth(80);
 
-        heatmapButton = new Button("Heatmap");
-        heatmapButton.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
-        heatmapButton.setPrefWidth(80);
-        
-        directionsBox = new VBox (10, startField, endField, hourMinBox, goButton, heatmapButton, resetButton);
+        directionsBox = new VBox (10, startField, endField, hourMinBox, goButton, resetButton);
         directionsBox.setStyle("-fx-background-color: white;");
         directionsBox.setPadding( new Insets(20,20,20,20));
         directionsBox.setPrefWidth(250);
@@ -145,33 +140,6 @@ public class DirectionsWindow {
         routeInformation.setPrefWidth(250);
         routeInformation.setStyle(UI.Components.Styles.UIStyles.ROUTEINFORMATIONSTYLE);
         routeInformation.setVisible(false);
-
-        heatmapButton.setOnAction(event -> {
-            removeComponents();
-            int gridSize = 4; // get user input instead of hardcoding. Need to add a field or think of something
-            List<Coordinate> helsinkiSquare = HelsinkiPolygonMap.getSquare();
-            List<Coordinate> gridCells = new GridPolygonGenerator().generateGridPoints(helsinkiSquare, gridSize);
-            
-            Coordinate startCoordinate = stringToCoordinate(startField.getText());
-            Node originNode = new Node(startCoordinate, 600); // do the same as we do for the route for the time
-            
-            Heatmap heatmap = new Heatmap(gridCells, originNode);
-            heatmapData = heatmap.calculateHeatmap();
-            
-            heatmapPainter = new HeatmapPainter(gridCells, heatmapData, helsinkiSquare.get(0), helsinkiSquare.get(1), gridSize);
-            
-            CompoundPainter<JXMapViewer> painter = new CompoundPainter<>();
-            List<Painter<JXMapViewer>> painters = new ArrayList<>();
-            painters.add(routePainter);
-            painters.add(waypointManager.getPainter());
-            painters.add(heatmapPainter);
-            painter.setPainters(painters);
-            
-            waypointManager.getMapViewer().setOverlayPainter(painter);
-            waypointManager.updateMap();
-
-        });
-
         goButton.setOnAction(event -> {
 
             if(startField.getText().isEmpty() || endField.getText().isEmpty()){
@@ -298,7 +266,6 @@ public class DirectionsWindow {
         timeOptions.setVisible(false);
         colon.setVisible(false);   
         goButton.setVisible(false);
-        heatmapButton.setVisible(false);
     }
 
     public void updateWaypoints(GeoPosition start, GeoPosition end){
@@ -343,19 +310,6 @@ public class DirectionsWindow {
             waypointManager.clearRoute();
         }
 
-        if (heatmapPainter != null) {
-            heatmapPainter.clearHeatmap();
-
-            CompoundPainter<JXMapViewer> painter = new CompoundPainter<>();
-            List<Painter<JXMapViewer>> painters = new ArrayList<>();
-            painters.add(routePainter);
-            painters.add(waypointManager.getPainter());
-            painter.setPainters(painters);
-
-            waypointManager.getMapViewer().setOverlayPainter(painter);
-            waypointManager.updateMap();
-        }
-
         startField.clear();
         endField.clear();
 
@@ -368,7 +322,6 @@ public class DirectionsWindow {
         directionsBox.setPadding( new Insets(40,20,20,20));
         routeInformation.clear();
         routeInformation.setVisible(false);
-        heatmapButton.setVisible(true);
     }
 
     public static void showError(String message, String title) {

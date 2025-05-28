@@ -121,10 +121,13 @@ public class HeatMapWindow {
     private void updateMapOverlay() {
         CompoundPainter<JXMapViewer> painter = new CompoundPainter<>();
         List<Painter<JXMapViewer>> painters = new ArrayList<>();
-        painters.add(heatmapPainter);
+        
+        if (heatmapPainter != null) {
+            painters.add(heatmapPainter);
+        }
         painters.add(waypointManager.getPainter());
+        
         painter.setPainters(painters);
-
         waypointManager.getMapViewer().setOverlayPainter(painter);
         waypointManager.updateMap();
     }
@@ -170,21 +173,25 @@ public class HeatMapWindow {
     }
 
     public void updateWaypoint(GeoPosition position) {
-        VBox content = (VBox) heatmapBox.getChildren().get(0);
-        content.getChildren().clear();
-        
         if (position != null) {
-            Label coordinateLabel = new Label(String.format("Selected Point: %.6f, %.6f", position.getLatitude(), position.getLongitude()));
-            coordinateLabel.setFont(new Font(FONT_FAMILY, 10));
-            content.getChildren().add(coordinateLabel);
+            String coords = String.format("%.6f, %.6f", position.getLatitude(), position.getLongitude());
+            coordinateField.setText(coords);
+            activeField = coordinateField;  
         }
-    }
+}
 
     public void setCoordinates(GeoPosition position) {
         if (activeField == null) return;
         
         String coords = String.format("%.6f, %.6f", position.getLatitude(), position.getLongitude());
         coordinateField.setText(coords);
+        
+        if (waypointManager != null) {
+            waypointManager.clearWaypoints();
+            waypointManager.setStartWaypoint(position);
+            updateMapOverlay();
+        }
+        
         activeField = null;
     }
 

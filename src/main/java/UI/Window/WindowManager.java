@@ -121,6 +121,7 @@ public class WindowManager {
     private void showHeatmapWindow() {
         VBox mainMenu = (VBox) root.getLeft();
         mainMenu.setVisible(false);
+        mapComponent.setHeatMapWindow(heatMapWindow);
         heatMapWindow.setWaypointManager(mapComponent.getWaypointManager());
         heatMapWindow.setWindowManager(this);
         root.setLeft(heatmapSide);
@@ -139,7 +140,10 @@ public class WindowManager {
             if (leftSide.isVisible()) {
                 directionsWindow.updateWaypoints(mapComponent.getStartWaypoint(), mapComponent.getEndWaypoint());
             } else if (heatmapSide.isVisible() && heatMapWindow.getActiveField() != null) {
-                //TODO: Add the waypoint on the map for the Heatmap
+                GeoPosition position = mapComponent.getStartWaypoint();
+                if (position != null) {
+                    heatMapWindow.updateWaypoint(position);
+                }
             }
         });
     }

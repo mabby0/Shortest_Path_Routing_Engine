@@ -33,6 +33,7 @@ public class MapComponent {
     private final CompoundPainter<JXMapViewer> painter;
     private final RoutePainter routePainter;
     private DirectionsWindow directionsWindow;
+    private HeatMapWindow heatMapWindow;
 
     public MapComponent() {
         this.config = new MapConfig();
@@ -43,6 +44,10 @@ public class MapComponent {
         this.painter = new CompoundPainter<>(); 
         this.routePainter = new RoutePainter();
         initializeMap();
+    }
+
+    public void setHeatMapWindow(HeatMapWindow heatMapWindow) {
+        this.heatMapWindow = heatMapWindow;
     }
 
     public void setDirectionsWindow(DirectionsWindow directionsWindow) {
@@ -131,6 +136,11 @@ public class MapComponent {
                 SwingUtilities.invokeLater(() -> {
                     mapViewer.repaint();
                 });
+            } else if (heatMapWindow != null && heatMapWindow.getActiveField() != null) {
+                heatMapWindow.setCoordinates(geo);
+                SwingUtilities.invokeLater(() -> {
+                    mapViewer.repaint();
+                });
             }
         });
     }
@@ -146,7 +156,7 @@ public class MapComponent {
     private void configureTileFactory(JXMapViewer viewer) {
         String tilePath = "src/main/resources/map/helsinki_small";
         File tileDir = new File(tilePath);
-        TileFactoryInfo info = new OSMTileFactoryInfo("Helsinki Tiles", "file:" + tileDir.getAbsolutePath());
+        TileFactoryInfo info = new OSMTileFactoryInfo("Helsinki Tiles", tileDir.toURI().toString());
         DefaultTileFactory tileFactory = new DefaultTileFactory(info);
         tileFactory.setThreadPoolSize(config.getThreadPoolSize());
         viewer.setTileFactory(tileFactory);
