@@ -1,0 +1,25 @@
+package Backend.Algorithms;
+
+import java.util.*;
+import DataStructures.*;
+
+public class Heatmap {
+    private AStar aStar;
+    private Map<Coordinate, Integer> tripTimeMap = new HashMap<>();;
+    private List<Coordinate> destinations;
+    private Node origin;
+
+    public Heatmap (List<Coordinate> destinations, Node origin) {
+        this.destinations = destinations;
+        this.origin = origin;
+    }
+
+    public Map<Coordinate, Integer> calculateHeatmap() {
+        for (Coordinate coord :destinations) {
+            Node destination = new Node(coord, 0);
+                aStar = new AStar(origin, destination, origin.getTime());
+                tripTimeMap.put(coord, aStar.getTripTime());
+        }
+        return tripTimeMap;
+    }
+}
