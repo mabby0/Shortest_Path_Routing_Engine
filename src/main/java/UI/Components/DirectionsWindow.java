@@ -248,7 +248,7 @@ public class DirectionsWindow {
         returnButton.setPrefWidth(200);
         returnButton.setOnAction(e -> {
             resetMap();
-            //windowManager.returnToMainMenu();
+            windowManager.returnToMainMenu();
         });
 
 
@@ -259,7 +259,7 @@ public class DirectionsWindow {
         return container;
     }
 
-    private Coordinate stringToCoordinate(String coordinateString){
+    public static Coordinate stringToCoordinate(String coordinateString){
         String[] split = coordinateString.trim().split(", "); 
         double x = Double.parseDouble(split[0]);
         double y = Double.parseDouble(split[1]);
@@ -371,7 +371,7 @@ public class DirectionsWindow {
         heatmapButton.setVisible(true);
     }
 
-    private void showError(String message, String title) {
+    public static void showError(String message, String title) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(title);
         alert.setHeaderText(null);

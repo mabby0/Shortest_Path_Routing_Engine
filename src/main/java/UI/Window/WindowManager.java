@@ -1,6 +1,8 @@
 package UI.Window;
 
 import javafx.geometry.Insets;
+import javafx.geometry.Point2D;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.scene.layout.BorderPane;
@@ -11,8 +13,14 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import UI.Config.UIConfig;
 import UI.Style.BackgroundFactory;
+
+import javafx.scene.control.Button;
+
+import org.jxmapviewer.viewer.GeoPosition;
+
 import UI.Components.CityDisplay;
 import UI.Components.DirectionsWindow;
+import UI.Components.HeatMapWindow;
 import UI.Components.TemperatureDisplay;
 import UI.Components.MapComponent;
 
@@ -24,6 +32,12 @@ public class WindowManager {
     private final TemperatureDisplay temperatureDisplay;
     private final DirectionsWindow directionsWindow;
     private final MapComponent mapComponent;
+    private final HeatMapWindow heatMapWindow;
+    
+    private Button directionsButton;
+    private Button heatmap;
+    private VBox leftSide;
+    private VBox heatmapSide;
 
     public WindowManager(Stage stage) {
         this.stage = stage;
@@ -32,6 +46,7 @@ public class WindowManager {
         this.temperatureDisplay = new TemperatureDisplay(9.0);
         this.directionsWindow= new DirectionsWindow();
         this.mapComponent = new MapComponent();
+        this.heatMapWindow = new HeatMapWindow();
         initializeWindow();
     }
 
@@ -42,37 +57,90 @@ public class WindowManager {
     }
 
 
-    private void configureRoot(){
+    private void configureRoot() {
         root.setBackground(BackgroundFactory.createGradientBackground());
         root.setPadding(new Insets(13));
         root.setPrefSize(UIConfig.WINDOW_WIDTH, UIConfig.WINDOW_HEIGHT);
 
+        HBox topBar = createTopBar();
+        root.setTop(topBar);
+
+        VBox mainMenu = createMainMenu();
+        root.setLeft(mainMenu);
+
+        setupMap();
+        
+        leftSide = directionsWindow.createLeftDirectionsWindow();
+        heatmapSide = heatMapWindow.createLeftHeatmapWindow();
+        BorderPane.setMargin(leftSide, new Insets(0, 20, 0, 0));
+        leftSide.setVisible(false); 
+        heatmapSide.setVisible(false);
+    }
+
+    private HBox createTopBar() {
         HBox topBar = new HBox();
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         topBar.setPadding(new Insets(30, 40, 0, 40));
         topBar.getChildren().addAll(cityDisplay.getDisplay(), spacer, temperatureDisplay.getDisplay());
+        return topBar;
+    }
+    
+    private VBox createMainMenu() {
+        VBox mainMenu = new VBox(20); 
+        mainMenu.setPadding(new Insets(20));
+        
+        directionsButton = new Button("Plan a journey");
+        heatmap = new Button("Heatmap");
+        
+        String buttonStyle = UI.Components.Styles.UIStyles.BUTTONSTYLE;
+        directionsButton.setStyle(buttonStyle);
+        heatmap.setStyle(buttonStyle);
+        heatmap.setStyle("-fx-color: white;");
+        
+        directionsButton.setPrefWidth(200);
+        heatmap.setPrefWidth(200);
+        
+        directionsButton.setOnAction(event -> showDirectionsWindow());
+        heatmap.setOnAction(event -> showHeatmapWindow());
+        directionsButton.setStyle("-fx-color: white;");
+        
+        mainMenu.getChildren().addAll(directionsButton, heatmap);
+        mainMenu.setAlignment(Pos.CENTER);
+        return mainMenu;
+    }
 
-
-        //for the space between the map and the directions
-        VBox leftSide = directionsWindow.createLeftDirectionsWindow();
-        BorderPane.setMargin(leftSide, new Insets(0, 20, 0, 0));
+    private void showDirectionsWindow() {
+        VBox mainMenu = (VBox) root.getLeft();
+        mainMenu.setVisible(false);
+        directionsWindow.setWindowManager(this);
         root.setLeft(leftSide);
+        leftSide.setVisible(true);
+    }
 
+    private void showHeatmapWindow() {
+        VBox mainMenu = (VBox) root.getLeft();
+        mainMenu.setVisible(false);
+        heatMapWindow.setWaypointManager(mapComponent.getWaypointManager());
+        heatMapWindow.setWindowManager(this);
+        root.setLeft(heatmapSide);
+        heatmapSide.setVisible(true);
+    }
+
+    private void setupMap() {
         directionsWindow.setWaypointManager(mapComponent.getWaypointManager());
         mapComponent.setDirectionsWindow(directionsWindow);
         
         Pane mapContainer = mapComponent.getMapPane();
         mapContainer.setPadding(new Insets(25, 25, 25, 25));
-        root.setTop(topBar);
         root.setCenter(mapContainer);
 
-        /*mapComponent.getMapPane().setOnMouseClicked(event -> {
-            directionsWindow.updateWaypoints(mapComponent.getStartWaypoint(), mapComponent.getEndWaypoint());
-        });*/
-
         mapComponent.getMapPane().setOnMouseClicked(event -> {
-            directionsWindow.updateWaypoints(mapComponent.getStartWaypoint(), mapComponent.getEndWaypoint());
+            if (leftSide.isVisible()) {
+                directionsWindow.updateWaypoints(mapComponent.getStartWaypoint(), mapComponent.getEndWaypoint());
+            } else if (heatmapSide.isVisible() && heatMapWindow.getActiveField() != null) {
+                //TODO: Add the waypoint on the map for the Heatmap
+            }
         });
     }
 
@@ -80,6 +148,18 @@ public class WindowManager {
         scene = new Scene(root);
     }
 
+
+    private void showMainMenu() {
+        leftSide.setVisible(false);
+        VBox mainMenu = createMainMenu();
+        root.setLeft(mainMenu);
+        mainMenu.setVisible(true);
+    }
+
+    public void returnToMainMenu(){
+        showMainMenu();
+    }
+    
     private void configureStage() {
         stage.setTitle(UIConfig.WINDOW_TITLE);
         stage.setScene(scene);
