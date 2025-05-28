@@ -1,7 +1,7 @@
 package UI.Components;
 
 import org.jxmapviewer.JXMapViewer;
-import org.jxmapviewer.OSMTileFactoryInfo;
+import UI.Components.Helper.OSMTileFactoryInfo;
 import org.jxmapviewer.input.PanMouseInputListener;
 import org.jxmapviewer.viewer.DefaultTileFactory;
 import org.jxmapviewer.viewer.GeoPosition;
@@ -13,7 +13,7 @@ import javafx.scene.layout.StackPane;
 import UI.Components.Helper.RoutePainter;
 import javax.swing.SwingUtilities;
 import javax.swing.event.MouseInputListener;
-
+import java.io.File;
 import UI.Components.Helper.PixelToCoordinate;
 import UI.Config.MapConfig;
 import UI.Components.Helper.WaypointManager;
@@ -133,6 +133,7 @@ public class MapComponent {
             }
         });
     }
+
     private JXMapViewer createMapViewer() {
         JXMapViewer viewer = new JXMapViewer();
         configureTileFactory(viewer);
@@ -142,14 +143,14 @@ public class MapComponent {
     }
 
     private void configureTileFactory(JXMapViewer viewer) {
-        TileFactoryInfo info = new OSMTileFactoryInfo();
+        String tilePath = "src/main/resources/map/helsinki_small";
+        File tileDir = new File(tilePath);
+        TileFactoryInfo info = new OSMTileFactoryInfo("Helsinki Tiles", "file:" + tileDir.getAbsolutePath());
         DefaultTileFactory tileFactory = new DefaultTileFactory(info);
         tileFactory.setThreadPoolSize(config.getThreadPoolSize());
         viewer.setTileFactory(tileFactory);
     }
 
-    
-    
     private void setupDragFunctionality(JXMapViewer mapViewer){
         MouseInputListener mia = new PanMouseInputListener(mapViewer);
         mapViewer.addMouseListener(mia);
