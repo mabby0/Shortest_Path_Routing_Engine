@@ -183,14 +183,20 @@ public class HeatMapWindow {
         resetButton.setOnAction(e -> resetMap());
     }
 
-    private int getSelectedTime(){
+    private int getSelectedTime() {
         if (timeOptions.getValue().equals("Leave now")) {
-            return 600; 
-        } 
+            return 600;
+        }
 
-        int selectedHours = hours.getValue() != null ? hours.getValue() : 0;
-        int selectedMinutes = minutes.getValue() != null ? minutes.getValue() : 0;
-        return selectedHours * 3600 + selectedMinutes * 60;
+        if (hours.getValue() == null || minutes.getValue() == null) {
+            DirectionsWindow.showError("Please select both hour and minutes", "Time Selection Error");
+            return 600;
+        }
+        
+        int hour = hours.getValue();
+        int minute = minutes.getValue();
+        
+        return (hour * 60 + minute);
     }
 
     private void generateHeatmap() {
@@ -204,7 +210,9 @@ public class HeatMapWindow {
         List<Coordinate> gridCells = new GridPolygonGenerator().generateGridPoints(helsinkiSquare, gridSize);
 
         coordinate = DirectionsWindow.stringToCoordinate(coordinateField.getText());
-        Node originNode = new Node(coordinate, getSelectedTime());
+
+        int timeInSeconds = getSelectedTime();
+        Node originNode = new Node(coordinate, timeInSeconds);
 
         Heatmap heatmap = new Heatmap(gridCells, originNode);
         heatmapData = heatmap.calculateHeatmap();
