@@ -5,6 +5,7 @@ import org.jxmapviewer.painter.CompoundPainter;
 import org.jxmapviewer.viewer.GeoPosition;
 import org.jxmapviewer.painter.Painter;
 
+import UI.Components.Helper.HeatmapLegend;
 import UI.Components.Helper.HeatmapPainter;
 import UI.Components.Helper.WaypointManager;
 import UI.Window.WindowManager;
@@ -150,6 +151,9 @@ public class HeatMapWindow {
         heatmapBox.setPrefWidth(250);
         heatmapBox.setAlignment(Pos.TOP_CENTER);
 
+        HeatmapLegend heatmapLegend = new HeatmapLegend();
+        VBox legendBox = heatmapLegend.createLegend();
+
         Button returnButton = new Button("Return to Main Menu");
         returnButton.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
         returnButton.setStyle("-fx-background-color: white;");
@@ -166,7 +170,7 @@ public class HeatMapWindow {
 
 
         VBox container = new VBox(0);
-        container.getChildren().addAll(heatmapHeader, heatmapBox, hourMinBox, heatMapHBox, spacer, new VBox(20, returnButton));
+        container.getChildren().addAll(heatmapHeader, heatmapBox, hourMinBox, heatMapHBox, legendBox, spacer, new VBox(20, returnButton));
 
         return container;
     }
