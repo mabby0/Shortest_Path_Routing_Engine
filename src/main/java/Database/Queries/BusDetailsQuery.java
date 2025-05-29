@@ -73,7 +73,10 @@ public class BusDetailsQuery extends DbQuery{
             var rs = st.executeQuery();
 
             while (rs.next()) {
-            return rs.getString("trip_headsign");
+
+            String raw = rs.getString("trip_headsign");
+                if (raw == null) return null;
+                return raw.replaceAll("^\"|\"$", "");
             }
 
         } catch (SQLException e) {

@@ -14,7 +14,7 @@ public class AgencyQuery extends DbQuery{
 
     public String getAgency (String tripId) {
         String sql = """
-        SELECT r.agency_name
+        SELECT agency_name
         FROM agency
         """;
 

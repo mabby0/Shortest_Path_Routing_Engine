@@ -1,11 +1,15 @@
 package Backend;
 
 import Database.*;
+import Database.Queries.AgencyQuery;
+import Database.Queries.BusDetailsQuery;
+import Database.Queries.StopNameQuery;
 
 import java.io.*;
 import java.sql.*;
 import java.util.*;
 import com.leastfixedpoint.json.*;
+import com.opencsv.exceptions.CsvValidationException;
 
 import Backend.Algorithms.AStar;
 import DataStructures.*;
@@ -14,8 +18,11 @@ public class RoutingEngine {
     private JSONReader requestReader = new JSONReader(new InputStreamReader(System.in));
     private JSONWriter<OutputStreamWriter> responseWriter = new JSONWriter<>(new OutputStreamWriter(System.out));
     private GtfsLoader loader;
+    private AgencyQuery agencyQuery = new AgencyQuery();
+    private BusDetailsQuery busDetailsQuery = new BusDetailsQuery();
+    private StopNameQuery stopNameQuery = new StopNameQuery();
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) throws IOException, CsvValidationException {
         // {"load":"helsinki"}
         // {"load":"/Users/luciep/Downloads/hsl.zip"}
         // {"load":"src/main/resources/hsl.zip"}
@@ -23,10 +30,12 @@ public class RoutingEngine {
         // {"routeFrom":{"lat":60.157342,"lon":24.941463},"to":{"lat":60.165478,"lon":24.938631},"startingAt":"08:30"}
         // {"routeFrom":{"lat":60.157342,"lon":24.941463},"to":{"lat":60.165478,"lon":24.938631},"startingAt":"10:00"}
         // {"routeFrom":{"lat":60.159421,"lon":24.937708},"to":{"lat":60.178004,"lon":24.925098},"startingAt":"08:30"}
+        // {"routeFrom":{"lat":50.777708,"lon":6.056932},"to":{"lat":50.774836,"lon":6.081478},"startingAt":"08:30"}
+
         new RoutingEngine().run();
     }
 
-    public void run() throws IOException {
+    public void run() throws IOException, CsvValidationException {
         System.err.println("Starting");
         while (true) {
             Object json;
@@ -55,6 +64,7 @@ public class RoutingEngine {
                     try {
                         Coordinate startingCoordinate = loadCoordinate(request.get("routeFrom").toString());
                         Coordinate destinationCoordinate = loadCoordinate(request.get("to").toString());
+
                         String startingTime = (request.get("startingAt").toString());
 
                         System.err.println(startingCoordinate.getLatitude() + ", " + startingCoordinate.getLongitude());
@@ -82,6 +92,20 @@ public class RoutingEngine {
 
                             step.put("startTime", previousNode.getDateTime());
 
+                            
+
+                            if (mode.equals("ride")){
+                                String stopName = stopNameQuery.getStopName(currentNode.getStopId());
+                                if (stopName != null){
+                                step.put("stop", stopName);
+                                }
+
+                                String tripId = currentNode.getTripId(); // musst du vorher im Graph pflegen
+                                    if (tripId != null) {
+                                        Map<String, String> routeInformation = getRouteInfo(tripId);
+                                        step.put("route", routeInformation);
+                                    }
+                            }
                             steps.add(step);
                         }
 
@@ -97,6 +121,15 @@ public class RoutingEngine {
         }
     }
 
+    private Map<String, String> getRouteInfo(String tripId) {
+    Map<String, String> routeInfo = new LinkedHashMap<>();
+    routeInfo.put("operator", agencyQuery.getAgency(tripId));
+    routeInfo.put("shortName", busDetailsQuery.getShortName(tripId));
+    routeInfo.put("longName", busDetailsQuery.getLongName(tripId));
+    routeInfo.put("headSign", busDetailsQuery.getHeadsign(tripId));
+    return routeInfo;
+} 
+
     private Coordinate loadCoordinate(String stringCoordinate) throws Exception{
         String[] split = stringCoordinate.split("=");
         System.err.println(stringCoordinate);
@@ -108,7 +141,8 @@ public class RoutingEngine {
         return new Coordinate(latitude, longitude);
     }
 
-    public void loadDatabase(String dbPath) {
+
+    public void loadDatabase(String dbPath) throws CsvValidationException {
         loader = new GtfsLoader(dbPath);
         loader.loadGtfsFolder();
         try {
