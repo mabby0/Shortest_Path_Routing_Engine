@@ -46,13 +46,28 @@ import Database.DijkstraLoader;
     List<DijkstraEdge> connections = scheduleMap.get(currentStop);
           if (connections != null) {
               for (DijkstraEdge conn : connections) {
-                  if (conn.getDepartureTime() >= currentArrivalTime) {
+                if(!conn.isWalk()){
+                    if (conn.getDepartureTime() >= currentArrivalTime) {
                       int candidateArrival = conn.getArrivalTime(); // arrival time if you take this bus
+                      if (conn.getDestId() == 1040117){
+                        System.out.println("I am a bus " + conn.getArrivalTime() + "  " + conn.getSourceId() + "  " + conn.getDepartureTime());
+                      }
                       if (candidateArrival < earliestArrival.get(conn.getDestId())) {
                         earliestArrival.put(conn.getDestId(), candidateArrival);
                         queue.offer(new Stop(conn.getDestId(), String.valueOf(candidateArrival)));
                       }
-                  }
+                    }
+                } else {
+                //    System.out.println("walking edge curent stop="+ conn.getSourceId()+ "target="+ conn.getDestId()+ "travelTime" + conn.getTravelTime());
+                    int candidateArrival = currentArrivalTime + conn.getTravelTime();
+                    if (conn.getDestId() == 1040117){
+                        System.out.println(candidateArrival + "  " + conn.getSourceId() + "  " + currentArrivalTime);
+                    }
+                    if(candidateArrival< earliestArrival.get(conn.getDestId())){
+                        earliestArrival.put(conn.getDestId(), candidateArrival);
+                        queue.offer(new Stop(conn.getDestId(), String.valueOf(candidateArrival)));    
+                    }
+                }
               }
           }
       }
@@ -70,21 +85,26 @@ import Database.DijkstraLoader;
     }
     
     public static void main(String[] args) {
-
+      int timeLimit = 60;
+      int startTime = 600;
       RoutingEngine engine = new RoutingEngine();
       engine.loadDatabase("src/main/resources/hsl.zip");
       DijkstraLoader dijkstraLoader= new DijkstraLoader();
-      Map<Integer, List<DijkstraEdge>> scheduleMap = dijkstraLoader.DKSloader(new Coordinate(60.194560, 25.030990), 660);
-      int startTime = 660;
+      Map<Integer, List<DijkstraEdge>> scheduleMap = dijkstraLoader.DKSloader(new Coordinate(60.1753365, 24.8031078), startTime, timeLimit);
       int startStop = 0;
 
       Map<Integer, Integer> earliestArrival = computeEarliestArrivalTimes(scheduleMap, startStop, startTime);
-      int timeLimit = 300;
       List<Integer> reachableStops = getReachableStops(earliestArrival, startTime, timeLimit);
 
-      System.out.println("Stops reachable in " + timeLimit + " minutes from " + startTime + ":");
+     // System.out.println("Stops reachable in " + timeLimit + " minutes from " + startTime + ":");
+      int i=0;
       for (int stop : reachableStops) {
-        System.out.println(stop + " (arrival at " + earliestArrival.get(stop) + ")");
+        //System.out.println(stop + " (arrival at " + earliestArrival.get(stop) + ")");
+        if (stop== 1040117){
+            System.out.println(" (arrival at " + earliestArrival.get(stop) + ")");
+        }
+        i++;
+  
     }
   }
 }

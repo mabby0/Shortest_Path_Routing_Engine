@@ -12,6 +12,8 @@ public class DijkstraEdge {
       String routeId;      
       int stopSequenceSource;
       int stopSequenceTarget;
+      int travelTime;
+      boolean walk;
 
 
       public DijkstraEdge(int sourceId, int destId, int departureTime, int arrivalTime, String routeId, int stopSequenceSource, int stopSequenceTarget) {
@@ -22,5 +24,15 @@ public class DijkstraEdge {
           this.routeId = routeId;
           this.stopSequenceSource = stopSequenceSource;
           this.stopSequenceTarget = stopSequenceTarget;
+          this.walk= false;
+      }
+
+       public DijkstraEdge(int sourceId, int destId, int travelTime, int stopSequenceSource, int stopSequenceTarget) {
+          this.sourceId = sourceId;
+          this.destId = destId;
+          this.travelTime= travelTime;
+          this.stopSequenceSource = stopSequenceSource;
+          this.stopSequenceTarget = stopSequenceTarget;
+          this.walk= true;
       }
   }
