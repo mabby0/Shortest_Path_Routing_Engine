@@ -15,15 +15,22 @@ import org.jxmapviewer.painter.Painter;
 
 public class RoutePainter implements Painter<JXMapViewer> {
     private List<GeoPosition> track;
+    private List<String> transportTypes;
     private final Color routeColor = Color.RED;
     private final float routeWidth = 3.0f;
+    private static final float[] DASH_PATTERN = {10.0f, 10.0f}; 
 
     public RoutePainter() {
         this.track = new ArrayList<>();
+        this.transportTypes = new ArrayList<>();
     }
 
     public void setTrack(List<GeoPosition> track) {
         this.track = track;
+    }
+
+    public void setTransportTypes(List<String> transportTypes) {
+        this.transportTypes = transportTypes;
     }
 
     @Override
@@ -50,8 +57,16 @@ public class RoutePainter implements Painter<JXMapViewer> {
             Point2D pt1 = map.getTileFactory().geoToPixel(track.get(i), map.getZoom());
             Point2D pt2 = map.getTileFactory().geoToPixel(track.get(i + 1), map.getZoom());
 
+            if(i < transportTypes.size() - 1 && "walk".equals(transportTypes.get(i))) {
+                g.setStroke(new BasicStroke(routeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 10.0f, DASH_PATTERN, 0.0f));
+                g.setColor(Color.BLUE); 
+            } else {
+                g.setStroke(new BasicStroke(routeWidth));
+                g.setColor(routeColor);
+            }
+
             g.drawLine((int) pt1.getX(), (int) pt1.getY(), 
-                      (int) pt2.getX(), (int) pt2.getY());
+                    (int) pt2.getX(), (int) pt2.getY());
         }
     }
 }
