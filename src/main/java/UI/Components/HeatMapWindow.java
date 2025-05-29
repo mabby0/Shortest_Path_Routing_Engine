@@ -122,7 +122,7 @@ public class HeatMapWindow {
         gridHeatMap = new Label("Grid Size:");
         gridHeatMap.setStyle("-fx-text-fill: rgb(132, 132, 132);");
         gridHeatBox.setPrefWidth(100);  
-        gridHeatBox.setValue(1);
+        gridHeatBox.setValue(4);
         gridHeatBox.setStyle(UI.Components.Styles.UIStyles.HOURMINUTESTYLE);
         gridHeatBox.setBackground(new Background(new BackgroundFill(Color.WHITE, null, null)));
         gridHeatBox.setOnAction(event -> {
