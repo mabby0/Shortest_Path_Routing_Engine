@@ -125,7 +125,7 @@ public class HeatMapWindow {
         gridHeatBox.setStyle(UI.Components.Styles.UIStyles.HOURMINUTESTYLE);
         gridHeatBox.setBackground(new Background(new BackgroundFill(Color.WHITE, null, null)));
         gridHeatBox.setOnAction(event -> {
-            int selection = getGridInput();
+            getGridInput();
         });
 
         HBox heatMapHBox = new HBox(3, gridHeatMap, gridHeatBox);
