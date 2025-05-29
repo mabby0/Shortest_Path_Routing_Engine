@@ -2,6 +2,8 @@ package App;
 
 import java.io.IOException;
 
+import com.opencsv.exceptions.CsvValidationException;
+
 import Backend.*;
 import UI.*;
 
@@ -9,7 +11,7 @@ public class Application {
     private MainPage mainPage;
     private RoutingEngine engine;
 
-    public Application() {
+    public Application() throws CsvValidationException {
         this.engine = new RoutingEngine();
         try {
             engine.run();
@@ -18,7 +20,7 @@ public class Application {
         }
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws CsvValidationException {
         new Application();
     }
 }

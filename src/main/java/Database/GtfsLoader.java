@@ -8,6 +8,9 @@ import java.util.*;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
+import com.opencsv.CSVReader;
+import com.opencsv.exceptions.CsvValidationException;
+
 /**
  * The GtfsLoader class is responsible for loading GTFS data
  * from a folder containing `.txt` files into an SQLite database. Each `.txt` file is converted
@@ -65,9 +68,10 @@ public class GtfsLoader {
      * If the database already exists, it connects to it; otherwise, it creates a new database.
      *
      * @return A Connection object to the SQLite database, or null if an error occurs.
+     * @throws CsvValidationException 
      */
 
-    public void loadGtfsFolder() {
+    public void loadGtfsFolder() throws CsvValidationException {
         File folder = this.folderPath.toFile();
         if (!folder.exists() || folder.isDirectory()) {
             System.err.println("Error: No GTF file found here:" + folderPath);
@@ -91,7 +95,7 @@ public class GtfsLoader {
         }
     }
 
-    private void createDatabase() {
+    private void createDatabase() throws CsvValidationException {
         try {
             try (Connection connection = getConnection()) {
                 createAndLoadTablesFromZip(connection);
@@ -169,7 +173,7 @@ public class GtfsLoader {
 
 
 
-    private void createAndLoadTablesFromZip(Connection connection) {
+    private void createAndLoadTablesFromZip(Connection connection) throws CsvValidationException, SQLException {
         //now pulling out only the tables we use
         try (ZipFile zipFile = new ZipFile(this.folderPath.toFile())){
             Enumeration<? extends ZipEntry> entries = zipFile.entries();
@@ -191,7 +195,7 @@ public class GtfsLoader {
         }
     }
 
-    private void createTable(Connection connection, String fileName, InputStream inputStream) {
+    private void createTable(Connection connection, String fileName, InputStream inputStream) throws IOException, SQLException, CsvValidationException{
         String tableName = fileName.replace(".txt", "");
 
         try (InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
@@ -237,12 +241,12 @@ public class GtfsLoader {
             }
     }
 
-    private void insertDataIntoTable(Connection connection, String tableName, String[] columns, BufferedReader br, String fileName) throws SQLException, IOException {
+    private void insertDataIntoTable(Connection connection, String tableName, String[] columns, BufferedReader br, String fileName) throws SQLException, IOException, CsvValidationException {
         String insertSQL = buildInsertSQL(tableName, columns);
 
         connection.setAutoCommit(false);
         try (PreparedStatement pstmt = connection.prepareStatement(insertSQL)) {
-            batchInsertRows(br, pstmt, fileName);
+            batchInsertRows(br, pstmt, fileName, columns);
             connection.commit();
         } catch (SQLException e) {
             connection.rollback();
@@ -264,13 +268,19 @@ public class GtfsLoader {
         return insertSQL.toString();
     }
 
-    private void batchInsertRows(BufferedReader br, PreparedStatement pstmt, String fileName) throws IOException, SQLException {
-        String line;
-        int batchSize = 1000;
-        int count = 0;
+    private void batchInsertRows(BufferedReader br, PreparedStatement pstmt, String fileName, String [] columns) throws IOException, SQLException, CsvValidationException {
+        
+        try (CSVReader csvReader = new CSVReader(br)){
+            String [] values;
+            int batchSize = 1000;
+            int count = 0;
 
-        while ((line = br.readLine()) != null) {
-            String[] values = line.split(",");
+            csvReader.readNext();
+            while ((values = csvReader.readNext()) != null) {
+            if (values.length != columns.length) {
+                throw new SQLException("Columns do not match "+ fileName+": expected "+columns.length+" but got "+values.length+" line "+ Arrays.toString(values));
+        }
+            
             for (int i = 0; i < values.length; i++) {
                 pstmt.setString(i + 1, values[i]);
             }
@@ -284,6 +294,7 @@ public class GtfsLoader {
         pstmt.executeBatch();
         System.err.println("Data from file '" + fileName + "' has been inserted.");
     }
+}
 
     public void closeConnection(Connection connection) {
         try {

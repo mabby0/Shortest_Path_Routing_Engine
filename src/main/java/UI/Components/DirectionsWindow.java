@@ -4,6 +4,8 @@ import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.painter.CompoundPainter;
 import org.jxmapviewer.viewer.GeoPosition;
 
+import com.opencsv.exceptions.CsvValidationException;
+
 import UI.Components.Helper.RoutePainter;
 import UI.Components.Helper.WaypointManager;
 import Backend.RoutingEngine;
@@ -170,7 +172,12 @@ public class DirectionsWindow {
 
 
             RoutingEngine engine = new RoutingEngine();
-            engine.loadDatabase("src/main/resources/hsl.zip");
+            try {
+                engine.loadDatabase("src/main/resources/hsl.zip");
+            } catch (CsvValidationException e1) {
+                // TODO Auto-generated catch block
+                e1.printStackTrace();
+            }
             Route route = engine.calculateTrip(startCoordinate, endCoordinate, selectedTime.toString());
 
             StringBuilder routeText = new StringBuilder();
