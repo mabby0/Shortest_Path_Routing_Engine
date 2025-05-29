@@ -36,14 +36,34 @@ public class HeatmapLegend {
     }
 
     private LinearGradient createGradient(){
-        Stop[] stops = new Stop[]{
-            new Stop(0, Color.rgb(0, 255, 0, 0.6)),
-            new Stop(0.25, Color.rgb(128, 255, 0, 0.6)),
-            new Stop(0.5, Color.rgb(255, 255, 0, 0.6)),
-            new Stop(0.75, Color.rgb(255, 128, 0, 0.6)),
-            new Stop(1, Color.rgb(255, 0, 0, 0.6))
-        };
+        Stop[] stops = new Stop[5];
+        double[] positions = {0.0, 0.25, 0.5, 0.75, 1.0};
+        double min = 0;
+        double max = 120;
+
+        for (int i = 0; i < 5; i++){
+            double value = min + positions[i] * (max - min);
+            stops[i] = new Stop(positions[i], getColorForValue(value, min, max));
+        }
+
         return new LinearGradient(0, 0, 1, 0, true, null, stops);
+    }
+
+    private Color getColorForValue(double value, double min, double max) {
+        if (value > max) value = max;
+        
+        float normalized = (float) ((value - min) / (max - min));
+
+        float red = normalized;
+        float green = 1 - normalized;
+        float blue = 0;
+
+        return Color.rgb(
+            (int) (red * 255), 
+            (int) (green * 255), 
+            0, 
+            0.6
+        );
     }
 
     private HBox createTimeLabels(){
@@ -51,7 +71,7 @@ public class HeatmapLegend {
         labels.setAlignment(Pos.CENTER);
         labels.setSpacing(40);
 
-        String[] times = {"0", "30", "60", "90", "120"};
+        String[] times = {"0", "15", "30", "60", "90+"};
         for (String time : times) {
             Label label = new Label(time);
             label.setFont(Font.font(FONT_FAMILY, 11));
