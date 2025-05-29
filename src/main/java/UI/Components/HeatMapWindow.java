@@ -18,9 +18,14 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.Background;
+import javafx.scene.layout.BackgroundFill;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -40,6 +45,11 @@ public class HeatMapWindow {
     private Button generateButton;
     private Button resetButton;
     private TextField activeField;
+    private ComboBox<String> timeOptions;
+    private ComboBox<Integer> hours;
+    private ComboBox<Integer> minutes;
+    private Label colon;
+
     private WaypointManager waypointManager;
     private WindowManager windowManager;
     private HeatmapPainter heatmapPainter;
@@ -61,6 +71,45 @@ public class HeatMapWindow {
     public VBox createLeftHeatmapWindow() {
         HBox heatmapHeader = createHeader(WINDOW_TITLE);
         coordinateField = createTextField("Enter coordinate");
+
+        timeOptions = new ComboBox<>();
+        timeOptions.getItems().addAll("Leave now", "Leave at: ...");
+        timeOptions.setValue("Leave now");
+        timeOptions.setStyle(UI.Components.Styles.UIStyles.TIMEOPTIONSTYLE);
+        timeOptions.setPrefWidth(120);
+
+        hours = new ComboBox<>();
+        for(int i = 00; i < 24; i++){
+            hours.getItems().add(i);
+        }
+        hours.setStyle(UI.Components.Styles.UIStyles.HOURMINUTESTYLE);
+        hours.setPrefWidth(25);
+
+        colon = new Label();
+        colon.setText(":");
+
+        minutes = new ComboBox<>();
+        for(int i = 00; i < 60; i++){
+            minutes.getItems().add(i);
+        }
+        minutes.setStyle(UI.Components.Styles.UIStyles.HOURMINUTESTYLE);
+        minutes.setPrefWidth(25);
+
+        HBox hourMinBox = new HBox(3, timeOptions, hours, colon, minutes);
+        hourMinBox.setAlignment(Pos.CENTER_LEFT);
+        hourMinBox.setBackground(new Background(new BackgroundFill(Color.WHITE, null, null)));
+        hours.setVisible(false);
+        minutes.setVisible(false);
+        colon.setVisible(false);
+        
+        timeOptions.setOnAction(event -> {
+            String selection = timeOptions.getValue();
+            boolean show = selection.equals("Leave at: ...");
+            hours.setVisible(show);
+            minutes.setVisible(show);
+            colon.setVisible(show);
+        });
+
         
         generateButton = new Button("Generate Heatmap");
         resetButton = new Button("Reset");
@@ -80,14 +129,21 @@ public class HeatMapWindow {
 
         Button returnButton = new Button("Return to Main Menu");
         returnButton.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
+        returnButton.setStyle("-fx-background-color: white;");
         returnButton.setPrefWidth(200);
+        
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+        
+
         returnButton.setOnAction(e -> {
             resetMap();
             windowManager.returnToMainMenu();
         });
 
+
         VBox container = new VBox(0);
-        container.getChildren().addAll(heatmapHeader, heatmapBox, new VBox(20, returnButton));
+        container.getChildren().addAll(heatmapHeader, heatmapBox, hourMinBox, spacer, new VBox(20, returnButton));
 
         return container;
     }
