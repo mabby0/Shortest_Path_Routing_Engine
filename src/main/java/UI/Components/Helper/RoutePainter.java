@@ -53,16 +53,28 @@ public class RoutePainter implements Painter<JXMapViewer> {
     private void drawRoute(Graphics2D g, JXMapViewer map) {
         if (track.size() < 2) return;
 
-        for (int i = 0; i < track.size() - 1; i++) {
+        // Special case for first node
+        if (!transportTypes.isEmpty() && "walk".equals(transportTypes.get(0))) {
+            Point2D pt1 = map.getTileFactory().geoToPixel(track.get(0), map.getZoom());
+            Point2D pt2 = map.getTileFactory().geoToPixel(track.get(1), map.getZoom());
+            g.setStroke(new BasicStroke(routeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 10.0f, DASH_PATTERN, 0.0f));
+            g.setColor(Color.BLUE);
+            g.drawLine((int) pt1.getX(), (int) pt1.getY(), (int) pt2.getX(), (int) pt2.getY());
+        }
+
+        // Handle remaining segments
+        for (int i = 1; i < track.size() - 1; i++) {
             Point2D pt1 = map.getTileFactory().geoToPixel(track.get(i), map.getZoom());
             Point2D pt2 = map.getTileFactory().geoToPixel(track.get(i + 1), map.getZoom());
-
-            if(i < transportTypes.size() - 1 && "walk".equals(transportTypes.get(i))) {
+            
+            String currentType = i < transportTypes.size() ? transportTypes.get(i) : "ride";
+            
+            if("walk".equals(currentType)) {
                 g.setStroke(new BasicStroke(routeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 10.0f, DASH_PATTERN, 0.0f));
-                g.setColor(Color.BLUE); 
+                g.setColor(Color.BLUE);
             } else {
                 g.setStroke(new BasicStroke(routeWidth));
-                g.setColor(routeColor);
+                g.setColor(routeColor); 
             }
 
             g.drawLine((int) pt1.getX(), (int) pt1.getY(), 
