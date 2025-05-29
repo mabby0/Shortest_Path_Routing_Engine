@@ -5,6 +5,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
 import javafx.scene.shape.Rectangle;
@@ -36,10 +37,11 @@ public class HeatmapLegend {
 
     private LinearGradient createGradient(){
         Stop[] stops = new Stop[]{
-            new Stop(0, javafx.scene.paint.Color.GREEN),
-            new Stop(0.25, javafx.scene.paint.Color.YELLOW),
-            new Stop(0.5, javafx.scene.paint.Color.ORANGE),
-            new Stop(1, javafx.scene.paint.Color.RED)
+            new Stop(0, Color.rgb(0, 255, 0, 0.6)),
+            new Stop(0.25, Color.rgb(128, 255, 0, 0.6)),
+            new Stop(0.5, Color.rgb(255, 255, 0, 0.6)),
+            new Stop(0.75, Color.rgb(255, 128, 0, 0.6)),
+            new Stop(1, Color.rgb(255, 0, 0, 0.6))
         };
         return new LinearGradient(0, 0, 1, 0, true, null, stops);
     }
