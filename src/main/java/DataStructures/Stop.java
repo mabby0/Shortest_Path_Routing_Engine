@@ -3,11 +3,14 @@ package DataStructures;
 import lombok.Getter;
 
 @Getter
-public class Stop {
+public class Stop implements Comparable<Stop> {
     private int stopId;
     private String stopName;
     private Coordinate stopCoordinate;
     private String arrivalTime;
+    private String departureTime;
+    private int stop_sequence;
+
 
     public Stop(int stopId, String stopName, Coordinate stopCoordinate) {
         this.stopId = stopId;
@@ -19,4 +22,18 @@ public class Stop {
         this.stopId = stopId;
         this.arrivalTime = arrivalTime;
     }
+      public Stop(int stopId, String departureTime, String arrivalTime, int stop_sequence ) {
+        this.stopId = stopId;
+        this.arrivalTime = arrivalTime;
+        this.departureTime = departureTime;
+        this.stop_sequence= stop_sequence;
+    }
+
+    @Override
+      public int compareTo(Stop other) {
+        int arrivalTimeT= Integer.valueOf(this.arrivalTime);
+        int arrivalTimeO= Integer.valueOf(other.arrivalTime);
+        return Integer.compare(arrivalTimeT, arrivalTimeO);
+    }
 }
+

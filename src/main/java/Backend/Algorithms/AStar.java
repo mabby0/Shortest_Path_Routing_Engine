@@ -1,6 +1,8 @@
 package Backend.Algorithms;
 
 import java.util.*;
+
+import Backend.RoutingEngine;
 import DataStructures.*;
 import Database.Queries.*;
 import Helper.Calculator.*;
@@ -22,6 +24,10 @@ public class AStar {
     private Route route;
 
     public static void main(String[] args) {
+        RoutingEngine engine = new RoutingEngine();
+        engine.loadDatabase("src/main/resources/hsl.zip");
+
+
         Node startingNode = new Node(new Coordinate(60.194560, 25.030990), 660);
         Node destinationNode = new Node(new Coordinate(60.156807, 24.911678), 0);
 

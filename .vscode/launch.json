@@ -2,6 +2,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "DijkstraHeatmap",
+            "request": "launch",
+            "mainClass": "Backend.Algorithms.DijkstraHeatmap",
+            "projectName": "bcs1600"
+        },
+        {
+            "type": "java",
             "name": "AStarBenchmarking",
             "request": "launch",
             "mainClass": "Benchmarks.aStar.AStarBenchmarking",
