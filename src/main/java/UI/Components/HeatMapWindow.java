@@ -48,7 +48,9 @@ public class HeatMapWindow {
     private ComboBox<String> timeOptions;
     private ComboBox<Integer> hours;
     private ComboBox<Integer> minutes;
+    private ComboBox<Integer> gridHeatBox;
     private Label colon;
+    private Label gridHeatMap;
 
     private WaypointManager waypointManager;
     private WindowManager windowManager;
@@ -110,6 +112,27 @@ public class HeatMapWindow {
             colon.setVisible(show);
         });
 
+        gridHeatBox = new ComboBox<>();        
+
+        for(int i = 1; i <= 10; i++) {
+            gridHeatBox.getItems().add(i);
+        }
+
+        gridHeatMap = new Label("Grid Size:");
+        gridHeatMap.setStyle("-fx-text-fill: rgb(132, 132, 132);");
+        gridHeatBox.setPrefWidth(100);  
+        gridHeatBox.setValue(1);
+        gridHeatBox.setStyle(UI.Components.Styles.UIStyles.HOURMINUTESTYLE);
+        gridHeatBox.setBackground(new Background(new BackgroundFill(Color.WHITE, null, null)));
+        gridHeatBox.setOnAction(event -> {
+            int selection = getGridInput();
+        });
+
+        HBox heatMapHBox = new HBox(3, gridHeatMap, gridHeatBox);
+        heatMapHBox.setAlignment(Pos.CENTER_LEFT);
+        heatMapHBox.setBackground(new Background(new BackgroundFill(Color.WHITE, null, null)));
+        heatMapHBox.setPadding(new Insets(5, 10, 5, 10));
+        
         
         generateButton = new Button("Generate Heatmap");
         resetButton = new Button("Reset");
@@ -143,11 +166,14 @@ public class HeatMapWindow {
 
 
         VBox container = new VBox(0);
-        container.getChildren().addAll(heatmapHeader, heatmapBox, hourMinBox, spacer, new VBox(20, returnButton));
+        container.getChildren().addAll(heatmapHeader, heatmapBox, hourMinBox, heatMapHBox, spacer, new VBox(20, returnButton));
 
         return container;
     }
 
+    private int getGridInput(){
+        return gridHeatBox.getValue();
+    }
     private void setupButtonActions() {
         generateButton.setOnAction(e -> generateHeatmap());
         resetButton.setOnAction(e -> resetMap());
@@ -159,7 +185,7 @@ public class HeatMapWindow {
             return;
         }
 
-        int gridSize = 4;
+        int gridSize = getGridInput();
         List<Coordinate> helsinkiSquare = HelsinkiPolygonMap.getSquare();
         List<Coordinate> gridCells = new GridPolygonGenerator().generateGridPoints(helsinkiSquare, gridSize);
 
