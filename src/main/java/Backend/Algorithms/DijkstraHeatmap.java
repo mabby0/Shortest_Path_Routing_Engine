@@ -50,7 +50,7 @@ import Database.DijkstraLoader;
                     if (conn.getDepartureTime() >= currentArrivalTime) {
                       int candidateArrival = conn.getArrivalTime(); // arrival time if you take this bus
                       if (conn.getDestId() == 1040117){
-                        System.out.println("I am a bus " + conn.getArrivalTime() + "  " + conn.getSourceId() + "  " + conn.getDepartureTime());
+                      //  System.out.println("I am a bus " + conn.getArrivalTime() + "  " + conn.getSourceId() + "  " + conn.getDepartureTime());
                       }
                       if (candidateArrival < earliestArrival.get(conn.getDestId())) {
                         earliestArrival.put(conn.getDestId(), candidateArrival);
@@ -60,9 +60,10 @@ import Database.DijkstraLoader;
                 } else {
                 //    System.out.println("walking edge curent stop="+ conn.getSourceId()+ "target="+ conn.getDestId()+ "travelTime" + conn.getTravelTime());
                     int candidateArrival = currentArrivalTime + conn.getTravelTime();
-                    if (conn.getDestId() == 1040117){
+                //dubugging, ignore
+                  /*   if (conn.getDestId() == 1040117){
                         System.out.println(candidateArrival + "  " + conn.getSourceId() + "  " + currentArrivalTime);
-                    }
+                    }*/
                     if(candidateArrival< earliestArrival.get(conn.getDestId())){
                         earliestArrival.put(conn.getDestId(), candidateArrival);
                         queue.offer(new Stop(conn.getDestId(), String.valueOf(candidateArrival)));    

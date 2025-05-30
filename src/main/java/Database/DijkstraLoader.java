@@ -14,9 +14,10 @@ public class DijkstraLoader {
         Map<Integer, List<DijkstraEdge>> scheduleMap = new HashMap<>();
         WalkingCalculator calculator = new WalkingCalculator();
         String queryCoordinates = "SELECT stop_id, stop_lat, stop_lon FROM stops";
+        List<Stop> stops = new ArrayList<>();
         int firstStopId = 0;
         try (Connection connection = GtfsLoader.getConnection();
-                Statement stmt = connection.createStatement();) {
+            Statement stmt = connection.createStatement();) {
             ResultSet rs = stmt.executeQuery(queryCoordinates);
 
             int i = 1;
@@ -28,60 +29,45 @@ public class DijkstraLoader {
                 double lon = rs.getDouble("stop_lon");
                 Coordinate coordinate = new Coordinate(lat, lon);
                 int travelTime = (int) Math.round((calculator.calculateTime(firstCoord, coordinate)));
-                if (stopId == 1040117){
+                
+                //TODO: remove debugging lines:
+                /*if (stopId == 1040117){
                     System.out.println("lat = " + lat + " lon = " + lon);
                     System.out.println(calculator.calculateTime(firstCoord, coordinate));
-                }
-                int arrivalTime = startTime + travelTime;
+                }*/
 
                 DijkstraEdge edge = new DijkstraEdge(firstStopId, stopId, travelTime, 0, 1);
                 scheduleMap.get(firstStopId).add(edge);
                 i++;
+                stops.add(new Stop(stopId,"", coordinate)); //for pre-Loading 
             }
 
         } catch (SQLException e) {
             e.printStackTrace();
         }
 
-        String queryTransitStops = "SELECT s1.stop_id AS stop1, s1.stop_lat AS lat1, s1.stop_lon AS lon1, " +
-                "s2.stop_id AS stop2, s2.stop_lat AS lat2, s2.stop_lon AS lon2 " +
-                "FROM stops s1 JOIN stops s2 ON s1.stop_id < s2.stop_id " +
-                "WHERE (6371 * ACOS(COS(RADIANS(s1.stop_lat)) * COS(RADIANS(s2.stop_lat)) * COS(RADIANS(s2.stop_lon) - RADIANS(s1.stop_lon)) + SIN(RADIANS(s1.stop_lat)) * SIN(RADIANS(s2.stop_lat)))) < 1;";
-        try (Connection connection = GtfsLoader.getConnection();
-                Statement stmt = connection.createStatement();) {
-            ResultSet rs = stmt.executeQuery(queryTransitStops);
+        for (int i = 0; i < stops.size(); i++) {
+            Stop stop1 = stops.get(i);
+            for (int j = i + 1; j < stops.size(); j++) {
+                Stop stop2 = stops.get(j);
 
-            while (rs.next()) {
-                int stopId1 = rs.getInt("stop1");
-                int stopId2 = rs.getInt("stop2");
-                double lat1 = rs.getDouble("lat1");
-                double lon1 = rs.getDouble("lon1");
-                double lat2 = rs.getDouble("lat2");
-                double lon2 = rs.getDouble("lon2");
+                int travelTime = calculator.calculateTime(stop1.getStopCoordinate(), stop2.getStopCoordinate());
 
-                Coordinate coordinate1 = new Coordinate(lat1, lon1);
-                Coordinate coordinate2 = new Coordinate(lat2, lon2);
-                int travelTime = calculator.calculateTime(coordinate1, coordinate2);
-                if (travelTime < timeLimit) {
-                    if(travelTime == 0){
-                        travelTime=1;
-                    }
-                    DijkstraEdge edge1 = new DijkstraEdge(stopId1, stopId2, travelTime, 0, 1);
-                    if (!scheduleMap.containsKey(stopId1)) {
-                        scheduleMap.put((stopId1), new ArrayList<>());
-                    }
-                    scheduleMap.get(stopId1).add(edge1);
+                if (travelTime <= timeLimit && stop1.getStopId() != stop2.getStopId()) {
+                    if (travelTime == 0) travelTime = 1;
 
-                    DijkstraEdge edge2 = new DijkstraEdge(stopId2, stopId1, travelTime, 0, 1);
-                    if (!scheduleMap.containsKey(stopId2)) {
-                        scheduleMap.put((stopId2), new ArrayList<>());
+                DijkstraEdge edge1 = new DijkstraEdge(stop1.getStopId(), stop2.getStopId(), travelTime, 0, 1);
+                    if (!scheduleMap.containsKey(stop1.getStopId())) {
+                        scheduleMap.put((stop1.getStopId()), new ArrayList<>());
                     }
-                    scheduleMap.get(stopId2).add(edge2);
+                    scheduleMap.get(stop1.getStopId()).add(edge1);
+                DijkstraEdge edge2 = new DijkstraEdge(stop2.getStopId(), stop1.getStopId(), travelTime, 0, 1);
+                    if (!scheduleMap.containsKey(stop2.getStopId())) {
+                        scheduleMap.put((stop2.getStopId()), new ArrayList<>());
+                    }
+                    scheduleMap.get(stop2.getStopId()).add(edge2);
                 }
             }
-
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
 
         String sql = "SELECT trip_id, arrival_time, departure_time, stop_id, stop_sequence " +
