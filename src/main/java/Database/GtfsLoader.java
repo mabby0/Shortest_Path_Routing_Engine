@@ -3,6 +3,7 @@ package Database;
 import java.io.*;
 import java.nio.file.*;
 import java.sql.*;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.zip.ZipEntry;
@@ -222,12 +223,15 @@ public class GtfsLoader {
     private void createTableInDatabase(Connection connection, String tableName, String[] columns) throws SQLException {
             StringBuilder createTableSQL = new StringBuilder("CREATE TABLE IF NOT EXISTS " + tableName + " (");
             for (int i = 0; i < columns.length; i++) {
-                if (fieldTypes.containsKey(columns[i])){
-                    String type = fieldTypes.get(columns[i]);
-                    createTableSQL.append(columns[i]).append(" "+ type);
+
+                String clean= columns[i].replaceAll("^\"|\"$", "");
+
+                if (fieldTypes.containsKey(clean)){
+                    String type = fieldTypes.get(clean);
+                    createTableSQL.append(clean).append(" "+ type);
                 }
                 else{
-                    createTableSQL.append(columns[i]).append(" TEXT");
+                    createTableSQL.append(clean).append(" TEXT");
                 }
                 if (i < columns.length - 1) {
                     createTableSQL.append(", ");
@@ -282,7 +286,13 @@ public class GtfsLoader {
         }
             
             for (int i = 0; i < values.length; i++) {
-                pstmt.setString(i + 1, values[i]);
+                String clean= columns[i].replaceAll("^\"|\"$", "");
+
+                if((clean.equals("arrival_time")||clean.equals("departure_time"))&&(values[i].length()==7)){
+                    pstmt.setString(i + 1, "0"+values[i]);
+                }else {
+                    pstmt.setString(i + 1, values[i]);
+                }
             }
             pstmt.addBatch();
             count++;
