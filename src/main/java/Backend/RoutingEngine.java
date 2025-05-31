@@ -40,6 +40,7 @@ public class RoutingEngine {
 
     public void run() throws IOException, CsvValidationException {
         System.err.println("Starting");
+        this.responseWriter.setSortKeys(false);
         while (true) {
             Object json;
             try {
@@ -69,6 +70,7 @@ public class RoutingEngine {
                         Coordinate destinationCoordinate = loadCoordinate(request.get("to").toString());
 
                         String startingTime = (request.get("startingAt").toString());
+
 
                         Route route = calculateTrip(startingCoordinate, destinationCoordinate, startingTime);
                         List<Node> path = route.getPath();
