@@ -74,11 +74,10 @@ public class GtfsLoader {
      * @throws CsvValidationException
      */
 
-    public void loadGtfsFolder() throws CsvValidationException {
+    public void loadGtfsFolder() throws CsvValidationException, FileNotFoundException {
         File folder = this.folderPath.toFile();
         if (!folder.exists() || folder.isDirectory()) {
-            System.err.println("Error: No GTF file found here:" + folderPath);
-            return;
+            throw new FileNotFoundException("File not found");
         }
 
         String dbName = this.folderPath.getFileName().toString().replace(".zip", "");

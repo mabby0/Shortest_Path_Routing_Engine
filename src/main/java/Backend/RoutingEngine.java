@@ -145,17 +145,16 @@ public class RoutingEngine {
 
     public void loadDatabase(String dbPath) throws CsvValidationException {
         loader = new GtfsLoader(dbPath);
-        loader.loadGtfsFolder();
         try {
+            loader.loadGtfsFolder();
             try (Connection conn = GtfsLoader.getConnection()) {
                 sendOk(("loaded"));
             } catch (SQLException ex) {
                 sendError("File not found");
             }
-        } catch (IOException ex) {
-            throw new RuntimeException("Failed to send response", ex);
+        } catch (FileNotFoundException x) {
+            sendError("File not found");
         }
-
     }
 
     public Route calculateTrip(Coordinate startingCoordinate, Coordinate destinationCoordinate, String startTime){
@@ -166,18 +165,25 @@ public class RoutingEngine {
         return aStar.getRoute();
     }
 
-    private void sendOk(Object value) throws IOException {
+    private void sendOk(Object value)  {
+        try {
         responseWriter.write(Map.of("ok", value));
         responseWriter.getWriter().write('\n');
         responseWriter.getWriter().flush();
+        } catch (IOException ex) {
+            throw new RuntimeException("Failed to send Ok message", ex);
+        }
     }
 
-    private void sendError(String message) throws IOException {
-        responseWriter.write(Map.of("error", message));
-        responseWriter.getWriter().write('\n');
-        responseWriter.getWriter().flush();
+    private void sendError(String message) {
+        try {
+            responseWriter.write(Map.of("error", message));
+            responseWriter.getWriter().write('\n');
+            responseWriter.getWriter().flush();
+        } catch (IOException ex) {
+            throw new RuntimeException("Failed to send error message", ex);
+        }
     }
-
     private int timeToMinutes(String time) {
         String[] parts = time.split(":");
         int hours = Integer.parseInt(parts[0]);
