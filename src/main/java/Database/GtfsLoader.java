@@ -136,7 +136,12 @@ public class GtfsLoader {
                 System.err.println("[FilterForFirstCalendarDay] Could not find calendar table!");
                 serviceIdQuery = "SELECT DISTINCT service_id FROM calendar_dates WHERE date IN (SELECT date FROM (SELECT date, strftime('%w', substr(date, 1, 4) || '-' || substr(date, 5, 2) || '-' || substr(date, 7, 2)) AS weekday FROM calendar_dates WHERE exception_type <> 2) WHERE weekday = '1' LIMIT 1)";
             } else {
-                serviceIdQuery = "SELECT DISTINCT c.service_id FROM calendar c LEFT JOIN calendar_dates cdates WHERE cdates.exception_type <> 2 AND monday = 1 AND (SELECT start_date FROM calendar WHERE monday = 1 LIMIT 1) BETWEEN start_date AND end_date ORDER BY start_date;";
+                ResultSet rs3 = stmt.executeQuery("SELECT * FROM sqlite_master WHERE type = 'table' AND name = 'calendar_dates'");
+                    if(rs3.isBeforeFirst()) {
+                        serviceIdQuery = "SELECT DISTINCT c.service_id FROM calendar c LEFT JOIN calendar_dates cdates WHERE cdates.exception_type <> 2 AND monday = 1 AND (SELECT start_date FROM calendar WHERE monday = 1 LIMIT 1) BETWEEN start_date AND end_date ORDER BY start_date;";
+                    } else {
+                        serviceIdQuery = "SELECT DISTINCT c.service_id FROM calendar c WHERE monday = 1 AND (SELECT start_date FROM calendar WHERE monday = 1 LIMIT 1) BETWEEN start_date AND end_date ORDER BY start_date;";
+                    }
             }
             ResultSet rs2 = stmt.executeQuery(serviceIdQuery);
             while (rs2.next()) {
