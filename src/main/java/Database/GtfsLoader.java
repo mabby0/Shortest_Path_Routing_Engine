@@ -6,6 +6,7 @@ import java.sql.*;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -23,6 +24,7 @@ public class GtfsLoader {
     private final Path folderPath;
     private static final Map<String, String> fieldTypes = new HashMap<>();
     private static final List<String> tableNames = new ArrayList<>();
+    private static final Pattern QUOTE_PATTERN = Pattern.compile("^\"|\"$");
 
     static {
         tableNames.add("calendar_dates");
@@ -206,7 +208,7 @@ public class GtfsLoader {
         StringBuilder createTableSQL = new StringBuilder("CREATE TABLE IF NOT EXISTS " + tableName + " (");
         for (int i = 0; i < columns.length; i++) {
 
-            String clean= columns[i].replaceAll("^\"|\"$", "");
+            String clean= QUOTE_PATTERN.matcher(columns[i]).replaceAll("");
 
             if (fieldTypes.containsKey(clean)){
                 String type = fieldTypes.get(clean);
@@ -267,7 +269,7 @@ public class GtfsLoader {
                 }
 
                 for (int i = 0; i < values.length; i++) {
-                    String clean= columns[i].replaceAll("^\"|\"$", "");
+                    String clean= QUOTE_PATTERN.matcher(columns[i]).replaceAll("");
 
                     if((clean.equals("arrival_time")||clean.equals("departure_time"))&&(values[i].length()==7)){
                         pstmt.setString(i + 1, "0"+values[i]);
