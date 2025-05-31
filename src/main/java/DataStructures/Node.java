@@ -9,7 +9,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Node {
-    private int stopId;
+    private String stopId;
     private String tripId;
     private int time;
     private String dateTime;
@@ -28,7 +28,7 @@ public class Node {
     private WalkToStopQuery walkToStopQuery = new WalkToStopQuery();
     private String transportType;
 
-    public Node (int stopId, String tripId, int time){
+    public Node (String stopId, String tripId, int time){
         this.stopId = stopId;
         this.tripId = tripId;
         this.time = time;
@@ -56,12 +56,11 @@ public class Node {
 
     /**
      * Special constructor in case we have to create a node for the starting coordinate or destination coordinate
-     * @param stopId
-     * @param tripId
+     * @param coordinate
      * @param time
      */
     public Node (Coordinate coordinate, int time){
-        this.stopId = 0;
+        this.stopId = Stop.VIRTUAL_STOP;
         this.tripId = "0";
         this.time = time;
         this.coordinate = coordinate;
@@ -72,7 +71,7 @@ public class Node {
     public List<Node> generateNeighbors(int maxArrival) {
         Set<Node> neighborSet = new LinkedHashSet<>();
 
-        if (this.stopId != 0) {
+        if (!this.stopId.equals(Stop.VIRTUAL_STOP)) {
             List<String> tripIds = tripIdQuery.getTripId(this.stopId, this.time, 30);
             for (String tripId : tripIds) {
                 Stop nextStop = sequenceQuery.getNextImmediateNeighbor(this.stopId, tripId);
@@ -90,9 +89,9 @@ public class Node {
 
         List<Node> walkables = walkToStopQuery.queryWalkStops(this);
         for (Node walkNode : walkables) {
-            int wStop = walkNode.getStopId();
+            String wStop = walkNode.getStopId();
             int wTime = walkNode.getTime();
-            if (wStop == this.stopId || wTime <= this.time || wTime > this.time + maxArrival){
+            if (wStop.equals(this.stopId) || wTime <= this.time || wTime > this.time + maxArrival){
                 continue;
             }
             walkNode.setTransportType("walk");

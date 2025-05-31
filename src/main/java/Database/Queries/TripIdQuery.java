@@ -11,7 +11,7 @@ import java.util.List;
 public class TripIdQuery extends DbQuery{
     private List<String> trips;
 
-    public List<String> getTripId(int stopId, int startTime, int maximumTime) {
+    public List<String> getTripId(String stopId, int startTime, int maximumTime) {
       //calculate maximumtime: for now, we can pretend = 00:30:00 
       //?= prepared statements= objects -> see video form nimute 4 if needed: https://www.youtube.com/watch?v=0beocykXUag&ab_channel=LogicLambda
       //checkout this: https://www.sqlitetutorial.net/sqlite-java/select/ to undretsand terminology used
@@ -31,7 +31,7 @@ public class TripIdQuery extends DbQuery{
             String timeUntil = minuteToString(maximumTime + startTime);
             String startSearch = minuteToString(startTime);
             
-            pstmt.setInt(1, stopId);
+            pstmt.setString(1, stopId);
             pstmt.setString(2, startSearch);
             pstmt.setString(3, timeUntil);
             var rs = pstmt.executeQuery();

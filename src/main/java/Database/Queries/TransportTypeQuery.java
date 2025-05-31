@@ -22,7 +22,7 @@ public class TransportTypeQuery extends DbQuery{
 
      public String getTrasnportType (Node node) {
     
-     int stopID= node.getStopId();
+     String stopID= node.getStopId();
 
         String sql = """
         SELECT vehicle_type
@@ -32,7 +32,7 @@ public class TransportTypeQuery extends DbQuery{
 
         try (Connection connection = GtfsLoader.getConnection();
               PreparedStatement st = connection.prepareStatement(sql)) {
-            st.setInt(1, stopID);
+            st.setString(1, stopID);
             var rs = st.executeQuery();
 
             while (rs.next()) {

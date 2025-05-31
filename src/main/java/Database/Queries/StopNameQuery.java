@@ -7,7 +7,7 @@ import java.sql.SQLException;
 import Database.GtfsLoader;
 
 public class StopNameQuery {
-    public String getStopName (int stopId) {
+    public String getStopName (String stopId) {
         String sql = """
         SELECT stop_name
         FROM stops
@@ -18,7 +18,7 @@ public class StopNameQuery {
               PreparedStatement st = connection.prepareStatement(sql)) {
             var rs = st.executeQuery();
 
-            st.setInt(1, stopId);
+            st.setString(1, stopId);
 
             while (rs.next()) {
                 return rs.getString("stop_name");

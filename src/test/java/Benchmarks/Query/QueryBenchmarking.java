@@ -60,7 +60,7 @@ public class QueryBenchmarking {
                 }
                 
                 for (Node node : path) {
-                    if (node.getStopId() != 0) {
+                    if (!node.getStopId().equals(Stop.VIRTUAL_STOP)) {
                         testCases.add(new Node[]{node, null});
                     }
                 }
@@ -82,8 +82,8 @@ public class QueryBenchmarking {
         
         for (Node[] pair : testCases) {
             Node node = pair[0];
-            if (node.getStopId() == 0) continue; 
-            
+            if (node.getStopId().equals(Stop.VIRTUAL_STOP)) continue;
+
             QueryTest test = new QueryTest("CoordinateQuery.getCoordinateByStopId");
             
             long start = System.nanoTime();
@@ -121,7 +121,7 @@ public class QueryBenchmarking {
         
         for (Node[] pair : testCases) {
             Node node = pair[0];
-            if (node.getStopId() == 0) continue;
+            if (node.getStopId().equals(Stop.VIRTUAL_STOP)) continue;
             
             QueryTest test = new QueryTest("TripIdQuery.getTripId");
             

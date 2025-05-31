@@ -45,7 +45,7 @@ public class GtfsLoader {
         fieldTypes.put("route_desc", "TEXT");
         fieldTypes.put("route_type", "INTEGER");
         fieldTypes.put("trip_id", "TEXT");
-        fieldTypes.put("stop_id", "INTEGER");
+        fieldTypes.put("stop_id", "TEXT");
         fieldTypes.put("stop_sequence", "INTEGER");
         fieldTypes.put("stop_lat", "REAL");
         fieldTypes.put("stop_lon", "REAL");

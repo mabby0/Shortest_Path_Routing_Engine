@@ -55,7 +55,7 @@ public class WalkToStopQuery extends DbQuery{
                 resultSet = pstmt.executeQuery();
 
                 while (resultSet.next()) {
-                    int stopId = resultSet.getInt("stop_id");
+                    String stopId = resultSet.getString("stop_id");
                     String tripId = resultSet.getString("trip_id");
                     LocalTime stopTime = LocalTime.parse(resultSet.getString("departure_time"));
                     int stopTimeMinutes = stopTime.getHour() * 60 + stopTime.getMinute();

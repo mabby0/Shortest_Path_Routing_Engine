@@ -32,6 +32,9 @@ public class RoutingEngine {
         // {"routeFrom":{"lat":60.159421,"lon":24.937708},"to":{"lat":60.178004,"lon":24.925098},"startingAt":"08:30"}
         // {"routeFrom":{"lat":50.777708,"lon":6.056932},"to":{"lat":50.774836,"lon":6.081478},"startingAt":"08:30"}
 
+        // {"routeFrom":{"lat":52.378251,"lon":4.899714},"to":{"lat":50.839472,"lon":5.714703},"startingAt":"12:30"}
+        // {"routeFrom":{"lat":51.488899,"lon":5.462958},"to":{"lat":51.617112,"lon":4.804806},"startingAt":"12:30"}
+
         new RoutingEngine().run();
     }
 
@@ -100,7 +103,7 @@ public class RoutingEngine {
                                 step.put("stop", stopName);
                                 }
 
-                                String tripId = currentNode.getTripId(); // musst du vorher im Graph pflegen
+                                String tripId = currentNode.getTripId();
                                     if (tripId != null) {
                                         Map<String, String> routeInformation = getRouteInfo(tripId);
                                         step.put("route", routeInformation);
@@ -113,7 +116,6 @@ public class RoutingEngine {
                         
                     } catch (Exception e) {
                         sendError("Invalid routeFrom request: " + e.getMessage());
-                        continue;
                     }
                 }
             }
