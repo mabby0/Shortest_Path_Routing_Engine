@@ -9,6 +9,7 @@ import DataStructures.Stop;
 import Helper.Calculator.WalkingCalculator;
 
 public class DijkstraLoader {
+
     public Map<Integer, List<DijkstraEdge>> DKSloader(Coordinate firstCoord, int startTime, int timeLimit) {
         // Map to hold the edges. key= source stop id
         Map<Integer, List<DijkstraEdge>> scheduleMap = new HashMap<>();
@@ -30,12 +31,6 @@ public class DijkstraLoader {
                 Coordinate coordinate = new Coordinate(lat, lon);
                 int travelTime = (int) Math.round((calculator.calculateTime(firstCoord, coordinate)));
                 
-                //TODO: remove debugging lines:
-                /*if (stopId == 1040117){
-                    System.out.println("lat = " + lat + " lon = " + lon);
-                    System.out.println(calculator.calculateTime(firstCoord, coordinate));
-                }*/
-
                 DijkstraEdge edge = new DijkstraEdge(firstStopId, stopId, travelTime, 0, 1);
                 scheduleMap.get(firstStopId).add(edge);
                 i++;
@@ -146,6 +141,35 @@ public class DijkstraLoader {
 
             }
         }
+    }
+
+    public static Map<Integer, List<DijkstraEdge>> addDestinationStop(Map<Integer, List<DijkstraEdge>> scheduleMap, Coordinate destiantionCoord){
+        WalkingCalculator calculator = new WalkingCalculator();
+        String queryEndCoordinates = "SELECT stop_id, stop_lat, stop_lon FROM stops";
+        int destinationId = -1;
+
+        try (Connection connection = GtfsLoader.getConnection();
+            Statement stmt = connection.createStatement();) {
+            ResultSet rs = stmt.executeQuery(queryEndCoordinates);
+
+            while (rs.next()) {
+                int stopId = rs.getInt("stop_id");
+                double lat = rs.getDouble("stop_lat");
+                double lon = rs.getDouble("stop_lon");
+                Coordinate coordinate = new Coordinate(lat, lon);
+                int travelTime = (int) Math.round((calculator.calculateTime(destiantionCoord, coordinate))); 
+                DijkstraEdge edge = new DijkstraEdge(stopId, destinationId, travelTime, 0, 1);
+                if (!scheduleMap.containsKey(stopId)) {
+                        scheduleMap.put((stopId), new ArrayList<>());
+                    }
+                    scheduleMap.get(stopId).add(edge);
+            } 
+            
+        }
+        catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return scheduleMap;
     }
 
     public int timeToMinutes(String time) {

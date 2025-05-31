@@ -28,8 +28,8 @@ public class AStar {
         engine.loadDatabase("src/main/resources/hsl.zip");
 
 
-        Node startingNode = new Node(new Coordinate(60.194560, 25.030990), 660);
-        Node destinationNode = new Node(new Coordinate(60.156807, 24.911678), 0);
+        Node startingNode = new Node(new Coordinate(60.2046248,24.9636657), 600);
+        Node destinationNode = new Node(new Coordinate(60.1685074,24.9259689), 0);
 
         long start = System.currentTimeMillis();
         AStar a = new AStar(startingNode, destinationNode, 660);
