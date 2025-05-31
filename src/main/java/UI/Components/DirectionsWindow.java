@@ -177,6 +177,7 @@ public class DirectionsWindow {
 
             if (waypointManager != null) {
                 List<GeoPosition> routePoints = new ArrayList<>();
+                List<String> transportTypes = new ArrayList<>();
 
                 GeoPosition startGeo = new GeoPosition(startCoordinate.getLatitude(), startCoordinate.getLongitude());
                 routePoints.add(startGeo);
@@ -187,6 +188,7 @@ public class DirectionsWindow {
                     if (coord != null) {
                         GeoPosition geo = new GeoPosition(coord.getLatitude(), coord.getLongitude());
                         routePoints.add(geo);
+                        transportTypes.add(node.getTransportType());
                         waypointManager.addWaypoint(geo);
                     }
                 }
@@ -197,6 +199,7 @@ public class DirectionsWindow {
 
                 if (!routePoints.isEmpty()) {
                     routePainter.setTrack(routePoints);
+                    routePainter.setTransportTypes(transportTypes);
 
                     CompoundPainter<JXMapViewer> painter = new CompoundPainter<>();
                     List<Painter<JXMapViewer>> painters = new ArrayList<>();
