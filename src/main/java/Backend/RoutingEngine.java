@@ -70,7 +70,6 @@ public class RoutingEngine {
 
                         String startingTime = (request.get("startingAt").toString());
 
-                        System.err.println(startingCoordinate.getLatitude() + ", " + startingCoordinate.getLongitude());
                         Route route = calculateTrip(startingCoordinate, destinationCoordinate, startingTime);
                         List<Node> path = route.getPath();
 
@@ -134,8 +133,6 @@ public class RoutingEngine {
 
     private Coordinate loadCoordinate(String stringCoordinate) throws Exception{
         String[] split = stringCoordinate.split("=");
-        System.err.println(stringCoordinate);
-        System.err.println(split[0] + " " );
         String lon = split[1].split(",")[0];
         String lat = split[2].split("}")[0];
         double latitude = Double.parseDouble(lat);
