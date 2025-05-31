@@ -63,13 +63,13 @@ public class GtfsLoader {
     public GtfsLoader(String folderPath) {
         this.folderPath = Paths.get(folderPath);
     }
-    
+
     /**
      * Loads the GTFS data from the folder into an SQLite database.
      * If the database already exists, it connects to it; otherwise, it creates a new database.
      *
      * @return A Connection object to the SQLite database, or null if an error occurs.
-     * @throws CsvValidationException 
+     * @throws CsvValidationException
      */
 
     public void loadGtfsFolder() throws CsvValidationException {
@@ -111,9 +111,9 @@ public class GtfsLoader {
 
     private void createIndexes(Connection connection) {
         String[] indexSQLs = {
-            "CREATE INDEX IF NOT EXISTS index_StopTimes_On_StopId_And_DepartureTime ON stop_times (stop_id, departure_time);",
-            "CREATE INDEX IF NOT EXISTS index_StopTimes_On_ripId_And_StopSequence ON stop_times (trip_id, stop_sequence);",
-            "CREATE INDEX IF NOT EXISTS idx_Stops_On_lat_lon ON stops (stop_lat, stop_lon);"
+                "CREATE INDEX IF NOT EXISTS index_StopTimes_On_StopId_And_DepartureTime ON stop_times (stop_id, departure_time);",
+                "CREATE INDEX IF NOT EXISTS index_StopTimes_On_ripId_And_StopSequence ON stop_times (trip_id, stop_sequence);",
+                "CREATE INDEX IF NOT EXISTS idx_Stops_On_lat_lon ON stops (stop_lat, stop_lon);"
         };
 
         try (Statement stmt = connection.createStatement()) {
@@ -128,45 +128,27 @@ public class GtfsLoader {
 
     private void filterForFirstCalendarDay(Connection connection) {
         try (Statement stmt = connection.createStatement()) {
-            String firstDate = null;
-            Set<String> validDates = new HashSet<>();
-            ResultSet rs = stmt.executeQuery("SELECT service_id, start_date, end_date, monday, tuesday, wednesday, thursday, friday, saturday, sunday FROM calendar LIMIT 100");
-            while (rs.next()) {
-                String sid = rs.getString("service_id");
-                String sDate = rs.getString("start_date");
-                String eDate = rs.getString("end_date");
-
-                java.time.LocalDate date = java.time.LocalDate.parse(sDate, java.time.format.DateTimeFormatter.BASIC_ISO_DATE);
-                int weekdayIndex = date.getDayOfWeek().getValue(); 
-                int weekdayFlag = rs.getInt(1 + weekdayIndex);
-
-            if (weekdayFlag == 1) {
-                validDates.add(sid);
-                firstDate = sDate;
-                break;
+            ResultSet rs = stmt.executeQuery("SELECT * FROM sqlite_master WHERE type = 'table' AND name = 'calendar'");
+            List<String> serviceIds = new ArrayList<>();
+            String serviceIdQuery;
+            if (!rs.isBeforeFirst()) {
+                System.err.println("[FilterForFirstCalendarDay] Could not find calendar table!");
+                serviceIdQuery = "SELECT DISTINCT service_id FROM calendar_dates WHERE date IN (SELECT date FROM (SELECT date, strftime('%w', substr(date, 1, 4) || '-' || substr(date, 5, 2) || '-' || substr(date, 7, 2)) AS weekday FROM calendar_dates WHERE exception_type <> 2) WHERE weekday = '1' LIMIT 1)";
+            } else {
+                serviceIdQuery = "SELECT DISTINCT c.service_id FROM calendar c LEFT JOIN calendar_dates cdates WHERE cdates.exception_type <> 2 AND monday = 1 AND (SELECT start_date FROM calendar WHERE monday = 1 LIMIT 1) BETWEEN start_date AND end_date ORDER BY start_date;";
             }
-        }
-
-            if (validDates.isEmpty()){
-                rs = stmt.executeQuery("SELECT service_id, date FROM calendar_dates WHERE exception_type = 1 LIMIT 1");
-                if (rs.next()) {
-                validDates.add(rs.getString("service_id"));
-                firstDate = rs.getString("date");
-                }
+            ResultSet rs2 = stmt.executeQuery(serviceIdQuery);
+            while (rs2.next()) {
+                serviceIds.add(rs2.getString("service_id"));
             }
 
-            if (firstDate == null || validDates.isEmpty()) {
-                System.err.println("No start_date found neither in calendar nor calendar_dates table.");
-                return;
-            }
-
-            String serviceIdList = "'" + String.join("','", validDates) + "'";
+            String serviceIdList = "'" + String.join("','", serviceIds) + "'";
             stmt.executeUpdate("DELETE FROM trips WHERE service_id NOT IN (" + serviceIdList + ")");
             stmt.executeUpdate("DELETE FROM stop_times WHERE trip_id NOT IN (SELECT trip_id FROM trips)");
             stmt.executeUpdate("DELETE FROM routes WHERE route_id NOT IN (SELECT DISTINCT route_id FROM trips)");
             stmt.executeUpdate("DELETE FROM shapes WHERE shape_id NOT IN (SELECT DISTINCT shape_id FROM trips)");
             stmt.executeUpdate("DELETE FROM stops WHERE stop_id NOT IN (SELECT DISTINCT stop_id FROM stop_times)");
-            System.err.println("Database filtered for first calendar day: " + firstDate);
+
         } catch (Exception e) {
             System.err.println("Error filtering for first calendar day: " + e.getMessage());
         }
@@ -219,30 +201,30 @@ public class GtfsLoader {
         }
         return headerLine.split(",");
     }
-// now will write the db with a specific type and default to strings if we have not specified in the map :)
+    // now will write the db with a specific type and default to strings if we have not specified in the map :)
     private void createTableInDatabase(Connection connection, String tableName, String[] columns) throws SQLException {
-            StringBuilder createTableSQL = new StringBuilder("CREATE TABLE IF NOT EXISTS " + tableName + " (");
-            for (int i = 0; i < columns.length; i++) {
+        StringBuilder createTableSQL = new StringBuilder("CREATE TABLE IF NOT EXISTS " + tableName + " (");
+        for (int i = 0; i < columns.length; i++) {
 
-                String clean= columns[i].replaceAll("^\"|\"$", "");
+            String clean= columns[i].replaceAll("^\"|\"$", "");
 
-                if (fieldTypes.containsKey(clean)){
-                    String type = fieldTypes.get(clean);
-                    createTableSQL.append(clean).append(" "+ type);
-                }
-                else{
-                    createTableSQL.append(clean).append(" TEXT");
-                }
-                if (i < columns.length - 1) {
-                    createTableSQL.append(", ");
-                }
+            if (fieldTypes.containsKey(clean)){
+                String type = fieldTypes.get(clean);
+                createTableSQL.append(clean).append(" "+ type);
             }
-            createTableSQL.append(");");
-
-            try (Statement stmt = connection.createStatement()) {
-                stmt.execute(createTableSQL.toString());
-                System.err.println("Table '" + tableName + "' has been created.");
+            else{
+                createTableSQL.append(clean).append(" TEXT");
             }
+            if (i < columns.length - 1) {
+                createTableSQL.append(", ");
+            }
+        }
+        createTableSQL.append(");");
+
+        try (Statement stmt = connection.createStatement()) {
+            stmt.execute(createTableSQL.toString());
+            System.err.println("Table '" + tableName + "' has been created.");
+        }
     }
 
     private void insertDataIntoTable(Connection connection, String tableName, String[] columns, BufferedReader br, String fileName) throws SQLException, IOException, CsvValidationException {
@@ -273,38 +255,37 @@ public class GtfsLoader {
     }
 
     private void batchInsertRows(BufferedReader br, PreparedStatement pstmt, String fileName, String [] columns) throws IOException, SQLException, CsvValidationException {
-        
+
         try (CSVReader csvReader = new CSVReader(br)){
             String [] values;
             int batchSize = 1000;
             int count = 0;
 
-            csvReader.readNext();
             while ((values = csvReader.readNext()) != null) {
-            if (values.length != columns.length) {
-                throw new SQLException("Columns do not match "+ fileName+": expected "+columns.length+" but got "+values.length+" line "+ Arrays.toString(values));
-        }
-            
-            for (int i = 0; i < values.length; i++) {
-                String clean= columns[i].replaceAll("^\"|\"$", "");
+                if (values.length != columns.length) {
+                    throw new SQLException("Columns do not match "+ fileName+": expected "+columns.length+" but got "+values.length+" line "+ Arrays.toString(values));
+                }
 
-                if((clean.equals("arrival_time")||clean.equals("departure_time"))&&(values[i].length()==7)){
-                    pstmt.setString(i + 1, "0"+values[i]);
-                }else {
-                    pstmt.setString(i + 1, values[i]);
+                for (int i = 0; i < values.length; i++) {
+                    String clean= columns[i].replaceAll("^\"|\"$", "");
+
+                    if((clean.equals("arrival_time")||clean.equals("departure_time"))&&(values[i].length()==7)){
+                        pstmt.setString(i + 1, "0"+values[i]);
+                    }else {
+                        pstmt.setString(i + 1, values[i]);
+                    }
+                }
+                pstmt.addBatch();
+                count++;
+
+                if (count % batchSize == 0) {
+                    pstmt.executeBatch();
                 }
             }
-            pstmt.addBatch();
-            count++;
-
-            if (count % batchSize == 0) {
-                pstmt.executeBatch();
-            }
+            pstmt.executeBatch();
+            System.err.println("Data from file '" + fileName + "' has been inserted.");
         }
-        pstmt.executeBatch();
-        System.err.println("Data from file '" + fileName + "' has been inserted.");
     }
-}
 
     public void closeConnection(Connection connection) {
         try {
