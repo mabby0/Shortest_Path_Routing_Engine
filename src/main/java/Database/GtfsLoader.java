@@ -129,18 +129,22 @@ public class GtfsLoader {
 
     private void filterForFirstCalendarDay(Connection connection) {
         try (Statement stmt = connection.createStatement()) {
-            ResultSet rs = stmt.executeQuery("SELECT * FROM sqlite_master WHERE type = 'table' AND name = 'calendar'");
+            ResultSet rs = stmt.executeQuery("SELECT tbl_name FROM sqlite_master WHERE type = 'table' ");
+            Set<String> existingTables = new HashSet<>();
+            while(rs.next()) {
+                existingTables.add(rs.getString(1));
+            }
             List<String> serviceIds = new ArrayList<>();
             String serviceIdQuery;
-            if (!rs.isBeforeFirst()) {
+            if (!existingTables.contains("calendar")) {
                 System.err.println("[FilterForFirstCalendarDay] Could not find calendar table!");
                 serviceIdQuery = "SELECT DISTINCT service_id FROM calendar_dates WHERE date IN (SELECT date FROM (SELECT date, strftime('%w', substr(date, 1, 4) || '-' || substr(date, 5, 2) || '-' || substr(date, 7, 2)) AS weekday FROM calendar_dates WHERE exception_type <> 2) WHERE weekday = '1' LIMIT 1)";
             } else {
-                ResultSet rs3 = stmt.executeQuery("SELECT * FROM sqlite_master WHERE type = 'table' AND name = 'calendar_dates'");
-                    if(rs3.isBeforeFirst()) {
-                        serviceIdQuery = "SELECT DISTINCT c.service_id FROM calendar c LEFT JOIN calendar_dates cdates WHERE cdates.exception_type <> 2 AND monday = 1 AND (SELECT start_date FROM calendar WHERE monday = 1 LIMIT 1) BETWEEN start_date AND end_date ORDER BY start_date;";
-                    } else {
-                        serviceIdQuery = "SELECT DISTINCT c.service_id FROM calendar c WHERE monday = 1 AND (SELECT start_date FROM calendar WHERE monday = 1 LIMIT 1) BETWEEN start_date AND end_date ORDER BY start_date;";
+                if(existingTables.contains("calendar_dates")) {
+                    serviceIdQuery = "SELECT DISTINCT c.service_id FROM calendar c LEFT JOIN calendar_dates cdates WHERE cdates.exception_type <> 2 AND monday = 1 AND (SELECT start_date FROM calendar WHERE monday = 1 LIMIT 1) BETWEEN start_date AND end_date ORDER BY start_date;";
+                } else {
+                    System.err.println("[FilterForFirstCalendarDay] Could not find calendar_dates table!");
+                    serviceIdQuery = "SELECT DISTINCT c.service_id FROM calendar c WHERE monday = 1 AND (SELECT start_date FROM calendar WHERE monday = 1 LIMIT 1) BETWEEN start_date AND end_date ORDER BY start_date;";
                     }
             }
             ResultSet rs2 = stmt.executeQuery(serviceIdQuery);
@@ -152,8 +156,10 @@ public class GtfsLoader {
             stmt.executeUpdate("DELETE FROM trips WHERE service_id NOT IN (" + serviceIdList + ")");
             stmt.executeUpdate("DELETE FROM stop_times WHERE trip_id NOT IN (SELECT trip_id FROM trips)");
             stmt.executeUpdate("DELETE FROM routes WHERE route_id NOT IN (SELECT DISTINCT route_id FROM trips)");
-            stmt.executeUpdate("DELETE FROM shapes WHERE shape_id NOT IN (SELECT DISTINCT shape_id FROM trips)");
             stmt.executeUpdate("DELETE FROM stops WHERE stop_id NOT IN (SELECT DISTINCT stop_id FROM stop_times)");
+            if(existingTables.contains("shapes")) {
+                stmt.executeUpdate("DELETE FROM shapes WHERE shape_id NOT IN (SELECT DISTINCT shape_id FROM trips)");
+            }
 
         } catch (Exception e) {
             System.err.println("Error filtering for first calendar day: " + e.getMessage());
