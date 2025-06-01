@@ -15,7 +15,7 @@ import Database.DijkstraLoader;
   public class DijkstraHeatmap{
      private static Map<Integer, DijkstraEdge> stopArrivalEdgeMap; 
 
-   public static Map<Integer, Integer> computeEarliestArrivalTimes( Map<Integer, List<DijkstraEdge>> scheduleMap, int startStop, int startTime) {
+   public Map<Integer, Integer> computeEarliestArrivalTimes( Map<Integer, List<DijkstraEdge>> scheduleMap, int startStop, int startTime) {
 
       // all stops mentioned in the schedule
       Set<Integer> allStops = new HashSet<>();
@@ -109,48 +109,44 @@ import Database.DijkstraLoader;
       }
       return reachable;
     }
+
+  public int printTime(Coordinate start, Coordinate end, int startTime) {
+    DijkstraLoader dijkstraLoader= new DijkstraLoader();
+    
+    Map<Integer, List<DijkstraEdge>> scheduleMap = dijkstraLoader.DKSloader(start, startTime, 60); //we assme the user wont want to walk for more than an hour, we can decrease that ofc 
+    scheduleMap = DijkstraLoader.addDestinationStop(scheduleMap, end);
+    int destStopId = -1;
+    
+    Map<Integer, Integer> earliestArrival = computeEarliestArrivalTimes(scheduleMap, 0, startTime);
+    int arrivalTime = earliestArrival.getOrDefault(destStopId, Integer.MAX_VALUE);
+    if (arrivalTime == Integer.MAX_VALUE) {
+        // no route was found considerin the walking limit between stops of 60 min
+        return -1;
+    }
+    return arrivalTime - startTime;
+  }
     
     public static void main(String[] args) {
-      int timeLimit = 120;
       int startTime = 600;
       RoutingEngine engine = new RoutingEngine();
       engine.loadDatabase("src/main/resources/hsl.zip");
-      DijkstraLoader dijkstraLoader= new DijkstraLoader();
-      Map<Integer, List<DijkstraEdge>> scheduleMap = dijkstraLoader.DKSloader(new Coordinate(60.2046248,24.9636657), startTime, timeLimit);
-      scheduleMap= DijkstraLoader.addDestinationStop(scheduleMap, new Coordinate(60.1685074,24.9259689));
-      int startStop = 0;
-
-      Map<Integer, Integer> earliestArrival = computeEarliestArrivalTimes(scheduleMap, startStop, startTime);
-      List<Integer> reachableStops = getReachableStops(earliestArrival, startTime, timeLimit);
+      DijkstraHeatmap hm= new DijkstraHeatmap();
+      System.out.println("it took a total time of : "+ hm.printTime(new Coordinate(60.1571193,24.8578216), new Coordinate(60.2123793,24.9491987), startTime));
 
       List<DijkstraEdge> finalpath = retracePathDijkstra();
-      int time=0;
-      int count= 0;
+
       for(DijkstraEdge edge: finalpath){
        System.out.println("Stop IDs along the path:");
         System.out.println("From stop " + edge.getSourceId() + " to stop " + edge.getDestId() +
-        (edge.isWalk() ? " (walk)" : " (bus)") +
+        (edge.isWalk() ? " (walk)" : " (transport)") +
         ", travel time: " + (edge.isWalk() ? edge.getTravelTime() : edge.getArrivalTime()));
-        if (count==0){
-          time += edge.getTravelTime();
-        }
-        if (count==1){
-          if(!edge.isWalk()){
-            time += edge.getArrivalTime() - startTime;
-          }
-          else{
-            time += edge.getTravelTime();
-          }
-        }
-        count++;
-      }
-      System.out.println(time);
-
      // System.out.println("Stops reachable in " + timeLimit + " minutes from " + startTime + ":");
-      for (int stop : reachableStops) {
+     //for heatmap: 
+     /*for (int stop : reachableStops) {
         if (stop== -1){
             //System.out.println(" (arrival at " + earliestArrival.get(stop) + ")");
         }  
-    }
+    }*/
   }
+}
 }

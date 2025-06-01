@@ -7,11 +7,11 @@ import org.jxmapviewer.viewer.GeoPosition;
 import UI.Components.Helper.RoutePainter;
 import UI.Components.Helper.WaypointManager;
 import Backend.RoutingEngine;
-
 import javafx.scene.control.TextArea;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.jxmapviewer.painter.Painter;
 import DataStructures.Coordinate;
@@ -125,6 +125,7 @@ public class DirectionsWindow {
 
         goButton = new Button ("Go");
         resetButton = new Button ("Reset");
+        
         String buttonStyle = "-fx-background-color: rgb(173, 173, 173);" +    
                             "-fx-text-fill: rgb(9, 9, 9);";
         goButton.setStyle(buttonStyle);
@@ -136,6 +137,7 @@ public class DirectionsWindow {
         directionsBox.setStyle("-fx-background-color: white;");
         directionsBox.setPadding( new Insets(20,20,20,20));
         directionsBox.setPrefWidth(250);
+
 
         resetButton.setOnAction(e -> {
             resetMap();
@@ -222,7 +224,10 @@ public class DirectionsWindow {
         container.getChildren().addAll(directionsHeader, directionsBox, routeInformation);
 
         return container;
+
     }
+
+    
 
     private Coordinate stringToCoordinate(String coordinateString){
         String[] split = coordinateString.trim().split(",");
