@@ -183,13 +183,17 @@ public class DirectionsWindow {
                 routePoints.add(startGeo);
                 waypointManager.setStartWaypoint(startGeo);
 
+                waypointManager.clearWaypoints();
+
                 for (Node node : route.getPath()) {
                     Coordinate coord = node.getCoordinate();
                     if (coord != null) {
                         GeoPosition geo = new GeoPosition(coord.getLatitude(), coord.getLongitude());
                         routePoints.add(geo);
                         transportTypes.add(node.getTransportType());
-                        waypointManager.addWaypoint(geo);
+                        if (node != route.getPath().get(0) && node != route.getPath().get(route.getPath().size() - 1)){
+                            waypointManager.addWaypoint(geo);
+                        }
                     }
                 }
                 
@@ -309,7 +313,7 @@ public class DirectionsWindow {
 
     private void resetMap(){
         if (waypointManager != null) {
-            waypointManager.clearWaypoints();
+            waypointManager.clearAllWaypoints();
             waypointManager.clearRoute();
         }
 

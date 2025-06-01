@@ -57,6 +57,21 @@ public class WaypointManager {
     public void clearWaypoints() {
         routeWaypoints.clear();
         allWaypoints.clear();
+
+        if (startWaypoint != null){
+            allWaypoints.add(startWaypoint);
+        }
+        if (endWaypoint != null){
+            allWaypoints.add(endWaypoint);
+        }
+        updatePainter();
+    }
+
+    public void clearAllWaypoints(){
+        routeWaypoints.clear();
+        allWaypoints.clear();
+        startWaypoint = null;
+        endWaypoint = null;
         updatePainter();
     }
 
