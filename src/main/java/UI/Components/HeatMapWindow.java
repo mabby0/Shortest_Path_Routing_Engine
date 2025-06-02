@@ -63,7 +63,7 @@ public class HeatMapWindow {
     private WaypointManager waypointManager;
     private WindowManager windowManager;
     //private HeatmapPainter heatmapPainter;
-    private WaypointPainter heatmapPainter;
+    private CustomWaypointPainter heatmapPainter;
     private Map<Coordinate, Integer> heatmapData;
     private static Coordinate coordinate;
 
@@ -274,6 +274,7 @@ public class HeatMapWindow {
 
         if (heatmapPainter != null) {
             //heatmapPainter.clearHeatmap();
+            heatmapPainter.clearHeatmap();
             updateMapOverlay();
         }
 

@@ -62,5 +62,9 @@ public class  CustomWaypointPainter extends WaypointPainter<Waypoint> {
 
         return color;
     }
+
+    public void clearHeatmap() {
+        waypoints.clear();
+    }
     
 }

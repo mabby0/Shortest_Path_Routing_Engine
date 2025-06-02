@@ -8,6 +8,7 @@ import java.util.*;
 import com.leastfixedpoint.json.*;
 
 import Backend.Algorithms.AStar;
+import Backend.Algorithms.DijkstraHeatmap;
 import DataStructures.*;
 
 public class RoutingEngine {
@@ -128,6 +129,16 @@ public class RoutingEngine {
         AStar aStar = new AStar(startingNode, finalDestinationNode, startTimeMinutes);
         return aStar.getRoute();
     }
+
+   /*  public Route calculateTripDijkstra (Coordinate startingCoordinate, Coordinate destinationCoordinate, String startTime){
+        int startTimeMinutes = timeToMinutes(startTime);
+        DijkstraLoader dijkstraLoader= new DijkstraLoader();
+         Map<Integer, List<DijkstraEdge>> scheduleMap = dijkstraLoader.DKSloader(); //we assme the user wont want to walk for more than an hour, we can decrease that ofc 
+         scheduleMap = dijkstraLoader.addStartStop(scheduleMap, startingCoordinate);
+         scheduleMap = dijkstraLoader.addDestinationStop(scheduleMap, destinationCoordinate);
+         int destStopId = -1;
+        DijkstraHeatmap hm= new DijkstraHeatmap(startingCoordinate , startTimeMinutes);
+    }*/
 
     private void sendOk(Object value) throws IOException {
         responseWriter.write(Map.of("ok", value));
