@@ -6,14 +6,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
+
+import org.jxmapviewer.viewer.*;
+
 import Backend.RoutingEngine;
 import DataStructures.Coordinate;
 import DataStructures.DijkstraEdge;
 import DataStructures.Stop;
 import Database.DijkstraLoader;
+import Database.Queries.CoordinateQuery;
 
   public class DijkstraHeatmap{
-     private static Map<Integer, DijkstraEdge> stopArrivalEdgeMap; 
+    public Map<Waypoint, Integer> coordinatesEarliestArrival;
+    private static Map<Integer, DijkstraEdge> stopArrivalEdgeMap; 
 
    public Map<Integer, Integer> computeEarliestArrivalTimes( Map<Integer, List<DijkstraEdge>> scheduleMap, int startStop, int startTime) {
 
@@ -113,8 +118,9 @@ import Database.DijkstraLoader;
   public int printTime(Coordinate start, Coordinate end, int startTime) {
     DijkstraLoader dijkstraLoader= new DijkstraLoader();
     
-    Map<Integer, List<DijkstraEdge>> scheduleMap = dijkstraLoader.DKSloader(start, startTime, 60); //we assme the user wont want to walk for more than an hour, we can decrease that ofc 
-    scheduleMap = DijkstraLoader.addDestinationStop(scheduleMap, end);
+    Map<Integer, List<DijkstraEdge>> scheduleMap = dijkstraLoader.DKSloader(); //we assme the user wont want to walk for more than an hour, we can decrease that ofc 
+    scheduleMap = dijkstraLoader.addStartStop(scheduleMap, start);
+    scheduleMap = dijkstraLoader.addDestinationStop(scheduleMap, end);
     int destStopId = -1;
     
     Map<Integer, Integer> earliestArrival = computeEarliestArrivalTimes(scheduleMap, 0, startTime);
@@ -125,12 +131,33 @@ import Database.DijkstraLoader;
     }
     return arrivalTime - startTime;
   }
+
+  public DijkstraHeatmap (Coordinate start, int startTime) {
+    DijkstraLoader dijkstraLoader= new DijkstraLoader();
+    CoordinateQuery coordinateQuery= new CoordinateQuery();
+    Map<Integer, List<DijkstraEdge>> scheduleMap = dijkstraLoader.DKSloader();
+    scheduleMap = dijkstraLoader.addStartStop(scheduleMap, start);
+    Map<Integer, Integer> earliestArrival = computeEarliestArrivalTimes(scheduleMap, 0, startTime);
+    Map<Waypoint, Integer> coordinatesEarliestArrival= new HashMap<>();
+    for(Map.Entry<Integer, Integer> elem : earliestArrival.entrySet()){
+      if(elem.getKey() == 0){
+        continue;
+      }
+      double tempLat = coordinateQuery.getCoordinateByStopId(elem.getKey()).getLatitude();
+      double tempLon = coordinateQuery.getCoordinateByStopId(elem.getKey()).getLongitude();
+      GeoPosition tempGeo = new GeoPosition(tempLat,tempLon);
+      Waypoint tempWaypoint = new DefaultWaypoint(tempGeo); 
+      coordinatesEarliestArrival.put(tempWaypoint, elem.getValue() - startTime);
+    }
+
+    this.coordinatesEarliestArrival = coordinatesEarliestArrival;
+  }
     
     public static void main(String[] args) {
       int startTime = 600;
       RoutingEngine engine = new RoutingEngine();
       engine.loadDatabase("src/main/resources/hsl.zip");
-      DijkstraHeatmap hm= new DijkstraHeatmap();
+      DijkstraHeatmap hm= new DijkstraHeatmap(new Coordinate(60.1571193,24.8578216),startTime);
       System.out.println("it took a total time of : "+ hm.printTime(new Coordinate(60.1571193,24.8578216), new Coordinate(60.2123793,24.9491987), startTime));
 
       List<DijkstraEdge> finalpath = retracePathDijkstra();

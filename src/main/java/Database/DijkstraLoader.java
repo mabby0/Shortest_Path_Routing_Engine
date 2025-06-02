@@ -10,8 +10,9 @@ import Helper.Calculator.WalkingCalculator;
 
 public class DijkstraLoader {
 
-    public Map<Integer, List<DijkstraEdge>> DKSloader(Coordinate firstCoord, int startTime, int timeLimit) {
+    public Map<Integer, List<DijkstraEdge>> DKSloader() {
         // Map to hold the edges. key= source stop id
+        //now this method preloads all connections before the user even inserts the data
         Map<Integer, List<DijkstraEdge>> scheduleMap = new HashMap<>();
         WalkingCalculator calculator = new WalkingCalculator();
         String queryCoordinates = "SELECT stop_id, stop_lat, stop_lon FROM stops";
@@ -21,19 +22,11 @@ public class DijkstraLoader {
             Statement stmt = connection.createStatement();) {
             ResultSet rs = stmt.executeQuery(queryCoordinates);
 
-            int i = 1;
-            scheduleMap.put(firstStopId, new ArrayList<>());
-
             while (rs.next()) {
                 int stopId = rs.getInt("stop_id");
                 double lat = rs.getDouble("stop_lat");
                 double lon = rs.getDouble("stop_lon");
                 Coordinate coordinate = new Coordinate(lat, lon);
-                int travelTime = (int) Math.round((calculator.calculateTime(firstCoord, coordinate)));
-                
-                DijkstraEdge edge = new DijkstraEdge(firstStopId, stopId, travelTime, 0, 1);
-                scheduleMap.get(firstStopId).add(edge);
-                i++;
                 stops.add(new Stop(stopId,"", coordinate)); //for pre-Loading 
             }
 
@@ -48,7 +41,7 @@ public class DijkstraLoader {
 
                 int travelTime = calculator.calculateTime(stop1.getStopCoordinate(), stop2.getStopCoordinate());
 
-                if (travelTime <= timeLimit && stop1.getStopId() != stop2.getStopId()) {
+                if (travelTime <= 60 && stop1.getStopId() != stop2.getStopId()) {
                     if (travelTime == 0) travelTime = 1;
 
                 DijkstraEdge edge1 = new DijkstraEdge(stop1.getStopId(), stop2.getStopId(), travelTime, 0, 1);
@@ -113,6 +106,35 @@ public class DijkstraLoader {
         return scheduleMap;
     }
 
+    public Map<Integer, List<DijkstraEdge>> addStartStop(Map<Integer, List<DijkstraEdge>> scheduleMap, Coordinate firstCoord){
+        WalkingCalculator calculator = new WalkingCalculator();
+        String queryCoordinates = "SELECT stop_id, stop_lat, stop_lon FROM stops";
+        int firstStopId = 0;
+        try (Connection connection = GtfsLoader.getConnection();
+            Statement stmt = connection.createStatement();) {
+            ResultSet rs = stmt.executeQuery(queryCoordinates);
+
+            int i = 1;
+            scheduleMap.put(firstStopId, new ArrayList<>());
+
+            while (rs.next()) {
+                int stopId = rs.getInt("stop_id");
+                double lat = rs.getDouble("stop_lat");
+                double lon = rs.getDouble("stop_lon");
+                Coordinate coordinate = new Coordinate(lat, lon);
+                int travelTime = (int) Math.round((calculator.calculateTime(firstCoord, coordinate)));
+                
+                DijkstraEdge edge = new DijkstraEdge(firstStopId, stopId, travelTime, 0, 1);
+                scheduleMap.get(firstStopId).add(edge);
+                i++;
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return scheduleMap;
+     }
+
     private void createConnections(Map<Integer, List<DijkstraEdge>> scheduleMap, List<Stop> tripStops, String tripId) {
         for (int i = 0; i < tripStops.size() - 1; i++) {
             Stop sourceStop = tripStops.get(i);
@@ -143,7 +165,7 @@ public class DijkstraLoader {
         }
     }
 
-    public static Map<Integer, List<DijkstraEdge>> addDestinationStop(Map<Integer, List<DijkstraEdge>> scheduleMap, Coordinate destiantionCoord){
+    public  Map<Integer, List<DijkstraEdge>> addDestinationStop(Map<Integer, List<DijkstraEdge>> scheduleMap, Coordinate destiantionCoord){
         WalkingCalculator calculator = new WalkingCalculator();
         String queryEndCoordinates = "SELECT stop_id, stop_lat, stop_lon FROM stops";
         int destinationId = -1;
@@ -179,3 +201,4 @@ public class DijkstraLoader {
         return hours * 60 + minutes;
     }
 }
+

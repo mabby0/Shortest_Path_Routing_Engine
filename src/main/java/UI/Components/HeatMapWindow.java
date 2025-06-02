@@ -2,9 +2,13 @@ package UI.Components;
 
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.painter.CompoundPainter;
+import org.jxmapviewer.viewer.DefaultWaypoint;
 import org.jxmapviewer.viewer.GeoPosition;
+import org.jxmapviewer.viewer.Waypoint;
+import org.jxmapviewer.viewer.WaypointPainter;
 import org.jxmapviewer.painter.Painter;
 
+import UI.Components.Helper.CustomWaypointPainter;
 import UI.Components.Helper.HeatmapLegend;
 import UI.Components.Helper.HeatmapPainter;
 import UI.Components.Helper.WaypointManager;
@@ -14,6 +18,7 @@ import DataStructures.Coordinate;
 import DataStructures.Node;
 import Helper.Polygon.GridPolygonGenerator;
 import Helper.Polygon.HelsinkiPolygonMap;
+import Backend.Algorithms.DijkstraHeatmap;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -33,8 +38,10 @@ import javafx.scene.text.Font;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class HeatMapWindow {
     private static final String WINDOW_TITLE = "HEATMAP";
@@ -55,7 +62,8 @@ public class HeatMapWindow {
 
     private WaypointManager waypointManager;
     private WindowManager windowManager;
-    private HeatmapPainter heatmapPainter;
+    //private HeatmapPainter heatmapPainter;
+    private WaypointPainter heatmapPainter;
     private Map<Coordinate, Integer> heatmapData;
     private static Coordinate coordinate;
 
@@ -214,10 +222,11 @@ public class HeatMapWindow {
         int timeInSeconds = getSelectedTime();
         Node originNode = new Node(coordinate, timeInSeconds);
 
-        Heatmap heatmap = new Heatmap(gridCells, originNode);
-        heatmapData = heatmap.calculateHeatmap();
+        //Heatmap heatmap = new Heatmap(gridCells, originNode);
+        DijkstraHeatmap dijkstraHeatmap = new DijkstraHeatmap(coordinate, timeInSeconds);
 
-        heatmapPainter = new HeatmapPainter(gridCells, heatmapData, helsinkiSquare.get(0), helsinkiSquare.get(1), gridSize);
+        heatmapPainter = new CustomWaypointPainter(dijkstraHeatmap.coordinatesEarliestArrival);
+        //heatmapPainter = new HeatmapPainter(gridCells, heatmapData, helsinkiSquare.get(0), helsinkiSquare.get(1), gridSize);
 
         updateMapOverlay();
     }
@@ -264,7 +273,7 @@ public class HeatMapWindow {
         }
 
         if (heatmapPainter != null) {
-            heatmapPainter.clearHeatmap();
+            //heatmapPainter.clearHeatmap();
             updateMapOverlay();
         }
 
