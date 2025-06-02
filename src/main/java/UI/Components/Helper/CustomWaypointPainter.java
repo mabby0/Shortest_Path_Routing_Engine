@@ -47,13 +47,16 @@ public class  CustomWaypointPainter extends WaypointPainter<Waypoint> {
         if (value < 15){
             color = Color.GREEN;
         }
-        else if (value < 45){
+        else if (value < 30){
+            color= Color.GREEN.darker();
+        }
+        else if (value < 60){
             color = Color.YELLOW;
         }
-        else if (value < 85){
-            color = Color.pink;
+        else if (value <90){
+            color = Color.ORANGE;
         }
-        else if (value < 125){
+        else if (value < 120){
             color = Color.RED;
         }
         else if (value < 165){

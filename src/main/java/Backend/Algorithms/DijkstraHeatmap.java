@@ -26,9 +26,9 @@ import Database.Queries.CoordinateQuery;
 
       // all stops mentioned in the schedule
       Set<Integer> allStops = new HashSet<>();
-      for (int stop : scheduleMap.keySet()) {
+      for (int stop : this.scheduleMap.keySet()) {
           allStops.add(stop);
-          for (DijkstraEdge conn : scheduleMap.get(stop)) {
+          for (DijkstraEdge conn : this.scheduleMap.get(stop)) {
             allStops.add(conn.getDestId());
         }
     }
@@ -53,7 +53,7 @@ import Database.Queries.CoordinateQuery;
         continue;
     }
 
-    List<DijkstraEdge> connections = scheduleMap.get(currentStop);
+    List<DijkstraEdge> connections = this.scheduleMap.get(currentStop);
           if (connections != null) {
               for (DijkstraEdge conn : connections) {
                 if(!conn.isWalk()){
@@ -120,14 +120,12 @@ import Database.Queries.CoordinateQuery;
   public int printTime(Coordinate start, Coordinate end, int startTime) {
     DijkstraLoader dijkstraLoader= new DijkstraLoader();
     
-    Map<Integer, List<DijkstraEdge>> scheduleMap = dijkstraLoader.DKSloader(); //we assme the user wont want to walk for more than an hour, we can decrease that ofc 
-    scheduleMap = dijkstraLoader.addStartStop(scheduleMap, start);
-    scheduleMap = dijkstraLoader.addDestinationStop(scheduleMap, end);
-    int destStopId = -1;
-    
-    DijkstraHeatmap dkmìh = new DijkstraHeatmap ();
+   this.scheduleMap = dijkstraLoader.DKSloader();
+   this.scheduleMap = dijkstraLoader.addStartStop(this.scheduleMap, start);
+   this.scheduleMap = dijkstraLoader.addDestinationStop(this.scheduleMap, end);
+
     Map<Integer, Integer> earliestArrival = computeEarliestArrivalTimes( 0, startTime);
-    int arrivalTime = earliestArrival.getOrDefault(destStopId, Integer.MAX_VALUE);
+    int arrivalTime = earliestArrival.getOrDefault(-1, Integer.MAX_VALUE);
     if (arrivalTime == Integer.MAX_VALUE) {
         // no route was found considerin the walking limit between stops of 60 min
         return -1;
@@ -138,11 +136,12 @@ import Database.Queries.CoordinateQuery;
   public DijkstraHeatmap (Coordinate start, int startTime) {
     DijkstraLoader dijkstraLoader= new DijkstraLoader();
     CoordinateQuery coordinateQuery= new CoordinateQuery();
-    Map<Integer, List<DijkstraEdge>> scheduleMap = dijkstraLoader.DKSloader();
-    scheduleMap = dijkstraLoader.addStartStop(scheduleMap, start);
-    DijkstraHeatmap dkmìh = new DijkstraHeatmap ();
+
+   this.scheduleMap = dijkstraLoader.DKSloader();
+   this.scheduleMap = dijkstraLoader.addStartStop(this.scheduleMap, start);
+  
     Map<Integer, Integer> earliestArrival = computeEarliestArrivalTimes(0, startTime);
-    Map<Waypoint, Integer> coordinatesEarliestArrival= new HashMap<>();
+    this.coordinatesEarliestArrival = new HashMap<>();
     for(Map.Entry<Integer, Integer> elem : earliestArrival.entrySet()){
       if(elem.getKey() == 0){
         continue;
@@ -151,16 +150,15 @@ import Database.Queries.CoordinateQuery;
       double tempLon = coordinateQuery.getCoordinateByStopId(elem.getKey()).getLongitude();
       GeoPosition tempGeo = new GeoPosition(tempLat,tempLon);
       Waypoint tempWaypoint = new DefaultWaypoint(tempGeo); 
-      coordinatesEarliestArrival.put(tempWaypoint, elem.getValue() - startTime);
+      this.coordinatesEarliestArrival.put(tempWaypoint, elem.getValue() - startTime);
     }
-
-    this.coordinatesEarliestArrival = coordinatesEarliestArrival;
   }
 
   public DijkstraHeatmap (){
-    DijkstraLoader dijkstraLoader= new DijkstraLoader();
-    Map<Integer, List<DijkstraEdge>> scheduleMap = dijkstraLoader.DKSloader();
-    this.scheduleMap = scheduleMap;
+    this.scheduleMap = new HashMap<>();            
+    DijkstraLoader dijkstraLoader = new DijkstraLoader();
+    this.scheduleMap.putAll(dijkstraLoader.DKSloader()); 
+
   }
 
   //public Route getRoute(){
