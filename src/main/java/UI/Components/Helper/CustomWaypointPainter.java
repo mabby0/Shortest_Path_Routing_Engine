@@ -39,34 +39,17 @@ public class  CustomWaypointPainter extends WaypointPainter<Waypoint> {
     }
 
     private static Color getColor(int value) {
-        Color color = Color.black;
-    // ill try to get see-thorigh effect through changing just opacity to around 0.3
-
-        if (value < 15){
-            Color lightGreen = new Color(0, 204, 51, 40);
-            color = lightGreen;
-        }
-        else if (value < 30){
-            Color darkGreen = new Color(0, 153, 0, 30);
-            color = darkGreen;
-        }
-        else if (value < 60){
-            Color yellow = new Color(255, 255, 102, 40);
-            color = yellow;
-        }
-        else if (value <90){
-            Color orange = new Color(255, 179, 102, 60);
-            color = orange;
-        }
-        else if (value < 120){
-            Color red = new Color(255, 102, 102, 60);
-            color = red;
-        }
-        else if (value < 165){
-            color = Color.GRAY;
-        }
-
-        return color;
+        int MAX_VALUE= 120;
+        int v = Math.max(0, Math.min(value, MAX_VALUE));
+        double ratio = v / (double) MAX_VALUE; //will give mixture between 0(green) and 1 (red)
+        
+        int red   = (int)(ratio * 255);
+        int green = (int)((1.0 - ratio) * 255);
+        int blue  = 0;
+        
+        //opacity
+        int alpha = 60;
+        return new Color(red, green, blue, alpha);
     }
 
     public void clearHeatmap() {
