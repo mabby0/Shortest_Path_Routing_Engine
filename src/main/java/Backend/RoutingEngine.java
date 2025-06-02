@@ -17,8 +17,10 @@ public class RoutingEngine {
 
     public static void main(String[] args) throws IOException {
         // {"load":"helsinki"}
+        // {"load":"/Users/luciep/Downloads/hsl.zip"}
         // {"routeFrom":{"lat":60.157342,"lon":24.941463},"to":{"lat":60.165478,"lon":24.938631},"startingAt":"08:30"}
         // {"routeFrom":{"lat":60.157342,"lon":24.941463},"to":{"lat":60.165478,"lon":24.938631},"startingAt":"10:00"}
+        // {"routeFrom":{"lat":60.159421,"lon":24.937708},"to":{"lat":60.178004,"lon":24.925098},"startingAt":"08:30"}
         new RoutingEngine().run();
     }
 
@@ -43,15 +45,8 @@ public class RoutingEngine {
                     continue;
                 }
                 else if (request.containsKey("load")) {
-                    loader = new GtfsLoader(request.get("load").toString());
-                    Connection connection = loader.loadGtfsFolder();
-                    if (connection != null) {
-                        sendOk(("loaded"));
-                        continue;
-                    } else {
-                        sendError("File not found");
-                        continue;
-                    }
+                    String loadPath = request.get("load").toString();
+                    loadDatabase(loadPath);
                 }
 
                 else if (request.containsKey("routeFrom")) {
@@ -109,6 +104,21 @@ public class RoutingEngine {
         double latitude = Double.parseDouble(lat);
         double longitude = Double.parseDouble(lon);
         return new Coordinate(latitude, longitude);
+    }
+
+    public void loadDatabase(String dbPath) {
+        loader = new GtfsLoader(dbPath);
+        loader.loadGtfsFolder();
+        try {
+            try (Connection conn = GtfsLoader.getConnection()) {
+                sendOk(("loaded"));
+            } catch (SQLException ex) {
+                sendError("File not found");
+            }
+        } catch (IOException ex) {
+            throw new RuntimeException("Failed to send response", ex);
+        }
+
     }
 
     public Route calculateTrip(Coordinate startingCoordinate, Coordinate destinationCoordinate, String startTime){

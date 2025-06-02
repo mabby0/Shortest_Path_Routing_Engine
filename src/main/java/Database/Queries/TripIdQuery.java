@@ -1,5 +1,9 @@
 package Database.Queries;
 
+import Database.GtfsLoader;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,15 +26,15 @@ public class TripIdQuery extends DbQuery{
         """;
         trips = new ArrayList<>();
 
-        try {
-            statement = connection.prepareStatement(sql);
+        try (Connection connection = GtfsLoader.getConnection();
+             PreparedStatement pstmt = connection.prepareStatement(sql)){
             String timeUntil = minuteToString(maximumTime + startTime);
             String startSearch = minuteToString(startTime);
             
-            statement.setInt(1, stopId);
-            statement.setString(2, startSearch);
-            statement.setString(3, timeUntil);
-            var rs = statement.executeQuery();
+            pstmt.setInt(1, stopId);
+            pstmt.setString(2, startSearch);
+            pstmt.setString(3, timeUntil);
+            var rs = pstmt.executeQuery();
 
             while (rs.next()) {
                 trips.add(rs.getString("trip_id"));

@@ -1,9 +1,11 @@
 package Database.Queries;
 
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 import DataStructures.Stop;
+import Database.GtfsLoader;
 
 public class SequenceQuery extends DbQuery{
     //get neighbors class/method
@@ -17,7 +19,8 @@ public class SequenceQuery extends DbQuery{
                 AND trip_id = ?) 
             """;
         
-         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+         try (Connection connection = GtfsLoader.getConnection();
+              PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setString(1, tripId);
             pstmt.setInt(2, stopId);
             pstmt.setString(3, tripId);

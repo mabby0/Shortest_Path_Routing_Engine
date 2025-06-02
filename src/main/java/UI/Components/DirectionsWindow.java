@@ -9,7 +9,6 @@ import UI.Components.Helper.RoutePainter;
 import UI.Components.Helper.WaypointManager;
 import UI.Window.WindowManager;
 import Backend.RoutingEngine;
-
 import javafx.scene.control.TextArea;
 
 import java.time.LocalTime;
@@ -120,6 +119,9 @@ public class DirectionsWindow {
         goButton = new Button ("Go");
         resetButton = new Button ("Reset");
         goButton.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
+        String buttonStyle = "-fx-background-color: rgb(173, 173, 173);" +    
+                            "-fx-text-fill: rgb(9, 9, 9);";
+        goButton.setStyle(buttonStyle);
         goButton.setPrefWidth(80);
         resetButton.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
         resetButton.setPrefWidth(80);
@@ -128,6 +130,7 @@ public class DirectionsWindow {
         directionsBox.setStyle("-fx-background-color: white;");
         directionsBox.setPadding( new Insets(20,20,20,20));
         directionsBox.setPrefWidth(250);
+
 
         resetButton.setOnAction(e -> {
             resetMap();
@@ -163,7 +166,7 @@ public class DirectionsWindow {
 
 
             RoutingEngine engine = new RoutingEngine();
-
+            engine.loadDatabase("src/main/resources/hsl.zip");
             Route route = engine.calculateTrip(startCoordinate, endCoordinate, selectedTime.toString());
 
             StringBuilder routeText = new StringBuilder();
@@ -228,6 +231,7 @@ public class DirectionsWindow {
         container.getChildren().addAll(directionsHeader, directionsBox, routeInformation, new VBox(20, returnButton));
 
         return container;
+
     }
 
     public static Coordinate stringToCoordinate(String coordinateString){

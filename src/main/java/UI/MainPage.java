@@ -2,12 +2,15 @@ package UI;
 
 import javafx.application.Application;
 import javafx.stage.Stage;
+import Backend.RoutingEngine;
 import UI.Window.WindowManager;
 
 public class MainPage extends Application {
 
     @Override
     public void start(Stage primaryStage){
+        RoutingEngine engine = new RoutingEngine();
+      engine.loadDatabase("src/main/resources/hsl.zip");
         WindowManager windowManager = new WindowManager(primaryStage);
         windowManager.show();
     }
