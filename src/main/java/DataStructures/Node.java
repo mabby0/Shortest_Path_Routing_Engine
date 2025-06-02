@@ -157,4 +157,11 @@ public class Node {
     public void setDateTime(int time) {
         this.dateTime = minuteToString(time);
     }
+
+    public String getRouteNumber(){
+        if (tripId != null && !tripId.equals("0")){
+            return tripId.split("_")[0];
+        }
+        return null;
+    }
 }

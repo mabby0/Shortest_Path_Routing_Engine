@@ -140,6 +140,7 @@ public class DirectionsWindow {
         routeInformation.setPrefWidth(250);
         routeInformation.setStyle(UI.Components.Styles.UIStyles.ROUTEINFORMATIONSTYLE);
         routeInformation.setVisible(false);
+        
         goButton.setOnAction(event -> {
 
             if(startField.getText().isEmpty() || endField.getText().isEmpty()){
@@ -167,9 +168,39 @@ public class DirectionsWindow {
             Route route = engine.calculateTrip(startCoordinate, endCoordinate, selectedTime.toString());
 
             StringBuilder routeText = new StringBuilder();
-            for (String instruction: route.printRouteGUI()) {
-                routeText.append(instruction).append("\n");
-            }
+            routeText.append("🕒 Total journey time: ").append(route.getTripTime()).append(" minutes\n\n");
+            
+            List<Node> path = route.getPath();
+            Node firstNode = path.get(0);
+            routeText.append("🚩 Start at ").append(firstNode.getDateTime()).append("\n");
+            routeText.append("   ").append(formatCoordinate(firstNode.getCoordinate())).append("\n\n");
+
+            for (int i = 0; i < path.size(); i++) {
+                Node node = path.get(i);
+                String transportType = node.getTransportType();
+                
+                String icon;
+                String displayType;
+                    
+                if (transportType == null || transportType.isEmpty() || transportType.equals("walk")) {
+                    icon = "🚶";
+                    displayType = "Walk";
+                } else {
+                    icon = "🚌";
+                    String routeNumber = node.getRouteNumber();
+                    displayType = "Take transport " + (routeNumber != null ? routeNumber : "");
+                }
+                    
+                routeText.append(icon).append(" ").append(displayType)
+                            .append(" to next stop\n");
+                routeText.append("   Arrive at: ").append(node.getDateTime()).append("\n");
+                routeText.append("   ").append(formatCoordinate(node.getCoordinate())).append("\n\n");
+                }
+
+            Node lastNode = path.get(path.size() - 1);
+            routeText.append("🏁 Arrive at ").append(lastNode.getDateTime()).append("\n");
+            routeText.append("   ").append(formatCoordinate(lastNode.getCoordinate())).append("\n");
+            routeInformation.setText(routeText.toString());
 
             System.out.println(routeText.toString());
             routeInformation.setText(routeText.toString());
@@ -273,6 +304,10 @@ public class DirectionsWindow {
         timeOptions.setVisible(false);
         colon.setVisible(false);   
         goButton.setVisible(false);
+    }
+
+    private String formatCoordinate(Coordinate coord) {
+        return String.format("%.6f, %.6f", coord.getLatitude(), coord.getLongitude());
     }
 
     public void updateWaypoints(GeoPosition start, GeoPosition end){
