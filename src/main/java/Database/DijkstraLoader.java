@@ -10,20 +10,20 @@ import Helper.Calculator.WalkingCalculator;
 
 public class DijkstraLoader {
 
-    public Map<Integer, List<DijkstraEdge>> DKSloader() {
+    public Map<String, List<DijkstraEdge>> DKSloader() {
         // Map to hold the edges. key= source stop id
         //now this method preloads all connections before the user even inserts the data
-        Map<Integer, List<DijkstraEdge>> scheduleMap = new HashMap<>();
+        Map<String, List<DijkstraEdge>> scheduleMap = new HashMap<>();
         WalkingCalculator calculator = new WalkingCalculator();
         String queryCoordinates = "SELECT stop_id, stop_lat, stop_lon FROM stops";
         List<Stop> stops = new ArrayList<>();
-        int firstStopId = 0;
+
         try (Connection connection = GtfsLoader.getConnection();
             Statement stmt = connection.createStatement();) {
             ResultSet rs = stmt.executeQuery(queryCoordinates);
 
             while (rs.next()) {
-                int stopId = rs.getInt("stop_id");
+                String stopId = rs.getString("stop_id");
                 double lat = rs.getDouble("stop_lat");
                 double lon = rs.getDouble("stop_lon");
                 Coordinate coordinate = new Coordinate(lat, lon);
@@ -62,7 +62,7 @@ public class DijkstraLoader {
                 "FROM stop_times " +
                 "ORDER BY trip_id";
         try (Connection connection = GtfsLoader.getConnection();
-                Statement stmt = connection.createStatement();) {
+            Statement stmt = connection.createStatement();) {
             ResultSet rs = stmt.executeQuery(sql);
             String currentTrip = null;
             List<Stop> tripStops = new ArrayList<>();
@@ -71,7 +71,7 @@ public class DijkstraLoader {
                 String tripId = rs.getString("trip_id");
                 String arrivalTime = rs.getString("arrival_time");
                 String departureTime = rs.getString("departure_time");
-                int stopId = rs.getInt("stop_id");
+                String stopId = rs.getString("stop_id");
                 int stop_sequence = rs.getInt("stop_sequence");
                 // when we finish each trip:
                 if (currentTrip != null && !tripId.equals(currentTrip)) {
@@ -106,10 +106,10 @@ public class DijkstraLoader {
         return scheduleMap;
     }
 
-    public Map<Integer, List<DijkstraEdge>> addStartStop(Map<Integer, List<DijkstraEdge>> scheduleMap, Coordinate firstCoord){
+    public Map<String, List<DijkstraEdge>> addStartStop(Map<String, List<DijkstraEdge>> scheduleMap, Coordinate firstCoord){
         WalkingCalculator calculator = new WalkingCalculator();
         String queryCoordinates = "SELECT stop_id, stop_lat, stop_lon FROM stops";
-        int firstStopId = 0;
+        String firstStopId = "Start";
         try (Connection connection = GtfsLoader.getConnection();
             Statement stmt = connection.createStatement();) {
             ResultSet rs = stmt.executeQuery(queryCoordinates);
@@ -118,7 +118,7 @@ public class DijkstraLoader {
             scheduleMap.put(firstStopId, new ArrayList<>());
 
             while (rs.next()) {
-                int stopId = rs.getInt("stop_id");
+                String stopId = rs.getString("stop_id");
                 double lat = rs.getDouble("stop_lat");
                 double lon = rs.getDouble("stop_lon");
                 Coordinate coordinate = new Coordinate(lat, lon);
@@ -135,7 +135,7 @@ public class DijkstraLoader {
         return scheduleMap;
      }
 
-    private void createConnections(Map<Integer, List<DijkstraEdge>> scheduleMap, List<Stop> tripStops, String tripId) {
+    private void createConnections(Map<String, List<DijkstraEdge>> scheduleMap, List<Stop> tripStops, String tripId) {
         for (int i = 0; i < tripStops.size() - 1; i++) {
             Stop sourceStop = tripStops.get(i);
             Stop targetStop = tripStops.get(i + 1);
@@ -165,17 +165,17 @@ public class DijkstraLoader {
         }
     }
 
-    public  Map<Integer, List<DijkstraEdge>> addDestinationStop(Map<Integer, List<DijkstraEdge>> scheduleMap, Coordinate destiantionCoord){
+    public  Map<String, List<DijkstraEdge>> addDestinationStop(Map<String, List<DijkstraEdge>> scheduleMap, Coordinate destiantionCoord){
         WalkingCalculator calculator = new WalkingCalculator();
         String queryEndCoordinates = "SELECT stop_id, stop_lat, stop_lon FROM stops";
-        int destinationId = -1;
+        String destinationId = "Destination";
 
         try (Connection connection = GtfsLoader.getConnection();
             Statement stmt = connection.createStatement();) {
             ResultSet rs = stmt.executeQuery(queryEndCoordinates);
 
             while (rs.next()) {
-                int stopId = rs.getInt("stop_id");
+                String stopId = rs.getString("stop_id");
                 double lat = rs.getDouble("stop_lat");
                 double lon = rs.getDouble("stop_lon");
                 Coordinate coordinate = new Coordinate(lat, lon);

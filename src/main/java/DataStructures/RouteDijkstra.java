@@ -25,7 +25,7 @@ public class RouteDijkstra {
         CoordinateQuery cq= new CoordinateQuery();
         
         DijkstraEdge startEdge= path.get(0);
-        int startStopId= startEdge.getSourceId();
+        String startStopId= startEdge.getSourceId();
         Coordinate startingCoordinate = cq.getCoordinateByStopId(startStopId);
         int arrivalTime;
         String transport;
@@ -45,7 +45,7 @@ public class RouteDijkstra {
 
         for (int i = 1; i < path.size() - 1; i++) {
             DijkstraEdge edge = path.get(i);
-            int fromStopId = edge.getSourceId();
+            String fromStopId = edge.getSourceId();
             Coordinate coordinate = cq.getCoordinateByStopId(fromStopId);
             
             if (edge.isWalk()) {
@@ -65,7 +65,7 @@ public class RouteDijkstra {
         }
 
         DijkstraEdge destinationEdge = path.getLast();
-        int destinationStopId= destinationEdge.getDestId();
+        String destinationStopId= destinationEdge.getDestId();
         Coordinate destinationCoordinate = cq.getCoordinateByStopId(destinationStopId);
 
         if (destinationEdge.isWalk()) {

@@ -2,6 +2,8 @@ package Backend.Algorithms;
 
 import java.util.*;
 
+import com.opencsv.exceptions.CsvValidationException;
+
 import Backend.RoutingEngine;
 import DataStructures.*;
 import Database.Queries.*;
@@ -23,7 +25,7 @@ public class AStar {
     private int threshold;
     private Route route;
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws CsvValidationException {
         RoutingEngine engine = new RoutingEngine();
         engine.loadDatabase("src/main/resources/hsl.zip");
 

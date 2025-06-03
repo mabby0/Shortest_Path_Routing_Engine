@@ -2,13 +2,16 @@ package UI;
 
 import javafx.application.Application;
 import javafx.stage.Stage;
+
+import com.opencsv.exceptions.CsvValidationException;
+
 import Backend.RoutingEngine;
 import UI.Window.WindowManager;
 
 public class MainPage extends Application {
 
     @Override
-    public void start(Stage primaryStage){
+    public void start(Stage primaryStage) throws CsvValidationException{
         RoutingEngine engine = new RoutingEngine();
       engine.loadDatabase("src/main/resources/hsl.zip");
         WindowManager windowManager = new WindowManager(primaryStage);

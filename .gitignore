@@ -3,6 +3,7 @@
 *.jar
 *.txt
 *.db
+*.zip
 *.db-journal
 *.png
 *.csv

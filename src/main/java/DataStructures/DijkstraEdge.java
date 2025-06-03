@@ -5,8 +5,8 @@ import lombok.Setter;
 @Setter
 
 public class DijkstraEdge {
-      int sourceId;
-      int destId;
+      String sourceId;
+      String destId;
       int departureTime;  
       int arrivalTime;    
       String routeId;      
@@ -16,7 +16,7 @@ public class DijkstraEdge {
       boolean walk;
 
 
-      public DijkstraEdge(int sourceId, int destId, int departureTime, int arrivalTime, String routeId, int stopSequenceSource, int stopSequenceTarget) {
+      public DijkstraEdge(String sourceId, String destId, int departureTime, int arrivalTime, String routeId, int stopSequenceSource, int stopSequenceTarget) {
           this.sourceId = sourceId;
           this.destId = destId;
           this.departureTime = departureTime;
@@ -27,7 +27,7 @@ public class DijkstraEdge {
           this.walk= false;
       }
 
-       public DijkstraEdge(int sourceId, int destId, int travelTime, int stopSequenceSource, int stopSequenceTarget) {
+       public DijkstraEdge(String sourceId, String destId, int travelTime, int stopSequenceSource, int stopSequenceTarget) {
           this.sourceId = sourceId;
           this.destId = destId;
           this.travelTime= travelTime;

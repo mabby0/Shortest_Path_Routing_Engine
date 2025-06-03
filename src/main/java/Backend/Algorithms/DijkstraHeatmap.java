@@ -9,6 +9,8 @@ import java.util.Set;
 
 import org.jxmapviewer.viewer.*;
 
+import com.opencsv.exceptions.CsvValidationException;
+
 import Backend.RoutingEngine;
 import DataStructures.Coordinate;
 import DataStructures.DijkstraEdge;
@@ -19,35 +21,35 @@ import Database.Queries.CoordinateQuery;
 
   public class DijkstraHeatmap{
     public Map<Waypoint, Integer> coordinatesEarliestArrival;
-    private static Map<Integer, DijkstraEdge> stopArrivalEdgeMap; 
+    private static Map<String, DijkstraEdge> stopArrivalEdgeMap; 
     DijkstraLoader dijkstraLoader = new DijkstraLoader();
-    Map<Integer, List<DijkstraEdge>> scheduleMap= dijkstraLoader.DKSloader();
+    Map<String, List<DijkstraEdge>> scheduleMap= dijkstraLoader.DKSloader();
 
-   public Map<Integer, Integer> computeEarliestArrivalTimes(int startStop, int startTime) {
+   public Map<String, Integer> computeEarliestArrivalTimes(String startStop, int startTime) {
 
       // all stops mentioned in the schedule
-      Set<Integer> allStops = new HashSet<>();
-      for (int stop : this.scheduleMap.keySet()) {
+      Set<String> allStops = new HashSet<>();
+      for (String stop : this.scheduleMap.keySet()) {
           allStops.add(stop);
           for (DijkstraEdge conn : this.scheduleMap.get(stop)) {
             allStops.add(conn.getDestId());
         }
     }
 
-      Map<Integer, Integer> earliestArrival = new HashMap<>();
-      for (int stop : allStops) {
+      Map<String, Integer> earliestArrival = new HashMap<>();
+      for (String stop : allStops) {
         earliestArrival.put(stop, Integer.MAX_VALUE);
     }
       earliestArrival.put(startStop, startTime);
 
       // Priority queue to pick the stop with the smallest current arrival time first
       PriorityQueue<Stop> queue = new PriorityQueue<>();
-      Map<Integer, DijkstraEdge> stopArrivalEdgeMap_temp= new HashMap<>() ;
+      Map<String, DijkstraEdge> stopArrivalEdgeMap_temp= new HashMap<>() ;
       queue.offer(new Stop(startStop, String.valueOf(startTime)));
 
       while (!queue.isEmpty()) {
         Stop current = queue.poll();
-        int currentStop = current.getStopId();
+        String currentStop = current.getStopId();
         int currentArrivalTime = Integer.valueOf(current.getArrivalTime());
 
       if (currentArrivalTime > earliestArrival.get(currentStop)) {
@@ -60,9 +62,9 @@ import Database.Queries.CoordinateQuery;
                 if(!conn.isWalk()){
                     if (conn.getDepartureTime() >= currentArrivalTime) {
                       int candidateArrival = conn.getArrivalTime(); // arrival time if you take this bus
-                      if (conn.getDestId() == 1040117){
+                      //if (conn.getDestId() == 1040117){
                       //  System.out.println("I am a bus " + conn.getArrivalTime() + "  " + conn.getSourceId() + "  " + conn.getDepartureTime());
-                      }
+                      //}
                       if (candidateArrival < earliestArrival.get(conn.getDestId())) {
                         earliestArrival.put(conn.getDestId(), candidateArrival);
                         queue.offer(new Stop(conn.getDestId(), String.valueOf(candidateArrival)));
@@ -93,10 +95,10 @@ import Database.Queries.CoordinateQuery;
 
   public static List<DijkstraEdge> retracePathDijkstra(){
     List <DijkstraEdge> path= new ArrayList<>();
-    int currentId= -1;
+    String currentId= "Destination";
 
     while (true){
-      if (currentId==0){
+      if (currentId.equals("Start")){
         break;
       }
       DijkstraEdge tempPath= stopArrivalEdgeMap.get(currentId);
@@ -108,9 +110,9 @@ import Database.Queries.CoordinateQuery;
     return path;
   }
 
-  public static List<Integer> getReachableStops(Map<Integer, Integer> earliestArrival, int startTime, int timeLimit) {
-      List<Integer> reachable = new ArrayList<>();
-      for (Map.Entry<Integer, Integer> entry : earliestArrival.entrySet()) {
+  public static List<String> getReachableStops(Map<String, Integer> earliestArrival, int startTime, int timeLimit) {
+      List<String> reachable = new ArrayList<>();
+      for (Map.Entry<String, Integer> entry : earliestArrival.entrySet()) {
           if (entry.getValue() != Integer.MAX_VALUE && (entry.getValue() - startTime) <= timeLimit) {
             reachable.add(entry.getKey());
           }
@@ -122,8 +124,8 @@ import Database.Queries.CoordinateQuery;
    this.scheduleMap = dijkstraLoader.addStartStop(this.scheduleMap, start);
    this.scheduleMap = dijkstraLoader.addDestinationStop(this.scheduleMap, end);
 
-    Map<Integer, Integer> earliestArrival = computeEarliestArrivalTimes( 0, startTime);
-    int arrivalTime = earliestArrival.getOrDefault(-1, Integer.MAX_VALUE);
+    Map<String, Integer> earliestArrival = computeEarliestArrivalTimes( "Start", startTime);
+    int arrivalTime = earliestArrival.getOrDefault("Destination", Integer.MAX_VALUE);
     if (arrivalTime == Integer.MAX_VALUE) {
         // no route was found considerin the walking limit between stops of 60 min
         return -1;
@@ -136,10 +138,10 @@ import Database.Queries.CoordinateQuery;
     CoordinateQuery coordinateQuery= new CoordinateQuery();
    this.scheduleMap = dijkstraLoader.addStartStop(this.scheduleMap, start);
   
-    Map<Integer, Integer> earliestArrival = computeEarliestArrivalTimes(0, startTime);
+    Map<String, Integer> earliestArrival = computeEarliestArrivalTimes("Start", startTime);
     this.coordinatesEarliestArrival = new HashMap<>();
-    for(Map.Entry<Integer, Integer> elem : earliestArrival.entrySet()){
-      if(elem.getKey() == 0){
+    for(Map.Entry<String, Integer> elem : earliestArrival.entrySet()){
+      if(elem.getKey().equals("Start")){
         continue;
       }
       double tempLat = coordinateQuery.getCoordinateByStopId(elem.getKey()).getLatitude();
@@ -158,7 +160,7 @@ import Database.Queries.CoordinateQuery;
   //public Route getRoute(){
   //}
     
-    public static void main(String[] args) {
+    public static void main(String[] args) throws CsvValidationException {
       int startTime = 600;
       RoutingEngine engine = new RoutingEngine();
       engine.loadDatabase("src/main/resources/hsl.zip");
