@@ -20,7 +20,8 @@ import Database.Queries.CoordinateQuery;
   public class DijkstraHeatmap{
     public Map<Waypoint, Integer> coordinatesEarliestArrival;
     private static Map<Integer, DijkstraEdge> stopArrivalEdgeMap; 
-    Map<Integer, List<DijkstraEdge>> scheduleMap;
+    DijkstraLoader dijkstraLoader = new DijkstraLoader();
+    Map<Integer, List<DijkstraEdge>> scheduleMap= dijkstraLoader.DKSloader();
 
    public Map<Integer, Integer> computeEarliestArrivalTimes(int startStop, int startTime) {
 
@@ -118,9 +119,6 @@ import Database.Queries.CoordinateQuery;
     }
 
   public int printTime(Coordinate start, Coordinate end, int startTime) {
-    DijkstraLoader dijkstraLoader= new DijkstraLoader();
-    
-   this.scheduleMap = dijkstraLoader.DKSloader();
    this.scheduleMap = dijkstraLoader.addStartStop(this.scheduleMap, start);
    this.scheduleMap = dijkstraLoader.addDestinationStop(this.scheduleMap, end);
 
@@ -134,10 +132,8 @@ import Database.Queries.CoordinateQuery;
   }
 
   public DijkstraHeatmap (Coordinate start, int startTime) {
-    DijkstraLoader dijkstraLoader= new DijkstraLoader();
-    CoordinateQuery coordinateQuery= new CoordinateQuery();
 
-   this.scheduleMap = dijkstraLoader.DKSloader();
+    CoordinateQuery coordinateQuery= new CoordinateQuery();
    this.scheduleMap = dijkstraLoader.addStartStop(this.scheduleMap, start);
   
     Map<Integer, Integer> earliestArrival = computeEarliestArrivalTimes(0, startTime);
@@ -156,9 +152,7 @@ import Database.Queries.CoordinateQuery;
 
   public DijkstraHeatmap (){
     this.scheduleMap = new HashMap<>();            
-    DijkstraLoader dijkstraLoader = new DijkstraLoader();
     this.scheduleMap.putAll(dijkstraLoader.DKSloader()); 
-
   }
 
   //public Route getRoute(){
@@ -168,8 +162,8 @@ import Database.Queries.CoordinateQuery;
       int startTime = 600;
       RoutingEngine engine = new RoutingEngine();
       engine.loadDatabase("src/main/resources/hsl.zip");
-      DijkstraHeatmap hm= new DijkstraHeatmap(new Coordinate(60.1571193,24.8578216),startTime);
-      System.out.println("it took a total time of : "+ hm.printTime(new Coordinate(60.1571193,24.8578216), new Coordinate(60.2123793,24.9491987), startTime));
+      DijkstraHeatmap hm= new DijkstraHeatmap(new Coordinate(60.301432,24.9670729),startTime);
+      System.out.println("it took a total time of : "+ hm.printTime(new Coordinate(60.301432,24.9670729), new Coordinate(60.1520068, 24.9258908), startTime));
 
       List<DijkstraEdge> finalpath = retracePathDijkstra();
 

@@ -137,7 +137,7 @@ public class RoutingEngine {
          scheduleMap = dijkstraLoader.addStartStop(scheduleMap, startingCoordinate);
          scheduleMap = dijkstraLoader.addDestinationStop(scheduleMap, destinationCoordinate);
         DijkstraHeatmap hm= new DijkstraHeatmap(startingCoordinate , startTimeMinutes);
-        return aStar.getRoute();
+        return hm.getRouteDijkstra();
     }*/
 
     private void sendOk(Object value) throws IOException {
