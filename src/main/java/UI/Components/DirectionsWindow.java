@@ -271,7 +271,7 @@ public class DirectionsWindow {
         return container;
     }
 
-    private Coordinate stringToCoordinate(String coordinateString){
+    public static Coordinate stringToCoordinate(String coordinateString){
         String[] split = coordinateString.trim().split(",");
         if (split.length == 2) {
             double x = Double.parseDouble(split[0]);
