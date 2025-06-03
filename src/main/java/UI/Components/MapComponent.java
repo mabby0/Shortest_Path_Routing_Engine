@@ -1,7 +1,7 @@
 package UI.Components;
 
 import org.jxmapviewer.JXMapViewer;
-import org.jxmapviewer.OSMTileFactoryInfo;
+import UI.Components.Helper.OSMTileFactoryInfo;
 import org.jxmapviewer.input.PanMouseInputListener;
 import org.jxmapviewer.viewer.DefaultTileFactory;
 import org.jxmapviewer.viewer.GeoPosition;
@@ -10,10 +10,11 @@ import javafx.embed.swing.SwingNode;
 import javafx.geometry.Point2D;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.shape.Rectangle;
 import UI.Components.Helper.RoutePainter;
 import javax.swing.SwingUtilities;
 import javax.swing.event.MouseInputListener;
-
+import java.io.File;
 import UI.Components.Helper.PixelToCoordinate;
 import UI.Config.MapConfig;
 import UI.Components.Helper.WaypointManager;
@@ -32,6 +33,7 @@ public class MapComponent {
     private final CompoundPainter<JXMapViewer> painter;
     private final RoutePainter routePainter;
     private DirectionsWindow directionsWindow;
+    private HeatMapWindow heatMapWindow;
 
     public MapComponent() {
         this.config = new MapConfig();
@@ -42,6 +44,10 @@ public class MapComponent {
         this.painter = new CompoundPainter<>(); 
         this.routePainter = new RoutePainter();
         initializeMap();
+    }
+
+    public void setHeatMapWindow(HeatMapWindow heatMapWindow) {
+        this.heatMapWindow = heatMapWindow;
     }
 
     public void setDirectionsWindow(DirectionsWindow directionsWindow) {
@@ -130,9 +136,15 @@ public class MapComponent {
                 SwingUtilities.invokeLater(() -> {
                     mapViewer.repaint();
                 });
+            } else if (heatMapWindow != null && heatMapWindow.getActiveField() != null) {
+                heatMapWindow.setCoordinates(geo);
+                SwingUtilities.invokeLater(() -> {
+                    mapViewer.repaint();
+                });
             }
         });
     }
+
     private JXMapViewer createMapViewer() {
         JXMapViewer viewer = new JXMapViewer();
         configureTileFactory(viewer);
@@ -142,14 +154,14 @@ public class MapComponent {
     }
 
     private void configureTileFactory(JXMapViewer viewer) {
-        TileFactoryInfo info = new OSMTileFactoryInfo();
+        String tilePath = "src/main/resources/map/helsinki_small";
+        File tileDir = new File(tilePath);
+        TileFactoryInfo info = new OSMTileFactoryInfo("Helsinki Tiles", tileDir.toURI().toString());
         DefaultTileFactory tileFactory = new DefaultTileFactory(info);
         tileFactory.setThreadPoolSize(config.getThreadPoolSize());
         viewer.setTileFactory(tileFactory);
     }
 
-    
-    
     private void setupDragFunctionality(JXMapViewer mapViewer){
         MouseInputListener mia = new PanMouseInputListener(mapViewer);
         mapViewer.addMouseListener(mia);

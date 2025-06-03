@@ -8,19 +8,26 @@ import com.opencsv.exceptions.CsvValidationException;
 
 import UI.Components.Helper.RoutePainter;
 import UI.Components.Helper.WaypointManager;
+import UI.Window.WindowManager;
 import Backend.RoutingEngine;
 
 import javafx.scene.control.TextArea;
+
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.jxmapviewer.painter.Painter;
 import DataStructures.Coordinate;
 import DataStructures.Node;
 import DataStructures.Route;
+import Helper.Polygon.GridPolygonGenerator;
+import Helper.Polygon.HelsinkiPolygonMap;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -44,10 +51,13 @@ public class DirectionsWindow {
     private VBox directionsBox;
     private Button goButton;
     private Button resetButton;
+
     private RoutePainter routePainter;
     private TextField activeField = null; //Track which field is active
     private WaypointManager waypointManager;
-    private TextArea routeInformation; 
+    private TextArea routeInformation;
+    private WindowManager windowManager;
+
     
     public DirectionsWindow(){}
 
@@ -55,6 +65,10 @@ public class DirectionsWindow {
         this.waypointManager = waypointManager;
         this.routePainter = new RoutePainter();
         waypointManager.setRoutePainter(routePainter);
+    }
+
+    public void setWindowManager(WindowManager windowManager) {
+        this.windowManager = windowManager;
     }
 
 
@@ -67,28 +81,14 @@ public class DirectionsWindow {
         timeOptions = new ComboBox<>();
         timeOptions.getItems().addAll("Leave now", "Leave at ...", "Arrive at ...");
         timeOptions.setValue("Leave now");
-        timeOptions.setStyle(  "-fx-font-family: 'Raleway';" +  
-                             "-fx-font-size: 12px;" +          
-                            "-fx-font-weight: bold;" +  
-                            "-fx-background-color: white;" +
-                             "-fx-control-inner-background: rgb(255, 255, 255);" + 
-                                    "-fx-text-fill: rgb(0, 0, 0);"
-        );
+        timeOptions.setStyle(UI.Components.Styles.UIStyles.TIMEOPTIONSTYLE);
         timeOptions.setPrefWidth(120);
             
             hours = new ComboBox<>();
             for(int i = 00; i<24; i++){
             hours.getItems().add(i);
             }
-            //TODO: make all these same styles in a css doc
-            hours.setStyle(  "-fx-font-family: 'Raleway';" +  
-            "-fx-font-size: 10px;" +          
-           "-fx-font-weight: bold;" +  
-           "-fx-background-color: white;" +
-            "-fx-control-inner-background: rgb(255, 255, 255);" + 
-                   "-fx-text-fill: rgb(0, 0, 0);"
-);
-            // hours.setPromptText("H");
+            hours.setStyle(UI.Components.Styles.UIStyles.HOURMINUTESTYLE);
             hours.setPrefWidth(25);
 
             colon = new Label();
@@ -99,14 +99,7 @@ public class DirectionsWindow {
             for(int j = 0; j<60; j++){
                 minutes.getItems().add(j);
             }
-            minutes.setStyle(  "-fx-font-family: 'Raleway';" +  
-            "-fx-font-size: 10px;" +          
-           "-fx-font-weight: bold;" +  
-           "-fx-background-color: white;" +
-            "-fx-control-inner-background: rgb(255, 255, 255);" + 
-                   "-fx-text-fill: rgb(0, 0, 0);"
-);
-            // minutes.setPromptText("M");
+            minutes.setStyle(UI.Components.Styles.UIStyles.HOURMINUTESTYLE);
             minutes.setPrefWidth(25);
           
             HBox hourMinBox = new HBox( 3, timeOptions, hours, colon, minutes);
@@ -127,13 +120,11 @@ public class DirectionsWindow {
 
         goButton = new Button ("Go");
         resetButton = new Button ("Reset");
-        String buttonStyle = "-fx-background-color: rgb(173, 173, 173);" +    
-                            "-fx-text-fill: rgb(9, 9, 9);";
-        goButton.setStyle(buttonStyle);
+        goButton.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
         goButton.setPrefWidth(80);
-        resetButton.setStyle(buttonStyle);
+        resetButton.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
         resetButton.setPrefWidth(80);
-        
+
         directionsBox = new VBox (10, startField, endField, hourMinBox, goButton, resetButton);
         directionsBox.setStyle("-fx-background-color: white;");
         directionsBox.setPadding( new Insets(20,20,20,20));
@@ -148,15 +139,17 @@ public class DirectionsWindow {
         routeInformation.setWrapText(true);
         routeInformation.setPrefRowCount(20);
         routeInformation.setPrefWidth(250);
-        routeInformation.setStyle("-fx-control-inner-background: rgb(255, 255, 255);" + 
-                                    "-fx-text-fill: rgb(132, 132, 132);" + 
-                                    "-fx-border-color: rgb(8, 185, 255);"
-        );
+        routeInformation.setStyle(UI.Components.Styles.UIStyles.ROUTEINFORMATIONSTYLE);
         routeInformation.setVisible(false);
-
-
+        
         goButton.setOnAction(event -> {
-            removeComponentsGoButton();
+
+            if(startField.getText().isEmpty() || endField.getText().isEmpty()){
+                showError("Please fill in both start and end coordinates.", "Input Error");
+                return;
+            }
+            
+            removeComponents();
 
             Coordinate startCoordinate = stringToCoordinate(startField.getText());
             Coordinate endCoordinate = stringToCoordinate(endField.getText());
@@ -181,9 +174,39 @@ public class DirectionsWindow {
             Route route = engine.calculateTrip(startCoordinate, endCoordinate, selectedTime.toString());
 
             StringBuilder routeText = new StringBuilder();
-            for (String instruction: route.printRouteGUI()) {
-                routeText.append(instruction).append("\n");
-            }
+            routeText.append("🕒 Total journey time: ").append(route.getTripTime()).append(" minutes\n\n");
+            
+            List<Node> path = route.getPath();
+            Node firstNode = path.get(0);
+            routeText.append("🚩 Start at ").append(firstNode.getDateTime()).append("\n");
+            routeText.append("   ").append(formatCoordinate(firstNode.getCoordinate())).append("\n\n");
+
+            for (int i = 0; i < path.size(); i++) {
+                Node node = path.get(i);
+                String transportType = node.getTransportType();
+                
+                String icon;
+                String displayType;
+                    
+                if (transportType == null || transportType.isEmpty() || transportType.equals("walk")) {
+                    icon = "🚶";
+                    displayType = "Walk";
+                } else {
+                    icon = "🚌";
+                    String routeNumber = node.getRouteNumber();
+                    displayType = "Take transport " + (routeNumber != null ? routeNumber : "");
+                }
+                    
+                routeText.append(icon).append(" ").append(displayType)
+                            .append(" to next stop\n");
+                routeText.append("   Arrive at: ").append(node.getDateTime()).append("\n");
+                routeText.append("   ").append(formatCoordinate(node.getCoordinate())).append("\n\n");
+                }
+
+            Node lastNode = path.get(path.size() - 1);
+            routeText.append("🏁 Arrive at ").append(lastNode.getDateTime()).append("\n");
+            routeText.append("   ").append(formatCoordinate(lastNode.getCoordinate())).append("\n");
+            routeInformation.setText(routeText.toString());
 
             System.out.println(routeText.toString());
             routeInformation.setText(routeText.toString());
@@ -191,17 +214,23 @@ public class DirectionsWindow {
 
             if (waypointManager != null) {
                 List<GeoPosition> routePoints = new ArrayList<>();
+                List<String> transportTypes = new ArrayList<>();
 
                 GeoPosition startGeo = new GeoPosition(startCoordinate.getLatitude(), startCoordinate.getLongitude());
                 routePoints.add(startGeo);
                 waypointManager.setStartWaypoint(startGeo);
+
+                waypointManager.clearWaypoints();
 
                 for (Node node : route.getPath()) {
                     Coordinate coord = node.getCoordinate();
                     if (coord != null) {
                         GeoPosition geo = new GeoPosition(coord.getLatitude(), coord.getLongitude());
                         routePoints.add(geo);
-                        waypointManager.addWaypoint(geo);
+                        transportTypes.add(node.getTransportType());
+                        if (node != route.getPath().get(0) && node != route.getPath().get(route.getPath().size() - 1)){
+                            waypointManager.addWaypoint(geo);
+                        }
                     }
                 }
                 
@@ -211,6 +240,7 @@ public class DirectionsWindow {
 
                 if (!routePoints.isEmpty()) {
                     routePainter.setTrack(routePoints);
+                    routePainter.setTransportTypes(transportTypes);
 
                     CompoundPainter<JXMapViewer> painter = new CompoundPainter<>();
                     List<Painter<JXMapViewer>> painters = new ArrayList<>();
@@ -224,9 +254,19 @@ public class DirectionsWindow {
             }
         });
 
+        Button returnButton = new Button("Return to Main Menu");
+        returnButton.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
+        returnButton.setStyle("-fx-background-color: white;");
+        returnButton.setPrefWidth(200);
+        returnButton.setOnAction(e -> {
+            resetMap();
+            windowManager.returnToMainMenu();
+        });
+
+
 
         VBox container = new VBox(0);
-        container.getChildren().addAll(directionsHeader, directionsBox, routeInformation);
+        container.getChildren().addAll(directionsHeader, directionsBox, routeInformation, new VBox(20, returnButton));
 
         return container;
     }
@@ -263,22 +303,26 @@ public class DirectionsWindow {
     }
 
     public HBox createHeader (String header){
-    HBox headerBox = new HBox();
+        HBox headerBox = new HBox();
 
-    headerBox.setPadding(new Insets (10));
-    headerBox.setStyle("-fx-background-color:rgb(126, 137, 218);");
-    Label getDirectionsTitle = new Label (directionsTitle);
-    getDirectionsTitle.setFont(new Font(FONT_FAMILY, FONT_SIZE));
-    getDirectionsTitle.setTextFill(Color.WHITE);
-    headerBox.getChildren().add(getDirectionsTitle);
+        headerBox.setPadding(new Insets (10));
+        headerBox.setStyle("-fx-background-color:rgb(126, 137, 218);");
+        Label getDirectionsTitle = new Label (directionsTitle);
+        getDirectionsTitle.setFont(new Font(FONT_FAMILY, FONT_SIZE));
+        getDirectionsTitle.setTextFill(Color.WHITE);
+        headerBox.getChildren().add(getDirectionsTitle);
 
-    return headerBox;
+        return headerBox;
     }
     
-    private void removeComponentsGoButton(){
+    private void removeComponents(){
         timeOptions.setVisible(false);
         colon.setVisible(false);   
         goButton.setVisible(false);
+    }
+
+    private String formatCoordinate(Coordinate coord) {
+        return String.format("%.6f, %.6f", coord.getLatitude(), coord.getLongitude());
     }
 
     public void updateWaypoints(GeoPosition start, GeoPosition end){
@@ -319,7 +363,7 @@ public class DirectionsWindow {
 
     private void resetMap(){
         if (waypointManager != null) {
-            waypointManager.clearWaypoints();
+            waypointManager.clearAllWaypoints();
             waypointManager.clearRoute();
         }
 
@@ -336,4 +380,13 @@ public class DirectionsWindow {
         routeInformation.clear();
         routeInformation.setVisible(false);
     }
+
+    public static void showError(String message, String title) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
 }   

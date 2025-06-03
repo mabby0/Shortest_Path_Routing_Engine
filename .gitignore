@@ -10,3 +10,4 @@
 .DS_Store
 .idea
 !src/main/java/DataStructures/graph.txt
+!src/main/resources/map/helsinki_small/**/*.png
