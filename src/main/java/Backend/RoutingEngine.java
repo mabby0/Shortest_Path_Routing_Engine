@@ -130,14 +130,14 @@ public class RoutingEngine {
         return aStar.getRoute();
     }
 
-   /*  public Route calculateTripDijkstra (Coordinate startingCoordinate, Coordinate destinationCoordinate, String startTime){
+    /*public Route calculateTripDijkstra (Coordinate startingCoordinate, Coordinate destinationCoordinate, String startTime){
         int startTimeMinutes = timeToMinutes(startTime);
         DijkstraLoader dijkstraLoader= new DijkstraLoader();
          Map<Integer, List<DijkstraEdge>> scheduleMap = dijkstraLoader.DKSloader(); //we assme the user wont want to walk for more than an hour, we can decrease that ofc 
          scheduleMap = dijkstraLoader.addStartStop(scheduleMap, startingCoordinate);
          scheduleMap = dijkstraLoader.addDestinationStop(scheduleMap, destinationCoordinate);
-         int destStopId = -1;
         DijkstraHeatmap hm= new DijkstraHeatmap(startingCoordinate , startTimeMinutes);
+        return aStar.getRoute();
     }*/
 
     private void sendOk(Object value) throws IOException {

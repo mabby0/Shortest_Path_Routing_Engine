@@ -20,7 +20,7 @@ import Database.Queries.CoordinateQuery;
   public class DijkstraHeatmap{
     public Map<Waypoint, Integer> coordinatesEarliestArrival;
     private static Map<Integer, DijkstraEdge> stopArrivalEdgeMap; 
-     Map<Integer, List<DijkstraEdge>> scheduleMap;
+    Map<Integer, List<DijkstraEdge>> scheduleMap;
 
    public Map<Integer, Integer> computeEarliestArrivalTimes(int startStop, int startTime) {
 
