@@ -1,11 +1,15 @@
 package Backend;
 
 import Database.*;
+import Database.Queries.AgencyQuery;
+import Database.Queries.BusDetailsQuery;
+import Database.Queries.StopNameQuery;
 
 import java.io.*;
 import java.sql.*;
 import java.util.*;
 import com.leastfixedpoint.json.*;
+import com.opencsv.exceptions.CsvValidationException;
 
 import Backend.Algorithms.AStar;
 import Backend.Algorithms.DijkstraHeatmap;
@@ -15,18 +19,29 @@ public class RoutingEngine {
     private JSONReader requestReader = new JSONReader(new InputStreamReader(System.in));
     private JSONWriter<OutputStreamWriter> responseWriter = new JSONWriter<>(new OutputStreamWriter(System.out));
     private GtfsLoader loader;
+    private AgencyQuery agencyQuery = new AgencyQuery();
+    private BusDetailsQuery busDetailsQuery = new BusDetailsQuery();
+    private StopNameQuery stopNameQuery = new StopNameQuery();
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) throws IOException, CsvValidationException {
         // {"load":"helsinki"}
         // {"load":"/Users/luciep/Downloads/hsl.zip"}
+        // {"load":"src/main/resources/hsl.zip"}
+
         // {"routeFrom":{"lat":60.157342,"lon":24.941463},"to":{"lat":60.165478,"lon":24.938631},"startingAt":"08:30"}
         // {"routeFrom":{"lat":60.157342,"lon":24.941463},"to":{"lat":60.165478,"lon":24.938631},"startingAt":"10:00"}
         // {"routeFrom":{"lat":60.159421,"lon":24.937708},"to":{"lat":60.178004,"lon":24.925098},"startingAt":"08:30"}
+        // {"routeFrom":{"lat":50.777708,"lon":6.056932},"to":{"lat":50.774836,"lon":6.081478},"startingAt":"08:30"}
+
+        // {"routeFrom":{"lat":52.378251,"lon":4.899714},"to":{"lat":50.839472,"lon":5.714703},"startingAt":"12:30"}
+        // {"routeFrom":{"lat":51.488899,"lon":5.462958},"to":{"lat":51.617112,"lon":4.804806},"startingAt":"12:30"}
+
         new RoutingEngine().run();
     }
 
-    public void run() throws IOException {
+    public void run() throws IOException, CsvValidationException {
         System.err.println("Starting");
+        this.responseWriter.setSortKeys(false);
         while (true) {
             Object json;
             try {
@@ -54,9 +69,10 @@ public class RoutingEngine {
                     try {
                         Coordinate startingCoordinate = loadCoordinate(request.get("routeFrom").toString());
                         Coordinate destinationCoordinate = loadCoordinate(request.get("to").toString());
+
                         String startingTime = (request.get("startingAt").toString());
 
-                        System.err.println(startingCoordinate.getLatitude() + ", " + startingCoordinate.getLongitude());
+
                         Route route = calculateTrip(startingCoordinate, destinationCoordinate, startingTime);
                         List<Node> path = route.getPath();
 
@@ -81,6 +97,20 @@ public class RoutingEngine {
 
                             step.put("startTime", previousNode.getDateTime());
 
+                            
+
+                            if (mode.equals("ride")){
+                                String stopName = stopNameQuery.getStopName(currentNode.getStopId());
+                                if (stopName != null){
+                                step.put("stop", stopName);
+                                }
+
+                                String tripId = currentNode.getTripId();
+                                    if (tripId != null) {
+                                        Map<String, String> routeInformation = getRouteInfo(tripId);
+                                        step.put("route", routeInformation);
+                                    }
+                            }
                             steps.add(step);
                         }
 
@@ -88,7 +118,6 @@ public class RoutingEngine {
                         
                     } catch (Exception e) {
                         sendError("Invalid routeFrom request: " + e.getMessage());
-                        continue;
                     }
                 }
             }
@@ -96,10 +125,17 @@ public class RoutingEngine {
         }
     }
 
+    private Map<String, String> getRouteInfo(String tripId) {
+    Map<String, String> routeInfo = new LinkedHashMap<>();
+    routeInfo.put("operator", agencyQuery.getAgency(tripId));
+    routeInfo.put("shortName", busDetailsQuery.getShortName(tripId));
+    routeInfo.put("longName", busDetailsQuery.getLongName(tripId));
+    routeInfo.put("headSign", busDetailsQuery.getHeadsign(tripId));
+    return routeInfo;
+} 
+
     private Coordinate loadCoordinate(String stringCoordinate) throws Exception{
         String[] split = stringCoordinate.split("=");
-        System.err.println(stringCoordinate);
-        System.err.println(split[0] + " " );
         String lon = split[1].split(",")[0];
         String lat = split[2].split("}")[0];
         double latitude = Double.parseDouble(lat);
@@ -107,19 +143,19 @@ public class RoutingEngine {
         return new Coordinate(latitude, longitude);
     }
 
-    public void loadDatabase(String dbPath) {
+
+    public void loadDatabase(String dbPath) throws CsvValidationException {
         loader = new GtfsLoader(dbPath);
-        loader.loadGtfsFolder();
         try {
+            loader.loadGtfsFolder();
             try (Connection conn = GtfsLoader.getConnection()) {
                 sendOk(("loaded"));
             } catch (SQLException ex) {
                 sendError("File not found");
             }
-        } catch (IOException ex) {
-            throw new RuntimeException("Failed to send response", ex);
+        } catch (FileNotFoundException x) {
+            sendError("File not found");
         }
-
     }
 
     public Route calculateTrip(Coordinate startingCoordinate, Coordinate destinationCoordinate, String startTime){
@@ -140,18 +176,25 @@ public class RoutingEngine {
         return hm.getRouteDijkstra();
     }*/
 
-    private void sendOk(Object value) throws IOException {
+    private void sendOk(Object value)  {
+        try {
         responseWriter.write(Map.of("ok", value));
         responseWriter.getWriter().write('\n');
         responseWriter.getWriter().flush();
+        } catch (IOException ex) {
+            throw new RuntimeException("Failed to send Ok message", ex);
+        }
     }
 
-    private void sendError(String message) throws IOException {
-        responseWriter.write(Map.of("error", message));
-        responseWriter.getWriter().write('\n');
-        responseWriter.getWriter().flush();
+    private void sendError(String message) {
+        try {
+            responseWriter.write(Map.of("error", message));
+            responseWriter.getWriter().write('\n');
+            responseWriter.getWriter().flush();
+        } catch (IOException ex) {
+            throw new RuntimeException("Failed to send error message", ex);
+        }
     }
-
     private int timeToMinutes(String time) {
         String[] parts = time.split(":");
         int hours = Integer.parseInt(parts[0]);

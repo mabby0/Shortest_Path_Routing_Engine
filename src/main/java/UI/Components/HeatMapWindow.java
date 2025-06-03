@@ -269,7 +269,7 @@ public class HeatMapWindow {
 
     private void resetMap() {
         if (waypointManager != null) {
-            waypointManager.clearWaypoints();
+            waypointManager.clearAllWaypoints();
         }
 
         if (heatmapPainter != null) {

@@ -9,7 +9,7 @@ import Database.GtfsLoader;
 
 public class SequenceQuery extends DbQuery{
     //get neighbors class/method
-    public Stop getNextImmediateNeighbor(int stopId, String tripId){
+    public Stop getNextImmediateNeighbor(String stopId, String tripId){
          String sql = """
             SELECT stop_id, departure_time
             FROM stop_times
@@ -22,13 +22,13 @@ public class SequenceQuery extends DbQuery{
          try (Connection connection = GtfsLoader.getConnection();
               PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setString(1, tripId);
-            pstmt.setInt(2, stopId);
+            pstmt.setString(2, stopId);
             pstmt.setString(3, tripId);
 
             var rs = pstmt.executeQuery();
             
             while (rs.next()) {
-                int stopIdNeighbor = rs.getInt("stop_id");
+                String stopIdNeighbor = rs.getString("stop_id");
                 String arrivalTime = rs.getString("departure_time");
                 // System.err.println("inside sequence query, stopIdNeighbor: " + stopIdNeighbor +  " arrival time: " + arrivalTime);
                 return new Stop(stopIdNeighbor, arrivalTime);

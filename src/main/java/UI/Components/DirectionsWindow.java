@@ -4,6 +4,7 @@ import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.painter.CompoundPainter;
 import org.jxmapviewer.viewer.GeoPosition;
 
+import com.opencsv.exceptions.CsvValidationException;
 
 import UI.Components.Helper.RoutePainter;
 import UI.Components.Helper.WaypointManager;
@@ -143,6 +144,7 @@ public class DirectionsWindow {
         routeInformation.setPrefWidth(250);
         routeInformation.setStyle(UI.Components.Styles.UIStyles.ROUTEINFORMATIONSTYLE);
         routeInformation.setVisible(false);
+        
         goButton.setOnAction(event -> {
 
             if(startField.getText().isEmpty() || endField.getText().isEmpty()){
@@ -166,13 +168,48 @@ public class DirectionsWindow {
 
 
             RoutingEngine engine = new RoutingEngine();
-            engine.loadDatabase("src/main/resources/hsl.zip");
+            try {
+                engine.loadDatabase("src/main/resources/hsl.zip");
+            } catch (CsvValidationException e1) {
+                // TODO Auto-generated catch block
+                e1.printStackTrace();
+            }
             Route route = engine.calculateTrip(startCoordinate, endCoordinate, selectedTime.toString());
 
             StringBuilder routeText = new StringBuilder();
-            for (String instruction: route.printRouteGUI()) {
-                routeText.append(instruction).append("\n");
-            }
+            routeText.append("🕒 Total journey time: ").append(route.getTripTime()).append(" minutes\n\n");
+            
+            List<Node> path = route.getPath();
+            Node firstNode = path.get(0);
+            routeText.append("🚩 Start at ").append(firstNode.getDateTime()).append("\n");
+            routeText.append("   ").append(formatCoordinate(firstNode.getCoordinate())).append("\n\n");
+
+            for (int i = 0; i < path.size(); i++) {
+                Node node = path.get(i);
+                String transportType = node.getTransportType();
+                
+                String icon;
+                String displayType;
+                    
+                if (transportType == null || transportType.isEmpty() || transportType.equals("walk")) {
+                    icon = "🚶";
+                    displayType = "Walk";
+                } else {
+                    icon = "🚌";
+                    String routeNumber = node.getRouteNumber();
+                    displayType = "Take transport " + (routeNumber != null ? routeNumber : "");
+                }
+                    
+                routeText.append(icon).append(" ").append(displayType)
+                            .append(" to next stop\n");
+                routeText.append("   Arrive at: ").append(node.getDateTime()).append("\n");
+                routeText.append("   ").append(formatCoordinate(node.getCoordinate())).append("\n\n");
+                }
+
+            Node lastNode = path.get(path.size() - 1);
+            routeText.append("🏁 Arrive at ").append(lastNode.getDateTime()).append("\n");
+            routeText.append("   ").append(formatCoordinate(lastNode.getCoordinate())).append("\n");
+            routeInformation.setText(routeText.toString());
 
             System.out.println(routeText.toString());
             routeInformation.setText(routeText.toString());
@@ -186,13 +223,17 @@ public class DirectionsWindow {
                 routePoints.add(startGeo);
                 waypointManager.setStartWaypoint(startGeo);
 
+                waypointManager.clearWaypoints();
+
                 for (Node node : route.getPath()) {
                     Coordinate coord = node.getCoordinate();
                     if (coord != null) {
                         GeoPosition geo = new GeoPosition(coord.getLatitude(), coord.getLongitude());
                         routePoints.add(geo);
                         transportTypes.add(node.getTransportType());
-                        waypointManager.addWaypoint(geo);
+                        if (node != route.getPath().get(0) && node != route.getPath().get(route.getPath().size() - 1)){
+                            waypointManager.addWaypoint(geo);
+                        }
                     }
                 }
                 
@@ -235,10 +276,19 @@ public class DirectionsWindow {
     }
 
     public static Coordinate stringToCoordinate(String coordinateString){
-        String[] split = coordinateString.trim().split(", "); 
-        double x = Double.parseDouble(split[0]);
-        double y = Double.parseDouble(split[1]);
-        return new Coordinate(x, y);
+        String[] split = coordinateString.trim().split(",");
+        if (split.length == 2) {
+            double x = Double.parseDouble(split[0]);
+            double y = Double.parseDouble(split[1]);
+            return new Coordinate(x, y);
+        } else if (split.length == 4) {
+            String xCord = String.join(".", List.of(split[0],split[1]));
+            String yCord = String.join(".", List.of(split[2],split[3]));
+            double x = Double.parseDouble(xCord);
+            double y = Double.parseDouble(yCord);
+            return new Coordinate(x, y);
+        }
+        throw new IllegalArgumentException("Inconsistent coordinate format!");
     }
 
     private TextField createTextField(String title){
@@ -273,6 +323,10 @@ public class DirectionsWindow {
         timeOptions.setVisible(false);
         colon.setVisible(false);   
         goButton.setVisible(false);
+    }
+
+    private String formatCoordinate(Coordinate coord) {
+        return String.format("%.6f, %.6f", coord.getLatitude(), coord.getLongitude());
     }
 
     public void updateWaypoints(GeoPosition start, GeoPosition end){
@@ -313,7 +367,7 @@ public class DirectionsWindow {
 
     private void resetMap(){
         if (waypointManager != null) {
-            waypointManager.clearWaypoints();
+            waypointManager.clearAllWaypoints();
             waypointManager.clearRoute();
         }
 

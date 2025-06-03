@@ -82,8 +82,9 @@ public class AStar {
             if (current.equals(destinationNode)) {
                 break;
             }
-            if ((System.currentTimeMillis() - start) > 2000) {
-                System.err.println("runtime exceeded 2s");
+            if ((System.currentTimeMillis() - start) > 5000) {
+                System.err.println("runtime exceeded 5 seconds");
+                destinationNode.setDateTime(walkingCalculator.calculateTime(startingNode.getCoordinate(), destinationNode.getCoordinate()));
                 break;
             }
 

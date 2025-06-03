@@ -5,10 +5,11 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 import DataStructures.Coordinate;
+import DataStructures.Stop;
 import Database.GtfsLoader;
 
 public class CoordinateQuery extends DbQuery{
-    public Coordinate getCoordinateByStopId(int stopId) {
+    public Coordinate getCoordinateByStopId(String stopId) {
         String sql = """
             SELECT stop_lat, stop_lon
             FROM stops
@@ -17,7 +18,7 @@ public class CoordinateQuery extends DbQuery{
         
          try (Connection connection = GtfsLoader.getConnection();
               PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, stopId);
+            statement.setString(1, stopId);
             var rs = statement.executeQuery();
             Coordinate coordinate;
             
@@ -36,7 +37,7 @@ public class CoordinateQuery extends DbQuery{
         return null;
     }
 
-    public int getStopIdByCoordinate(Coordinate coordinate){
+    public String getStopIdByCoordinate(Coordinate coordinate){
         //TODO:/more a QUESTION do i just need to give the closest back, that we didn't visit yet?
         //if not already in the open/closed list: then
 
@@ -68,13 +69,13 @@ public class CoordinateQuery extends DbQuery{
             var rs = statement.executeQuery();
 
             while (rs.next()) {
-                int stopId = rs.getInt("stop_id");
+                String stopId = rs.getString("stop_id");
                 //TODO: add something that only returns a coordinate that's not already been visitedif()
                 return stopId;
             }
         } catch (SQLException e) {
             System.err.println("Error getIdByCoordinate: " + e.getMessage());
         }
-        return 0;
+        return Stop.INVALID_STOP;
     }
 }
