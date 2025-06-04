@@ -115,7 +115,8 @@ public class GtfsLoader {
         String[] indexSQLs = {
                 "CREATE INDEX IF NOT EXISTS index_StopTimes_On_StopId_And_DepartureTime ON stop_times (stop_id, departure_time);",
                 "CREATE INDEX IF NOT EXISTS index_StopTimes_On_ripId_And_StopSequence ON stop_times (trip_id, stop_sequence);",
-                "CREATE INDEX IF NOT EXISTS idx_Stops_On_lat_lon ON stops (stop_lat, stop_lon);"
+                "CREATE INDEX IF NOT EXISTS idx_Stops_On_lat_lon ON stops (stop_lat, stop_lon);",
+                "CREATE INDEX IF NOT EXISTS idx_StopTimes_On_tripId ON stop_times (trip_id);",
         };
 
         try (Statement stmt = connection.createStatement()) {

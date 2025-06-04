@@ -36,7 +36,9 @@ public class WalkingCalculator {
          * distance = R × c
          */
 
-        double a = Math.sin(deltaLat / 2) * Math.sin(deltaLat / 2) + Math.cos(lat1) * Math.cos(lat2) * Math.sin(deltaLon / 2) * Math.sin(deltaLon / 2);
+        double deltaLatSin2 = Math.sin(deltaLat / 2);
+        double deltaLonSin2 = Math.sin(deltaLon / 2);
+        double a = Math.pow(deltaLatSin2, 2) + Math.cos(lat1) * Math.cos(lat2) * Math.pow(deltaLonSin2, 2);
         double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
         return  R * c;
