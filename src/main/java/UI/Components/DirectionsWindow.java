@@ -174,7 +174,7 @@ public class DirectionsWindow {
                 // TODO Auto-generated catch block
                 e1.printStackTrace();
             }
-            Route route = engine.calculateTrip(startCoordinate, endCoordinate, selectedTime.toString());
+            Route route = engine.calculateTripDijkstra(startCoordinate, endCoordinate, selectedTime.toString());
 
             StringBuilder routeText = new StringBuilder();
             routeText.append("🕒 Total journey time: ").append(route.getTripTime()).append(" minutes\n\n");

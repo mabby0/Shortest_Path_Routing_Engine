@@ -1,21 +1,11 @@
 package Backend.Algorithms;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.PriorityQueue;
-import java.util.Set;
+import java.util.*;
 
 import org.jxmapviewer.viewer.*;
-
 import com.opencsv.exceptions.CsvValidationException;
 
 import Backend.RoutingEngine;
-import DataStructures.Coordinate;
-import DataStructures.DijkstraEdge;
-import DataStructures.Route;
-import DataStructures.Stop;
+import DataStructures.*;
 import Database.DijkstraLoader;
 import Database.Queries.CoordinateQuery;
 
@@ -93,7 +83,7 @@ import Database.Queries.CoordinateQuery;
       return earliestArrival;
   }
 
-  public static List<DijkstraEdge> retracePathDijkstra(){
+  public List<DijkstraEdge> retracePathDijkstra(){
     List <DijkstraEdge> path= new ArrayList<>();
     String currentId= "Destination";
 
@@ -152,28 +142,88 @@ import Database.Queries.CoordinateQuery;
     }
   }
 
-  public DijkstraHeatmap (){
-    this.scheduleMap = new HashMap<>();            
-    this.scheduleMap.putAll(dijkstraLoader.DKSloader()); 
+  public DijkstraHeatmap(Coordinate start, Coordinate dest, int startTime) { 
+    this.scheduleMap = dijkstraLoader.addStartStop(this.scheduleMap, start);
+    this.scheduleMap = dijkstraLoader.addDestinationStop(this.scheduleMap, dest);
+    computeEarliestArrivalTimes("Start", startTime);
   }
 
-  //public Route getRoute(){
-  //}
+  public Route getRoute( List<DijkstraEdge> dijkstraRoute, int arrival_time, Coordinate startCoord, Coordinate destCoord, int startTime) {
+    CoordinateQuery coordinateQuery = new CoordinateQuery();
     
+    if (dijkstraRoute == null || dijkstraRoute.isEmpty()) {
+      return new Route(Collections.emptyList(), 0);
+    }
+    // I chekced on stack and it says we can use Collections.reverse() without clone()
+    Collections.reverse(dijkstraRoute);
+
+    int currentTime = startTime;
+    List<Node> nodePath = new LinkedList<>();
+
+    Node startNode = new Node(startCoord, startTime);
+    nodePath.add(startNode);
+    
+    for (DijkstraEdge edge : dijkstraRoute) {
+      String destId = edge.getDestId();
+
+      if (edge.isWalk()) {
+        int travel = edge.getTravelTime();
+        currentTime += travel;
+        Coordinate nextCoord;
+        
+        if (destId.equals("Destination")) {
+          // for the final walk to dest we use the destCoord that has as id "Destination" and we always make it a walking edge!
+          nextCoord = destCoord;
+        } else {
+          nextCoord = coordinateQuery.getCoordinateByStopId(destId);
+        }
+        
+        Node walkNode = new Node(nextCoord, currentTime);
+        nodePath.add(walkNode);
+      }
+      else {
+        int depart = edge.getDepartureTime();
+        int arrive = edge.getArrivalTime();
+        int travel = arrive - depart;
+        currentTime += travel;
+        
+        Node rideNode = new Node(destId, edge.getRouteId(), currentTime);
+        nodePath.add(rideNode);
+      }
+    }
+    return new Route(nodePath, arrival_time);
+} 
     public static void main(String[] args) throws CsvValidationException {
-      int startTime = 600;
+      int startTime = 736;
       RoutingEngine engine = new RoutingEngine();
       engine.loadDatabase("src/main/resources/hsl.zip");
       DijkstraHeatmap hm= new DijkstraHeatmap(new Coordinate(60.301432,24.9670729),startTime);
       System.out.println("it took a total time of : "+ hm.printTime(new Coordinate(60.301432,24.9670729), new Coordinate(60.1520068, 24.9258908), startTime));
+      List<DijkstraEdge> finalpath = hm.retracePathDijkstra();
 
-      List<DijkstraEdge> finalpath = retracePathDijkstra();
+      //ignore, for debugging:
+     /*  Route route = hm.getRoute(finalpath, hm.printTime(new Coordinate(60.301432,24.9670729), new Coordinate(60.1520068, 24.9258908), startTime),new Coordinate(60.301432,24.9670729), new Coordinate(60.1520068, 24.9258908), startTime);
 
-      for(DijkstraEdge edge: finalpath){
+      List<Node> nodePath = route.getPath();
+      System.out.println("what will gui see");
+      for (int i = 0; i < nodePath.size(); i++) {
+          Node n = nodePath.get(i);
+          Coordinate c = n.getCoordinate();
+          System.out.printf(
+              "  [%02d] Lat=%.7f  Lon=%.7f   Time=%s   Mode=%s\n",
+              i,
+              c.getLatitude(),
+              c.getLongitude(),
+              n.getDateTime(),
+              n.getTransportType()
+          );
+        }
+  */  
+  /*  for(DijkstraEdge edge: finalpath){
        System.out.println("Stop IDs along the path:");
         System.out.println("From stop " + edge.getSourceId() + " to stop " + edge.getDestId() +
         (edge.isWalk() ? " (walk)" : " (transport)") +
         ", travel time: " + (edge.isWalk() ? edge.getTravelTime() : edge.getArrivalTime()));
+  }*/
   }
-}
 }

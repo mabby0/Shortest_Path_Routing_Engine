@@ -166,15 +166,17 @@ public class RoutingEngine {
         return aStar.getRoute();
     }
 
-    /*public Route calculateTripDijkstra (Coordinate startingCoordinate, Coordinate destinationCoordinate, String startTime){
+    public Route calculateTripDijkstra (Coordinate startingCoordinate, Coordinate destinationCoordinate, String startTime){
         int startTimeMinutes = timeToMinutes(startTime);
-        DijkstraLoader dijkstraLoader= new DijkstraLoader();
-         Map<Integer, List<DijkstraEdge>> scheduleMap = dijkstraLoader.DKSloader(); //we assme the user wont want to walk for more than an hour, we can decrease that ofc 
-         scheduleMap = dijkstraLoader.addStartStop(scheduleMap, startingCoordinate);
-         scheduleMap = dijkstraLoader.addDestinationStop(scheduleMap, destinationCoordinate);
-        DijkstraHeatmap hm= new DijkstraHeatmap(startingCoordinate , startTimeMinutes);
-        return hm.getRouteDijkstra();
-    }*/
+        DijkstraHeatmap hm = new DijkstraHeatmap(startingCoordinate, destinationCoordinate, startTimeMinutes );
+        int startT = timeToMinutes(startTime);
+        String StopID = "Start";
+        Map<String, Integer> tempMap = hm.computeEarliestArrivalTimes(StopID, startT);
+        List<DijkstraEdge> dijkstraRoute = hm.retracePathDijkstra();
+        int arrival_time = tempMap.get("Destination") - startT;
+        return hm.getRoute(dijkstraRoute, arrival_time, startingCoordinate, destinationCoordinate, startTimeMinutes);
+    }
+
 
     private void sendOk(Object value)  {
         try {
