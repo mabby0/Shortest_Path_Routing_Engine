@@ -195,7 +195,36 @@ public class DirectionsWindow {
                     icon = "🚶";
                     displayType = "Walk";
                 } else {
-                    icon = "🚌";
+                    switch (transportType.toLowerCase()) {
+                        case "tram":
+                            icon = "🚋";
+                            break;
+                        case "metro":
+                            icon = "🚇";
+                            break;
+                        case "rail":
+                        case "train":
+                            icon = "🚂";
+                            break;
+                        case "bus":
+                            icon = "🚌";
+                            break;
+                        case "ferry":
+                            icon = "⛴️";
+                            break;
+                        case "cable tram":
+                            icon = "🚟";
+                            break;
+                        case "aerial lift":
+                            icon = "🚡";
+                            break;
+                        case "funicular":
+                            icon = "🚞";
+                            break;
+                        default:
+                            icon = "🚌";
+                            break;
+                    }
                     String routeNumber = node.getRouteNumber();
                     displayType = "Take " + transportType + " " + (routeNumber != null ? routeNumber : "");
                 }
