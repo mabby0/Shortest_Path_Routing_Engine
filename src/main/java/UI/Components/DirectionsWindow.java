@@ -197,7 +197,7 @@ public class DirectionsWindow {
                 } else {
                     icon = "🚌";
                     String routeNumber = node.getRouteNumber();
-                    displayType = "Take transport " + (routeNumber != null ? routeNumber : "");
+                    displayType = "Take " + transportType + " " + (routeNumber != null ? routeNumber : "");
                 }
                     
                 routeText.append(icon).append(" ").append(displayType)
@@ -211,7 +211,7 @@ public class DirectionsWindow {
             routeText.append("   ").append(formatCoordinate(lastNode.getCoordinate())).append("\n");
             routeInformation.setText(routeText.toString());
 
-            System.out.println(routeText.toString());
+            System.err.println(routeText.toString());
             routeInformation.setText(routeText.toString());
             routeInformation.setVisible(true);
 
