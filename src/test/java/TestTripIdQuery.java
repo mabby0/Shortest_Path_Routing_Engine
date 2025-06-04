@@ -7,10 +7,9 @@ import org.junit.jupiter.api.Test;
 import com.opencsv.exceptions.CsvValidationException;
 
 import Backend.RoutingEngine;
-import Database.Queries.DbQuery;
 import Database.Queries.TripIdQuery;
 
-public class TestTripIdQuery extends DbQuery{
+public class TestTripIdQuery {
 /**
  * we're using Unit testing as we need to asses the functionality of our method getTripId.
  * We are gonna do so by using the assertEquals method to check if it returns the expected list of trips

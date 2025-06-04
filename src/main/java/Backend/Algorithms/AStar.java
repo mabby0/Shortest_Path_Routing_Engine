@@ -29,16 +29,13 @@ public class AStar {
         RoutingEngine engine = new RoutingEngine();
         engine.loadDatabase("src/main/resources/hsl.zip");
 
-
         Node startingNode = new Node(new Coordinate(60.1571193,24.8578216), 600);
         Node destinationNode = new Node(new Coordinate(60.2123793,24.9491987), 0);
 
         long start = System.currentTimeMillis();
         AStar a = new AStar(startingNode, destinationNode, 660);
         System.err.println("A* runtime = " + (System.currentTimeMillis() - start) + " ms");
-        a.getRoute().printRoute();
         System.err.println("final time: " + a.getTripTime() + " minutes");
-
     }
 
     public AStar(Node startingNode, Node destinationNode, int startTime) {
@@ -106,10 +103,10 @@ public class AStar {
                     if ("walk".equals(neighbor.getTransportType())) {
                         edgeTime = walkingCalculator.calculateTime(current.getCoordinate(), neighbor.getCoordinate());
                     }
-                    if (("ride".equals(neighbor.getTransportType())) && (current.getTransportType().equals("walk"))) {
+                    if ((!"walk".equals(neighbor.getTransportType())) && (current.getTransportType().equals("walk"))) {
                         edgeTime = walkingCalculator.calculateTime(current.getCoordinate(), neighbor.getCoordinate());
                     }
-                    if ((current.getTransportType().equals("ride")) && (neighbor.getTransportType().equals("walk"))) {
+                    if ((!current.getTransportType().equals("walk")) && (neighbor.getTransportType().equals("walk"))) {
                         // Ensure walking starts AFTER transit arrival time
                         int walkingTime = walkingCalculator.calculateTime(current.getCoordinate(), neighbor.getCoordinate());
                         edgeTime = walkingTime;

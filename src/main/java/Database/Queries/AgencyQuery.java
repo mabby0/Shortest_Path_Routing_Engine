@@ -10,7 +10,7 @@ import java.sql.SQLException;
 
 import Database.GtfsLoader;
 
-public class AgencyQuery extends DbQuery{
+public class AgencyQuery {
 
     public String getAgency (String tripId) {
         String sql = """
@@ -19,7 +19,7 @@ public class AgencyQuery extends DbQuery{
         """;
 
         try (Connection connection = GtfsLoader.getConnection();
-              PreparedStatement st = connection.prepareStatement(sql)) {
+            PreparedStatement st = connection.prepareStatement(sql)) {
             var rs = st.executeQuery();
 
             while (rs.next()) {

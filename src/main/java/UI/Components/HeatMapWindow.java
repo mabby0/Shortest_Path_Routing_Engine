@@ -50,7 +50,8 @@ public class HeatMapWindow {
     
     private TextField coordinateField;
     private VBox heatmapBox;
-    private Button generateButton;
+    private Button generateButton1;
+    private Button generateButton2;
     private Button resetButton;
     private TextField activeField;
     private ComboBox<String> timeOptions;
@@ -62,8 +63,8 @@ public class HeatMapWindow {
 
     private WaypointManager waypointManager;
     private WindowManager windowManager;
-    //private HeatmapPainter heatmapPainter;
-    private CustomWaypointPainter heatmapPainter;
+    private HeatmapPainter heatmapPainter2;
+    private CustomWaypointPainter heatmapPainter1;
     private Map<Coordinate, Integer> heatmapData;
     private static Coordinate coordinate;
 
@@ -143,17 +144,22 @@ public class HeatMapWindow {
         heatMapHBox.setPadding(new Insets(5, 10, 5, 10));
         
         
-        generateButton = new Button("Generate Heatmap");
+        generateButton1 = new Button("Generate Heatmap #1");
+        generateButton2 = new Button("Generate Heatmap #2");
         resetButton = new Button("Reset");
-        generateButton.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
+        generateButton1.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
+        generateButton2.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
         resetButton.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
-        generateButton.setPrefWidth(200);
+        generateButton1.setPrefWidth(200);
+        generateButton2.setPrefWidth(200);
         resetButton.setPrefWidth(200);
+
+
 
         setupButtonActions();
 
         heatmapBox = new VBox(10);
-        heatmapBox.getChildren().addAll(coordinateField, generateButton, resetButton);
+        heatmapBox.getChildren().addAll(coordinateField, generateButton1, generateButton2, resetButton);
         heatmapBox.setStyle("-fx-background-color: white;");
         heatmapBox.setPadding(new Insets(20));
         heatmapBox.setPrefWidth(250);
@@ -187,7 +193,8 @@ public class HeatMapWindow {
         return gridHeatBox.getValue();
     }
     private void setupButtonActions() {
-        generateButton.setOnAction(e -> generateHeatmap());
+        generateButton1.setOnAction(e -> generateHeatmap1());
+        generateButton2.setOnAction(e -> generateHeatmap2());
         resetButton.setOnAction(e -> resetMap());
     }
 
@@ -207,7 +214,7 @@ public class HeatMapWindow {
         return (hour * 60 + minute);
     }
 
-    private void generateHeatmap() {
+    private void generateHeatmap1() {
         if (coordinateField.getText().isEmpty()) {
             DirectionsWindow.showError("Please enter coordinates.", "Input Error");
             return;
@@ -225,8 +232,31 @@ public class HeatMapWindow {
         //Heatmap heatmap = new Heatmap(gridCells, originNode);
         DijkstraHeatmap dijkstraHeatmap = new DijkstraHeatmap(coordinate, timeInSeconds);
 
-        heatmapPainter = new CustomWaypointPainter(dijkstraHeatmap.coordinatesEarliestArrival);
+        heatmapPainter1 = new CustomWaypointPainter(dijkstraHeatmap.coordinatesEarliestArrival);
         //heatmapPainter = new HeatmapPainter(gridCells, heatmapData, helsinkiSquare.get(0), helsinkiSquare.get(1), gridSize);
+
+        updateMapOverlay();
+    }
+
+    private void generateHeatmap2() {
+        if (coordinateField.getText().isEmpty()) {
+            DirectionsWindow.showError("Please enter coordinates.", "Input Error");
+            return;
+        }
+
+        int gridSize = getGridInput();
+        List<Coordinate> helsinkiSquare = HelsinkiPolygonMap.getSquare();
+        List<Coordinate> gridCells = new GridPolygonGenerator().generateGridPoints(helsinkiSquare, gridSize);
+
+        coordinate = DirectionsWindow.stringToCoordinate(coordinateField.getText());
+
+        int timeInSeconds = getSelectedTime();
+        Node originNode = new Node(coordinate, timeInSeconds);
+
+        AStarHeatmap heatmap = new AStarHeatmap(gridCells, originNode);
+        heatmapData = heatmap.calculateHeatmap();
+
+        heatmapPainter2 = new HeatmapPainter(gridCells, heatmapData, helsinkiSquare.get(0), helsinkiSquare.get(1), gridSize);
 
         updateMapOverlay();
     }
@@ -235,9 +265,12 @@ public class HeatMapWindow {
         CompoundPainter<JXMapViewer> painter = new CompoundPainter<>();
         List<Painter<JXMapViewer>> painters = new ArrayList<>();
         
-        if (heatmapPainter != null) {
-            painters.add(heatmapPainter);
+        if (heatmapPainter1 != null) {
+            painters.add(heatmapPainter1);
+        } else if (heatmapPainter2 != null){
+            painters.add(heatmapPainter2);
         }
+
         painters.add(waypointManager.getPainter());
         
         painter.setPainters(painters);
@@ -272,9 +305,13 @@ public class HeatMapWindow {
             waypointManager.clearAllWaypoints();
         }
 
-        if (heatmapPainter != null) {
-            //heatmapPainter.clearHeatmap();
-            heatmapPainter.clearHeatmap();
+        if (heatmapPainter1 != null) {
+            heatmapPainter1.clearHeatmap();
+            updateMapOverlay();
+        }
+
+        if (heatmapPainter2 != null){
+            heatmapPainter2.clearHeatmap();
             updateMapOverlay();
         }
 

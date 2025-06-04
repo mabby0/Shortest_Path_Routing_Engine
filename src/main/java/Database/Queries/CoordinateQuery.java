@@ -8,7 +8,7 @@ import DataStructures.Coordinate;
 import DataStructures.Stop;
 import Database.GtfsLoader;
 
-public class CoordinateQuery extends DbQuery{
+public class CoordinateQuery {
     public Coordinate getCoordinateByStopId(String stopId) {
         String sql = """
             SELECT stop_lat, stop_lon
@@ -17,7 +17,7 @@ public class CoordinateQuery extends DbQuery{
             """;
         
          try (Connection connection = GtfsLoader.getConnection();
-              PreparedStatement statement = connection.prepareStatement(sql)) {
+            PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, stopId);
             var rs = statement.executeQuery();
             Coordinate coordinate;

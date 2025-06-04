@@ -96,7 +96,7 @@ public class RoutingEngine {
                             step.put("duration", duration);
                             step.put("startTime", previousNode.getDateTime());
 
-                            if (mode.equals("ride")){
+                            if (!mode.equals("walk")){
                                 String stopName = stopNameQuery.getStopName(currentNode.getStopId());
                                 if (stopName != null){
                                     step.put("stop", stopName);
