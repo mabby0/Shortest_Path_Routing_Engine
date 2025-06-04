@@ -12,8 +12,7 @@ import com.leastfixedpoint.json.*;
 import com.opencsv.exceptions.CsvValidationException;
 
 import Backend.Algorithms.AStar;
-import Backend.Algorithms.DijkstraAlgorithm;
-import Backend.Algorithms.DijkstraHeatmap;
+import Backend.Algorithms.Dijkstra;
 import DataStructures.*;
 
 public class RoutingEngine {
@@ -74,7 +73,7 @@ public class RoutingEngine {
                         String startingTime = (request.get("startingAt").toString());
 
 
-                        Route route = calculateTrip(startingCoordinate, destinationCoordinate, startingTime);
+                        Route route = calculateTripDijkstra(startingCoordinate, destinationCoordinate, startingTime);
                         List<Node> path = route.getPath();
 
                         List<Map<String, Object>> steps = new ArrayList<>();
@@ -93,30 +92,24 @@ public class RoutingEngine {
                             Map<String, Object> toMap = Map.of("lat", lat,"lon", lon);
                             step.put("to", toMap);
 
-                            int duration = currentNode.getGCost() - previousNode.getGCost();
+                            int duration = currentNode.getTime() - previousNode.getTime();
                             step.put("duration", duration);
-
                             step.put("startTime", previousNode.getDateTime());
-
-                            
 
                             if (mode.equals("ride")){
                                 String stopName = stopNameQuery.getStopName(currentNode.getStopId());
                                 if (stopName != null){
-                                step.put("stop", stopName);
+                                    step.put("stop", stopName);
                                 }
-
                                 String tripId = currentNode.getTripId();
-                                    if (tripId != null) {
-                                        Map<String, String> routeInformation = getRouteInfo(tripId);
-                                        step.put("route", routeInformation);
-                                    }
+                                if (tripId != null) {
+                                    Map<String, String> routeInformation = getRouteInfo(tripId);
+                                    step.put("route", routeInformation);
+                                }
                             }
                             steps.add(step);
                         }
-
                         sendOk(steps);
-                        
                     } catch (Exception e) {
                         sendError("Invalid routeFrom request: " + e.getMessage());
                     }
@@ -127,12 +120,12 @@ public class RoutingEngine {
     }
 
     private Map<String, String> getRouteInfo(String tripId) {
-    Map<String, String> routeInfo = new LinkedHashMap<>();
-    routeInfo.put("operator", agencyQuery.getAgency(tripId));
-    routeInfo.put("shortName", busDetailsQuery.getShortName(tripId));
-    routeInfo.put("longName", busDetailsQuery.getLongName(tripId));
-    routeInfo.put("headSign", busDetailsQuery.getHeadsign(tripId));
-    return routeInfo;
+        Map<String, String> routeInfo = new LinkedHashMap<>();
+        routeInfo.put("operator", agencyQuery.getAgency(tripId));
+        routeInfo.put("shortName", busDetailsQuery.getShortName(tripId));
+        routeInfo.put("longName", busDetailsQuery.getLongName(tripId));
+        routeInfo.put("headSign", busDetailsQuery.getHeadsign(tripId));
+        return routeInfo;
 } 
 
     private Coordinate loadCoordinate(String stringCoordinate) throws Exception{
@@ -169,7 +162,7 @@ public class RoutingEngine {
 
     public Route calculateTripDijkstra (Coordinate startingCoordinate, Coordinate destinationCoordinate, String startTime){
         int startTimeMinutes = timeToMinutes(startTime);
-        DijkstraAlgorithm hm = new DijkstraAlgorithm(startingCoordinate, destinationCoordinate, startTimeMinutes );
+        Dijkstra hm = new Dijkstra(startingCoordinate, destinationCoordinate, startTimeMinutes );
         int startT = timeToMinutes(startTime);
         String StopID = "Start";
         Map<String, Integer> tempMap = hm.computeEarliestArrivalTimes(StopID, startT);
