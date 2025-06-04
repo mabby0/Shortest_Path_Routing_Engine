@@ -7,7 +7,7 @@ import java.sql.SQLException;
 import DataStructures.Stop;
 import Database.GtfsLoader;
 
-public class SequenceQuery extends DbQuery{
+public class SequenceQuery {
     //get neighbors class/method
     public Stop getNextImmediateNeighbor(String stopId, String tripId){
          String sql = """
@@ -20,7 +20,7 @@ public class SequenceQuery extends DbQuery{
             """;
         
          try (Connection connection = GtfsLoader.getConnection();
-              PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setString(1, tripId);
             pstmt.setString(2, stopId);
             pstmt.setString(3, tripId);

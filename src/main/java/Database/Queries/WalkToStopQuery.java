@@ -5,12 +5,14 @@ import Database.GtfsLoader;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public class WalkToStopQuery extends DbQuery{
+public class WalkToStopQuery {
     private int rad = 100;
+    private ResultSet resultSet;
 
     public List<Node> queryWalkStops(Node node){
         List<Node> nearbyNodes = new ArrayList<>();
@@ -68,7 +70,7 @@ public class WalkToStopQuery extends DbQuery{
             catch (Exception e){
                 e.printStackTrace();
             }
-            if (rad < 0 || rad > 3000) {
+            if (rad < 0 || rad > 20000) {
                 rad = 75;
                 break;
             }

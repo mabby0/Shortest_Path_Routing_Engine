@@ -1,6 +1,4 @@
-import Database.Queries.DbQuery;
-
-public class TestCalculateCostQuery extends DbQuery{
+public class TestCalculateCostQuery {
 /**
  * we're using Unit testing as we need to asses the functionality of our method movementCost.
  * We are gonna do so by using the assertEquals() method

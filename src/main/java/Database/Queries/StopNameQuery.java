@@ -15,7 +15,7 @@ public class StopNameQuery {
         """;
 
         try (Connection connection = GtfsLoader.getConnection();
-              PreparedStatement st = connection.prepareStatement(sql)) {
+            PreparedStatement st = connection.prepareStatement(sql)) {
             st.setString(1, stopId);
             var rs = st.executeQuery();
 
