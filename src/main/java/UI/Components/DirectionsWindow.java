@@ -1,5 +1,6 @@
 package UI.Components;
 
+import Database.GtfsLoader;
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.painter.CompoundPainter;
 import org.jxmapviewer.viewer.GeoPosition;
@@ -12,6 +13,7 @@ import UI.Window.WindowManager;
 import Backend.RoutingEngine;
 import javafx.scene.control.TextArea;
 
+import java.sql.SQLException;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,6 +38,11 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 
+import javax.swing.plaf.nimbus.State;
+import java.sql.ResultSet;
+import java.sql.Statement;
+import java.sql.Connection;
+
 
 public class DirectionsWindow {
     private String directionsTitle = "GET DIRECTIONS";
@@ -50,6 +57,7 @@ public class DirectionsWindow {
     private VBox directionsBox;
     private Button goButton;
     private Button resetButton;
+    private Button displayStopsButton;
 
     private RoutePainter routePainter;
     private TextField activeField = null; //Track which field is active
@@ -119,6 +127,8 @@ public class DirectionsWindow {
 
         goButton = new Button ("Go");
         resetButton = new Button ("Reset");
+        displayStopsButton = new Button ("Display all Stops");
+
         goButton.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
         String buttonStyle = "-fx-background-color: rgb(173, 173, 173);" +    
                             "-fx-text-fill: rgb(9, 9, 9);";
@@ -127,7 +137,12 @@ public class DirectionsWindow {
         resetButton.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
         resetButton.setPrefWidth(80);
 
-        directionsBox = new VBox (10, startField, endField, hourMinBox, goButton, resetButton);
+        displayStopsButton.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
+        displayStopsButton.setPrefWidth(130);
+        VBox.setMargin(displayStopsButton, new Insets(20, 0, 0, 0));
+
+
+        directionsBox = new VBox (10, startField, endField, hourMinBox, goButton, resetButton, displayStopsButton);
         directionsBox.setStyle("-fx-background-color: white;");
         directionsBox.setPadding( new Insets(20,20,20,20));
         directionsBox.setPrefWidth(250);
@@ -136,6 +151,16 @@ public class DirectionsWindow {
         resetButton.setOnAction(e -> {
             resetMap();
         });
+
+        displayStopsButton.setOnAction(e -> {
+            try {
+                drawAllStopsToTheMap();
+            } catch (Exception ex) {
+                showError("Error with loading all Stops" + ex.getMessage(),"Database loading error");
+            }
+        });
+
+
         
         routeInformation = new TextArea();
         routeInformation.setEditable(false);
@@ -385,6 +410,8 @@ public class DirectionsWindow {
         routeInformation.setVisible(false);
     }
 
+
+
     public static void showError(String message, String title) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(title);
@@ -393,4 +420,31 @@ public class DirectionsWindow {
         alert.showAndWait();
     }
 
+    private void drawAllStopsToTheMap() throws SQLException {
+        if (waypointManager == null) {
+            showError("WaypointManager not working", "Intern Error");
+            return;
+        }
+        waypointManager.clearAllWaypoints();
+        waypointManager.clearRoute();
+        String sql = "SELECT stop_lat, stop_lon FROM stops";
+        try (Connection conn = GtfsLoader.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)){
+            while (rs.next()){
+                    double lat = rs.getDouble("stop_lat");
+                    double lon = rs.getDouble("stop_lon");
+                    GeoPosition gp = new GeoPosition(lat, lon);
+                    waypointManager.addWaypoint(gp);
+            }
+        }
+        CompoundPainter<JXMapViewer> painter = new CompoundPainter<>();
+        List<Painter<JXMapViewer>> painters = new ArrayList<>();
+        painters.add(waypointManager.getPainter());
+        painter.setPainters(painters);
+
+        waypointManager.getMapViewer().setOverlayPainter(painter);
+        waypointManager.updateMap();
+
+    }
 }   
