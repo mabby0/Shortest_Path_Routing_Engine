@@ -1,8 +1,8 @@
 package Benchmarks.RoutingEngineCorrectness;
 
-import Backend.Algorithms.AStar;
+import Backend.RoutingEngine;
 import DataStructures.Coordinate;
-import DataStructures.Node;
+import DataStructures.Route;
 import Helper.Calculator.WalkingCalculator;
 import Helper.Polygon.HelsinkiPolygonMap;
 import Helper.Polygon.RandomPolygonGenerator;
@@ -15,14 +15,17 @@ import java.util.*;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import com.opencsv.exceptions.CsvValidationException;
+
 /**
  * This class connects to a Open Trip Planner server (if you want to run one locally, follow the readme instructions) and makes a lot of routing requests. It also runs our engine and saves both results to a csv file
  */
 public class RoutingComparator {
+    private RoutingEngine routingEngine = new RoutingEngine();
     private RandomPolygonGenerator randomPolygonGenerator = new RandomPolygonGenerator();
     private WalkingCalculator walkingCalculator = new WalkingCalculator();
     private final String OTP_API_URL = "http://localhost:8080/otp/routers/default/plan";
-    private final int MAX_TRIPS = 20000;
+    private final int MAX_TRIPS = 5000;
 
     static class TripResult {
         double startLat, startLon, endLat, endLon;
@@ -55,6 +58,12 @@ public class RoutingComparator {
 
     public void run() {
         List<TripResult> results = new ArrayList<>();
+        try {
+            routingEngine.loadDatabase("src/main/resources/hsl.zip");
+        } catch (CsvValidationException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
         Random random = new Random();
         int successfulTrips = 0;
 
@@ -65,16 +74,13 @@ public class RoutingComparator {
                 double distance = walkingCalculator.calculateDistance(startCoord, endCoord);
 
                 int startTimeMin = random.nextInt(900) + 420; // random time between 7 am and 10 pm
-                Node startNode = new Node(startCoord, startTimeMin);
-                Node endNode = new Node(endCoord, 0);
-                
-                AStar aStar = new AStar(startNode, endNode, startTimeMin);
-                int routeTime = aStar.getTripTime();
-            
+                String startTime = intTimeToString(startTimeMin);
+
+                Route route = routingEngine.calculateTripDijkstra(startCoord, endCoord, startTime);
                 int optTime = getOTPTripTime(startCoord.getLatitude(), startCoord.getLongitude(), endCoord.getLatitude(), endCoord.getLongitude(), startTimeMin);
                 
-                if (optTime > 0 && routeTime > 0) {
-                    results.add(new TripResult(startCoord.getLatitude(), startCoord.getLongitude(), endCoord.getLatitude(), endCoord.getLongitude(), routeTime, optTime, distance, intTimeToString(startTimeMin)));
+                if (optTime > 0 && route.getTripTime() > 0) {
+                    results.add(new TripResult(startCoord.getLatitude(), startCoord.getLongitude(), endCoord.getLatitude(), endCoord.getLongitude(), route.getTripTime(), optTime, distance, intTimeToString(startTimeMin)));
                     successfulTrips++;
                     System.err.println("Processed trip " + successfulTrips + "/" + MAX_TRIPS);
                 }
