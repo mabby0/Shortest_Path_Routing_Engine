@@ -42,7 +42,7 @@ public class TransportTypeQuery {
         } catch (SQLException e) {
             System.err.println("Error Transport time Query: " + e.getMessage());
         }
-        return null;
+        return "ride";
     }
 
     public String TransportTypeToName (String vehicle){
