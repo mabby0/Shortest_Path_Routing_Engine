@@ -12,6 +12,7 @@ import com.leastfixedpoint.json.*;
 import com.opencsv.exceptions.CsvValidationException;
 
 import Backend.Algorithms.AStar;
+import Backend.Algorithms.DijkstraAlgorithm;
 import Backend.Algorithms.DijkstraHeatmap;
 import DataStructures.*;
 
@@ -168,7 +169,7 @@ public class RoutingEngine {
 
     public Route calculateTripDijkstra (Coordinate startingCoordinate, Coordinate destinationCoordinate, String startTime){
         int startTimeMinutes = timeToMinutes(startTime);
-        DijkstraHeatmap hm = new DijkstraHeatmap(startingCoordinate, destinationCoordinate, startTimeMinutes );
+        DijkstraAlgorithm hm = new DijkstraAlgorithm(startingCoordinate, destinationCoordinate, startTimeMinutes );
         int startT = timeToMinutes(startTime);
         String StopID = "Start";
         Map<String, Integer> tempMap = hm.computeEarliestArrivalTimes(StopID, startT);
