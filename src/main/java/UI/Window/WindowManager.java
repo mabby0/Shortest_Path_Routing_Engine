@@ -18,6 +18,7 @@ import javafx.scene.control.Button;
 
 import org.jxmapviewer.viewer.GeoPosition;
 
+import UI.Components.AlgorithmSelectionWindow;
 import UI.Components.CityDisplay;
 import UI.Components.DirectionsWindow;
 import UI.Components.HeatMapWindow;
@@ -33,6 +34,7 @@ public class WindowManager {
     private final DirectionsWindow directionsWindow;
     private final MapComponent mapComponent;
     private final HeatMapWindow heatMapWindow;
+    private AlgorithmSelectionWindow algorithmSelectionWindow;
     
     private Button directionsButton;
     private Button heatmap;
@@ -45,6 +47,7 @@ public class WindowManager {
         this.cityDisplay = new CityDisplay("Helsinki");
         this.temperatureDisplay = new TemperatureDisplay(9.0);
         this.directionsWindow= new DirectionsWindow();
+        directionsWindow.setWindowManager(this);
         this.mapComponent = new MapComponent();
         this.heatMapWindow = new HeatMapWindow();
         initializeWindow();
@@ -110,12 +113,25 @@ public class WindowManager {
         return mainMenu;
     }
 
-    private void showDirectionsWindow() {
-        VBox mainMenu = (VBox) root.getLeft();
-        mainMenu.setVisible(false);
-        directionsWindow.setWindowManager(this);
-        root.setLeft(leftSide);
+    public void showDirectionsWindow(DirectionsWindow directionsWindow) {
+        clearRoot();
         leftSide.setVisible(true);
+        directionsWindow.setWaypointManager(mapComponent.getWaypointManager());
+        root.setLeft(directionsWindow.createLeftDirectionsWindow());
+    }
+
+    private void clearRoot() {
+        root.setLeft(null);
+        if (leftSide != null) {
+            leftSide.setVisible(false);
+        }
+        if (heatmapSide != null) {
+            heatmapSide.setVisible(false);
+        }
+    }
+
+    public void showDirectionsWindow(){
+        showAlgorithmSelectionWindow();
     }
 
     private void showHeatmapWindow() {
@@ -146,6 +162,14 @@ public class WindowManager {
                 }
             }
         });
+    }
+
+    public void showAlgorithmSelectionWindow(){
+        if (algorithmSelectionWindow == null){
+            algorithmSelectionWindow = new AlgorithmSelectionWindow(this, directionsWindow);
+        }
+        clearRoot();
+        root.setLeft(algorithmSelectionWindow.createAlgorithmSelectionWindow());
     }
 
     private void createScene() {
