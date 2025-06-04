@@ -26,6 +26,7 @@ public class Node {
     private SequenceQuery sequenceQuery = new SequenceQuery();
     private TripIdQuery tripIdQuery = new TripIdQuery();
     private WalkToStopQuery walkToStopQuery = new WalkToStopQuery();
+    private TransportTypeQuery transportTypeQuery = new TransportTypeQuery();
     private String transportType;
 
     public Node (String stopId, String tripId, int time){
@@ -35,7 +36,7 @@ public class Node {
         this.edges = new ArrayList<>();
         this.coordinate = coordinateQuery.getCoordinateByStopId(this.stopId);
         this.gCost = Integer.MAX_VALUE;
-        this.transportType = "ride";
+        this.transportType = transportTypeQuery.getTrasnportType(this);
     }
 
     @Override
@@ -82,7 +83,7 @@ public class Node {
                 if (arrival <= this.time || arrival > this.time + maxArrival) continue;
 
                 Node neighbor = new Node(nextStop.getStopId(), tripId, arrival);
-                neighbor.setTransportType("ride");
+                neighbor.setCoordinate(coordinateQuery.getCoordinateByStopId(nextStop.getStopId()));
                 neighborSet.add(neighbor);  // duplicates removed by set
             }
         }

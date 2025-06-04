@@ -12,7 +12,7 @@ import Database.GtfsLoader;
    * 3. the headsign
    */
 
-public class BusDetailsQuery extends DbQuery{
+public class BusDetailsQuery {
 
   public String getLongName (String tripId) {
         String sql = """
@@ -23,7 +23,7 @@ public class BusDetailsQuery extends DbQuery{
         """;
 
         try (Connection connection = GtfsLoader.getConnection();
-              PreparedStatement st = connection.prepareStatement(sql)) {
+            PreparedStatement st = connection.prepareStatement(sql)) {
             st.setString(1, tripId);
             var rs = st.executeQuery();
 

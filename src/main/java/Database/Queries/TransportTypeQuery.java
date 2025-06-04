@@ -18,7 +18,7 @@ import java.sql.SQLException;
 import DataStructures.Node;
 import Database.GtfsLoader;
 
-public class TransportTypeQuery extends DbQuery{
+public class TransportTypeQuery {
 
      public String getTrasnportType (Node node) {
     
@@ -31,7 +31,7 @@ public class TransportTypeQuery extends DbQuery{
         """;
 
         try (Connection connection = GtfsLoader.getConnection();
-              PreparedStatement st = connection.prepareStatement(sql)) {
+            PreparedStatement st = connection.prepareStatement(sql)) {
             st.setString(1, stopID);
             var rs = st.executeQuery();
 

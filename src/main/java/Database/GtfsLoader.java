@@ -101,7 +101,6 @@ public class GtfsLoader {
         try {
             try (Connection connection = getConnection()) {
                 createAndLoadTablesFromZip(connection);
-
                 createIndexes(connection);
                 filterForFirstCalendarDay(connection);
             }

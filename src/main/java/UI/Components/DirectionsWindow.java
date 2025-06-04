@@ -220,9 +220,38 @@ public class DirectionsWindow {
                     icon = "🚶";
                     displayType = "Walk";
                 } else {
-                    icon = "🚌";
+                    switch (transportType.toLowerCase()) {
+                        case "tram":
+                            icon = "🚋";
+                            break;
+                        case "metro":
+                            icon = "🚇";
+                            break;
+                        case "rail":
+                        case "train":
+                            icon = "🚂";
+                            break;
+                        case "bus":
+                            icon = "🚌";
+                            break;
+                        case "ferry":
+                            icon = "⛴️";
+                            break;
+                        case "cable tram":
+                            icon = "🚟";
+                            break;
+                        case "aerial lift":
+                            icon = "🚡";
+                            break;
+                        case "funicular":
+                            icon = "🚞";
+                            break;
+                        default:
+                            icon = "🚌";
+                            break;
+                    }
                     String routeNumber = node.getRouteNumber();
-                    displayType = "Take transport " + (routeNumber != null ? routeNumber : "");
+                    displayType = "Take " + transportType + " " + (routeNumber != null ? routeNumber : "");
                 }
                     
                 routeText.append(icon).append(" ").append(displayType)
@@ -236,7 +265,7 @@ public class DirectionsWindow {
             routeText.append("   ").append(formatCoordinate(lastNode.getCoordinate())).append("\n");
             routeInformation.setText(routeText.toString());
 
-            System.out.println(routeText.toString());
+            System.err.println(routeText.toString());
             routeInformation.setText(routeText.toString());
             routeInformation.setVisible(true);
 

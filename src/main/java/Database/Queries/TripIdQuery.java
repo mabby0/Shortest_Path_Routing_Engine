@@ -8,7 +8,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class TripIdQuery extends DbQuery{
+public class TripIdQuery {
     private List<String> trips;
 
     public List<String> getTripId(String stopId, int startTime, int maximumTime) {
@@ -27,7 +27,7 @@ public class TripIdQuery extends DbQuery{
         trips = new ArrayList<>();
 
         try (Connection connection = GtfsLoader.getConnection();
-             PreparedStatement pstmt = connection.prepareStatement(sql)){
+            PreparedStatement pstmt = connection.prepareStatement(sql)){
             String timeUntil = minuteToString(maximumTime + startTime);
             String startSearch = minuteToString(startTime);
             
