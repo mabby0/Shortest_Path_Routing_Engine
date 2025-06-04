@@ -3,13 +3,13 @@ package Backend.Algorithms;
 import java.util.*;
 import DataStructures.*;
 
-public class Heatmap {
+public class AStarHeatmap {
     private AStar aStar;
     private Map<Coordinate, Integer> tripTimeMap = new HashMap<>();;
     private List<Coordinate> destinations;
     private Node origin;
 
-    public Heatmap (List<Coordinate> destinations, Node origin) {
+    public AStarHeatmap (List<Coordinate> destinations, Node origin) {
         this.destinations = destinations;
         this.origin = origin;
     }

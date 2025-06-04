@@ -13,7 +13,7 @@ import UI.Components.Helper.HeatmapLegend;
 import UI.Components.Helper.HeatmapPainter;
 import UI.Components.Helper.WaypointManager;
 import UI.Window.WindowManager;
-import Backend.Algorithms.Heatmap;
+import Backend.Algorithms.AStarHeatmap;
 import DataStructures.Coordinate;
 import DataStructures.Node;
 import Helper.Polygon.GridPolygonGenerator;

@@ -24,7 +24,7 @@ import Database.Queries.CoordinateQuery;
     public DijkstraHeatmap (Coordinate start, int startTime) {
       CoordinateQuery coordinateQuery= new CoordinateQuery();
       this.scheduleMap = dijkstraLoader.addStartStop(this.scheduleMap, start);
-      DijkstraAlgorithm alg= new DijkstraAlgorithm(start, startTime);
+      Dijkstra alg = new Dijkstra(start, startTime);
     
       Map<String, Integer> earliestArrival = alg.computeEarliestArrivalTimes("Start", startTime);
       this.coordinatesEarliestArrival = new HashMap<>();

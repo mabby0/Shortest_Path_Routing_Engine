@@ -6,20 +6,20 @@ import DataStructures.*;
 import Database.DijkstraLoader;
 import Database.Queries.CoordinateQuery;
 
-  public class DijkstraAlgorithm {
+  public class Dijkstra {
 
     public Map<Waypoint, Integer> coordinatesEarliestArrival;
     private static Map<String, DijkstraEdge> stopArrivalEdgeMap; 
     DijkstraLoader dijkstraLoader = new DijkstraLoader();
     Map<String, List<DijkstraEdge>> scheduleMap= dijkstraLoader.DKSloader();
     
-    public DijkstraAlgorithm(Coordinate start, Coordinate dest, int startTime) { 
+    public Dijkstra(Coordinate start, Coordinate dest, int startTime) { 
         this.scheduleMap = dijkstraLoader.addStartStop(this.scheduleMap, start);
         this.scheduleMap = dijkstraLoader.addDestinationStop(this.scheduleMap, dest);
         computeEarliestArrivalTimes("Start", startTime);
     }
 
-    public DijkstraAlgorithm(Coordinate start, int startTime) { 
+    public Dijkstra(Coordinate start, int startTime) { 
         this.scheduleMap = dijkstraLoader.addStartStop(this.scheduleMap, start);
         computeEarliestArrivalTimes("Start", startTime);
     }
