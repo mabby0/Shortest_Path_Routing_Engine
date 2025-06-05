@@ -87,7 +87,7 @@ public class DirectionsWindow {
         endField = createTextField("End");  
         
         timeOptions = new ComboBox<>();
-        timeOptions.getItems().addAll("Leave now", "Leave at ...", "Arrive at ...");
+        timeOptions.getItems().addAll("Leave now", "Leave at ...");
         timeOptions.setValue("Leave now");
         timeOptions.setStyle(UI.Components.Styles.UIStyles.TIMEOPTIONSTYLE);
         timeOptions.setPrefWidth(120);
@@ -118,7 +118,7 @@ public class DirectionsWindow {
             
         timeOptions.setOnAction(e -> {
             String selection = timeOptions.getValue();
-            boolean show = selection.equals("Leave at ...") || selection.equals("Arrive at ..."); 
+            boolean show = selection.equals("Leave at ..."); 
                 hours.setVisible(show);
                 minutes.setVisible(show);
                 colon.setVisible(show);
