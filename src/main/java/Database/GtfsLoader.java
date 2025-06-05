@@ -7,6 +7,8 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -113,7 +115,8 @@ public class GtfsLoader {
         String[] indexSQLs = {
                 "CREATE INDEX IF NOT EXISTS index_StopTimes_On_StopId_And_DepartureTime ON stop_times (stop_id, departure_time);",
                 "CREATE INDEX IF NOT EXISTS index_StopTimes_On_ripId_And_StopSequence ON stop_times (trip_id, stop_sequence);",
-                "CREATE INDEX IF NOT EXISTS idx_Stops_On_lat_lon ON stops (stop_lat, stop_lon);"
+                "CREATE INDEX IF NOT EXISTS idx_Stops_On_lat_lon ON stops (stop_lat, stop_lon);",
+                "CREATE INDEX IF NOT EXISTS idx_StopTimes_On_tripId ON stop_times (trip_id);",
         };
 
         try (Statement stmt = connection.createStatement()) {
@@ -269,8 +272,14 @@ public class GtfsLoader {
 
         try (CSVReader csvReader = new CSVReader(br)){
             String [] values;
-            int batchSize = 1000;
+            int batchSize = 100000;
             int count = 0;
+
+            List<Integer> timeColumns = IntStream.range(0, columns.length)
+                    .filter(idx -> {
+                        String cleaned = QUOTE_PATTERN.matcher(columns[idx]).replaceAll("");
+                        return cleaned.equals("arrival_time") || cleaned.equals("departure_time");
+                    }).boxed().toList();
 
             while ((values = csvReader.readNext()) != null) {
                 if (values.length != columns.length) {
@@ -278,9 +287,7 @@ public class GtfsLoader {
                 }
 
                 for (int i = 0; i < values.length; i++) {
-                    String clean= QUOTE_PATTERN.matcher(columns[i]).replaceAll("");
-
-                    if((clean.equals("arrival_time")||clean.equals("departure_time"))&&(values[i].length()==7)){
+                    if(timeColumns.contains(i)&&(values[i].length()==7)){
                         pstmt.setString(i + 1, "0"+values[i]);
                     }else {
                         pstmt.setString(i + 1, values[i]);

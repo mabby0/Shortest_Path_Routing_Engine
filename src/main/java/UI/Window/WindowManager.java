@@ -18,6 +18,7 @@ import javafx.scene.control.Button;
 
 import org.jxmapviewer.viewer.GeoPosition;
 
+import UI.Components.AlgorithmSelectionWindow;
 import UI.Components.CityDisplay;
 import UI.Components.DirectionsWindow;
 import UI.Components.HeatMapWindow;
@@ -33,6 +34,7 @@ public class WindowManager {
     private final DirectionsWindow directionsWindow;
     private final MapComponent mapComponent;
     private final HeatMapWindow heatMapWindow;
+    private AlgorithmSelectionWindow algorithmSelectionWindow;
     
     private Button directionsButton;
     private Button heatmap;
@@ -45,6 +47,7 @@ public class WindowManager {
         this.cityDisplay = new CityDisplay("Helsinki");
         this.temperatureDisplay = new TemperatureDisplay(9.0);
         this.directionsWindow= new DirectionsWindow();
+        directionsWindow.setWindowManager(this);
         this.mapComponent = new MapComponent();
         this.heatMapWindow = new HeatMapWindow();
         initializeWindow();
@@ -54,6 +57,7 @@ public class WindowManager {
         configureRoot();
         createScene();
         configureStage();
+        algorithmSelectionWindow = new AlgorithmSelectionWindow(this, directionsWindow, heatMapWindow);
     }
 
 
@@ -101,8 +105,8 @@ public class WindowManager {
         directionsButton.setPrefWidth(200);
         heatmap.setPrefWidth(200);
         
-        directionsButton.setOnAction(event -> showDirectionsWindow());
-        heatmap.setOnAction(event -> showHeatmapWindow());
+        directionsButton.setOnAction(event -> showDirectionAlgorithmSelection());
+        heatmap.setOnAction(event -> showHeatmapAlgorithmSelection());
         directionsButton.setStyle("-fx-color: white;");
         
         mainMenu.getChildren().addAll(directionsButton, heatmap);
@@ -110,15 +114,54 @@ public class WindowManager {
         return mainMenu;
     }
 
-    private void showDirectionsWindow() {
+    public void showDirectionsWindow(DirectionsWindow directionsWindow) {
+        if (algorithmSelectionWindow == null) {
+            algorithmSelectionWindow = new AlgorithmSelectionWindow(this, directionsWindow, heatMapWindow);
+        }
+        algorithmSelectionWindow.setIsHeatMap(false);
+        clearRoot();
+        root.setLeft(algorithmSelectionWindow.createAlgorithmSelectionWindow());
+    }
+
+    private void clearRoot() {
+        root.setLeft(null);
+        if (leftSide != null) {
+            leftSide.setVisible(false);
+        }
+        if (heatmapSide != null) {
+            heatmapSide.setVisible(false);
+        }
+    }
+
+    public void showDirectionsWindow(){
         VBox mainMenu = (VBox) root.getLeft();
         mainMenu.setVisible(false);
+        mapComponent.setDirectionsWindow(directionsWindow);
+        directionsWindow.setWaypointManager(mapComponent.getWaypointManager());
         directionsWindow.setWindowManager(this);
         root.setLeft(leftSide);
         leftSide.setVisible(true);
     }
 
-    private void showHeatmapWindow() {
+    public void showHeatmapAlgorithmSelection() {
+        if (algorithmSelectionWindow == null) {
+            algorithmSelectionWindow = new AlgorithmSelectionWindow(this, directionsWindow, heatMapWindow);
+        }
+        algorithmSelectionWindow.setIsHeatMap(true);
+        clearRoot();
+        root.setLeft(algorithmSelectionWindow.createAlgorithmSelectionWindow());
+    }
+
+    public void showDirectionAlgorithmSelection() {
+        if (algorithmSelectionWindow == null) {
+            algorithmSelectionWindow = new AlgorithmSelectionWindow(this, directionsWindow, heatMapWindow);
+        }
+        algorithmSelectionWindow.setIsHeatMap(false);
+        clearRoot();
+        root.setLeft(algorithmSelectionWindow.createAlgorithmSelectionWindow());
+    }
+
+    public void showHeatmapWindow() {
         VBox mainMenu = (VBox) root.getLeft();
         mainMenu.setVisible(false);
         mapComponent.setHeatMapWindow(heatMapWindow);
@@ -146,6 +189,14 @@ public class WindowManager {
                 }
             }
         });
+    }
+
+    public void showAlgorithmSelectionWindow(){
+        if (algorithmSelectionWindow == null){
+            algorithmSelectionWindow = new AlgorithmSelectionWindow(this, directionsWindow, heatMapWindow);
+        }
+        clearRoot();
+        root.setLeft(algorithmSelectionWindow.createAlgorithmSelectionWindow());
     }
 
     private void createScene() {

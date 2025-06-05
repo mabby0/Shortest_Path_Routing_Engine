@@ -58,6 +58,7 @@ public class DirectionsWindow {
     private Button goButton;
     private Button resetButton;
     private Button displayStopsButton;
+    private String selectedAlgorithm;
 
     private RoutePainter routePainter;
     private TextField activeField = null; //Track which field is active
@@ -86,7 +87,7 @@ public class DirectionsWindow {
         endField = createTextField("End");  
         
         timeOptions = new ComboBox<>();
-        timeOptions.getItems().addAll("Leave now", "Leave at ...", "Arrive at ...");
+        timeOptions.getItems().addAll("Leave now", "Leave at ...");
         timeOptions.setValue("Leave now");
         timeOptions.setStyle(UI.Components.Styles.UIStyles.TIMEOPTIONSTYLE);
         timeOptions.setPrefWidth(120);
@@ -117,7 +118,7 @@ public class DirectionsWindow {
             
         timeOptions.setOnAction(e -> {
             String selection = timeOptions.getValue();
-            boolean show = selection.equals("Leave at ...") || selection.equals("Arrive at ..."); 
+            boolean show = selection.equals("Leave at ..."); 
                 hours.setVisible(show);
                 minutes.setVisible(show);
                 colon.setVisible(show);
@@ -191,7 +192,7 @@ public class DirectionsWindow {
                 selectedTime = LocalTime.of(selectedHour, selectedMinute);
             }
 
-
+            Route route;
             RoutingEngine engine = new RoutingEngine();
             try {
                 engine.loadDatabase("src/main/resources/hsl.zip");
@@ -199,7 +200,12 @@ public class DirectionsWindow {
                 // TODO Auto-generated catch block
                 e1.printStackTrace();
             }
-            Route route = engine.calculateTripDijkstra(startCoordinate, endCoordinate, selectedTime.toString());
+            
+            if (selectedAlgorithm.equals("AStar")){
+                route = engine.calculateTrip(startCoordinate, endCoordinate, selectedTime.toString());
+            } else {
+                route = engine.calculateTripDijkstra(startCoordinate, endCoordinate, selectedTime.toString());
+            }
 
             StringBuilder routeText = new StringBuilder();
             routeText.append("🕒 Total journey time: ").append(route.getTripTime()).append(" minutes\n\n");
@@ -355,6 +361,7 @@ public class DirectionsWindow {
         );
         textField.setOnMouseClicked(e -> {
             activeField = textField;
+            e.consume();
         });
 
         return textField;
@@ -408,15 +415,38 @@ public class DirectionsWindow {
         if(activeField == null) return;
 
         String coords = String.format("%.6f, %.6f", position.getLatitude(), position.getLongitude());
-        if(activeField == startField){
+
+        if (activeField == startField) {
             startField.setText(coords);
-            waypointManager.setStartWaypoint(position);
-        } else if(activeField == endField){
+            if (waypointManager != null) {
+                waypointManager.clearWaypoints();  
+                waypointManager.setStartWaypoint(position);
+                updateMapOverlay();
+            }
+        } else if (activeField == endField) {
             endField.setText(coords);
-            waypointManager.setEndWaypoint(position);
+            if (waypointManager != null) {
+                waypointManager.setEndWaypoint(position);
+                updateMapOverlay();
+            }
         }
 
-        activeField = null; //Reset active field after use
+        activeField = null; 
+    }
+
+    private void updateMapOverlay() {
+        CompoundPainter<JXMapViewer> painter = new CompoundPainter<>();
+        List<Painter<JXMapViewer>> painters = new ArrayList<>();
+        
+        if (routePainter != null) {
+            painters.add(routePainter);
+        }
+        
+        painters.add(waypointManager.getPainter());
+        painter.setPainters(painters);
+        
+        waypointManager.getMapViewer().setOverlayPainter(painter);
+        waypointManager.updateMap();
     }
 
     private void resetMap(){
@@ -475,5 +505,9 @@ public class DirectionsWindow {
         waypointManager.getMapViewer().setOverlayPainter(painter);
         waypointManager.updateMap();
 
+    }
+
+    public void setSelectedAlgorithm(String algorithm){
+        this.selectedAlgorithm = algorithm;
     }
 }   
