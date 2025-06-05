@@ -5,6 +5,8 @@ import org.jxmapviewer.viewer.*;
 import DataStructures.*;
 import Database.DijkstraLoader;
 import Database.Queries.CoordinateQuery;
+import Database.Queries.WalkToStopQuery;
+import Helper.Calculator.WalkingCalculator;
 
   public class Dijkstra {
 
@@ -16,6 +18,7 @@ import Database.Queries.CoordinateQuery;
     public Dijkstra(Coordinate start, Coordinate dest, int startTime) { 
         this.scheduleMap = dijkstraLoader.addStartStop(this.scheduleMap, start);
         this.scheduleMap = dijkstraLoader.addDestinationStop(this.scheduleMap, dest);
+        this.scheduleMap = directWalking(this.scheduleMap,start, dest);
         computeEarliestArrivalTimes("Start", startTime);
     }
 
@@ -166,5 +169,17 @@ import Database.Queries.CoordinateQuery;
         }
         return new Route(nodePath, arrival_time);
     } 
+
+    public Map<String, List<DijkstraEdge>> directWalking(Map<String, List<DijkstraEdge>> scheduleMap, Coordinate start, Coordinate end){
+        
+        WalkingCalculator calc= new WalkingCalculator();
+        int totwalkTime = calc.calculateTime(start, end);
+        DijkstraEdge directWalk = new DijkstraEdge("Start", "Destination", totwalkTime, 0,1);
+        List<DijkstraEdge> completeEdge = this.scheduleMap.getOrDefault("Start", new ArrayList<>());
+        completeEdge.add(directWalk);
+        this.scheduleMap.put("Start", completeEdge);
+
+        return this.scheduleMap;
+    }
 
 }
