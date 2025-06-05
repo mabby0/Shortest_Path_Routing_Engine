@@ -57,6 +57,7 @@ public class WindowManager {
         configureRoot();
         createScene();
         configureStage();
+        algorithmSelectionWindow = new AlgorithmSelectionWindow(this, directionsWindow, heatMapWindow);
     }
 
 
@@ -104,8 +105,8 @@ public class WindowManager {
         directionsButton.setPrefWidth(200);
         heatmap.setPrefWidth(200);
         
-        directionsButton.setOnAction(event -> showDirectionsWindow());
-        heatmap.setOnAction(event -> showHeatmapWindow());
+        directionsButton.setOnAction(event -> showDirectionAlgorithmSelection());
+        heatmap.setOnAction(event -> showHeatmapAlgorithmSelection());
         directionsButton.setStyle("-fx-color: white;");
         
         mainMenu.getChildren().addAll(directionsButton, heatmap);
@@ -114,10 +115,12 @@ public class WindowManager {
     }
 
     public void showDirectionsWindow(DirectionsWindow directionsWindow) {
+        if (algorithmSelectionWindow == null) {
+            algorithmSelectionWindow = new AlgorithmSelectionWindow(this, directionsWindow, heatMapWindow);
+        }
+        algorithmSelectionWindow.setIsHeatMap(false);
         clearRoot();
-        leftSide.setVisible(true);
-        directionsWindow.setWaypointManager(mapComponent.getWaypointManager());
-        root.setLeft(directionsWindow.createLeftDirectionsWindow());
+        root.setLeft(algorithmSelectionWindow.createAlgorithmSelectionWindow());
     }
 
     private void clearRoot() {
@@ -131,10 +134,34 @@ public class WindowManager {
     }
 
     public void showDirectionsWindow(){
-        showAlgorithmSelectionWindow();
+        VBox mainMenu = (VBox) root.getLeft();
+        mainMenu.setVisible(false);
+        mapComponent.setDirectionsWindow(directionsWindow);
+        directionsWindow.setWaypointManager(mapComponent.getWaypointManager());
+        directionsWindow.setWindowManager(this);
+        root.setLeft(leftSide);
+        leftSide.setVisible(true);
     }
 
-    private void showHeatmapWindow() {
+    public void showHeatmapAlgorithmSelection() {
+        if (algorithmSelectionWindow == null) {
+            algorithmSelectionWindow = new AlgorithmSelectionWindow(this, directionsWindow, heatMapWindow);
+        }
+        algorithmSelectionWindow.setIsHeatMap(true);
+        clearRoot();
+        root.setLeft(algorithmSelectionWindow.createAlgorithmSelectionWindow());
+    }
+
+    public void showDirectionAlgorithmSelection() {
+        if (algorithmSelectionWindow == null) {
+            algorithmSelectionWindow = new AlgorithmSelectionWindow(this, directionsWindow, heatMapWindow);
+        }
+        algorithmSelectionWindow.setIsHeatMap(false);
+        clearRoot();
+        root.setLeft(algorithmSelectionWindow.createAlgorithmSelectionWindow());
+    }
+
+    public void showHeatmapWindow() {
         VBox mainMenu = (VBox) root.getLeft();
         mainMenu.setVisible(false);
         mapComponent.setHeatMapWindow(heatMapWindow);
@@ -166,7 +193,7 @@ public class WindowManager {
 
     public void showAlgorithmSelectionWindow(){
         if (algorithmSelectionWindow == null){
-            algorithmSelectionWindow = new AlgorithmSelectionWindow(this, directionsWindow);
+            algorithmSelectionWindow = new AlgorithmSelectionWindow(this, directionsWindow, heatMapWindow);
         }
         clearRoot();
         root.setLeft(algorithmSelectionWindow.createAlgorithmSelectionWindow());

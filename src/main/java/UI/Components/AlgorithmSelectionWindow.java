@@ -15,11 +15,19 @@ public class AlgorithmSelectionWindow {
     private static final int FONT_SIZE = 20;
     private WindowManager windowManager;
     private DirectionsWindow directionsWindow;
+    private HeatMapWindow heatMapWindow;
+    private boolean isHeatMap;
 
-    public AlgorithmSelectionWindow(WindowManager windowManager, DirectionsWindow directionsWindow ) {
+    public AlgorithmSelectionWindow(WindowManager windowManager, DirectionsWindow directionsWindow, HeatMapWindow heatMapWindow ) {
         this.windowManager = windowManager;
         this.directionsWindow = directionsWindow;
         this.directionsWindow.setWindowManager(windowManager);
+        this.heatMapWindow = heatMapWindow;
+        this.isHeatMap = true;
+    }
+
+    public void setIsHeatMap(boolean isHeatMap){
+        this.isHeatMap = isHeatMap;
     }
 
     public VBox createAlgorithmSelectionWindow() {
@@ -27,7 +35,8 @@ public class AlgorithmSelectionWindow {
         container.setAlignment(Pos.CENTER);
         container.setPadding(new Insets(50));
 
-        HBox headerBox = createHeader("Select Routing Algorithm");
+        String headerText = isHeatMap ? "Select Heatmap Algorithm" : "Select Routing Algorithm";
+        HBox headerBox = createHeader(headerText);
         
         Button aStarButton = createAlgorithmButton("A*");
         Button dijkstraButton = createAlgorithmButton("Dijkstra's");
@@ -37,17 +46,21 @@ public class AlgorithmSelectionWindow {
 
         container.getChildren().addAll(headerBox, buttonBox);
 
-        aStarButton.setOnAction(e -> {
-            directionsWindow.setSelectedAlgorithm("AStar");
-            windowManager.showDirectionsWindow(directionsWindow);
-        });
+        aStarButton.setOnAction(e -> handleAlgorithmSelection("AStar"));
+        dijkstraButton.setOnAction(e -> handleAlgorithmSelection("Dijkstra"));
 
-        dijkstraButton.setOnAction(e -> {
-            directionsWindow.setSelectedAlgorithm("Dijkstra");
-            windowManager.showDirectionsWindow(directionsWindow);
-        });
 
         return container;
+    }
+
+    private void handleAlgorithmSelection(String algorithm){
+        if(isHeatMap){
+            heatMapWindow.setSelectedAlgorithm(algorithm);
+            windowManager.showHeatmapWindow();
+        } else {
+            directionsWindow.setSelectedAlgorithm(algorithm);
+            windowManager.showDirectionsWindow();
+        }
     }
 
     private Button createAlgorithmButton(String text) {
