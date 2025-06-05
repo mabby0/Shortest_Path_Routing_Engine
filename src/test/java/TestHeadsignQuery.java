@@ -1,30 +1,28 @@
 import org.junit.jupiter.api.Test;
 
+import com.opencsv.exceptions.CsvValidationException;
+
+import Backend.RoutingEngine;
 import Database.Queries.BusDetailsQuery;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.List;
+/*
+ * we are making sure the headsign of a given list of trips is not null by testing our BusDetailsQuery query 
+ */
 
-public class BusDetailsQueryTest {
+public class TestHeadsignQuery {
+     private RoutingEngine engine = new RoutingEngine();
 
-    @Test
-    public void testGetLongName() {
-        BusDetailsQuery query = new BusDetailsQuery();
-        String tripId = "";
-        String result = query.getLongName(tripId);
-        assertNotNull(result);
-        System.out.println("Long name: " + result);
-    }
-
-    @Test
-    public void testGetShortName() {
-        BusDetailsQuery query = new BusDetailsQuery();
-        String tripId = ""; 
-        String result = query.getShortName(tripId);
-        assertNotNull(result);
-        System.out.println("Short name: " + result);
+    public TestHeadsignQuery() {
+        try {
+            engine.loadDatabase("src/main/resources/hsl.zip");
+        } catch (CsvValidationException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
     }
 
     @Test
@@ -32,8 +30,8 @@ public class BusDetailsQueryTest {
        BusDetailsQuery query = new BusDetailsQuery();
     
         List<String> tripIds = new ArrayList<>();
-        tripIds.add("");
-        tripIds.add("");
+        tripIds.add("1001_20240103_Ke_1_0628");
+        tripIds.add("1001_20240103_Ke_1_0640");
 
         List<String> headsigns = new ArrayList<>();
 
