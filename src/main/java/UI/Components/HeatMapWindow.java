@@ -233,8 +233,8 @@ public class HeatMapWindow {
 
             coordinate = DirectionsWindow.stringToCoordinate(coordinateField.getText());
 
-            int timeInSeconds = getSelectedTime();
-            Node originNode = new Node(coordinate, timeInSeconds);
+            int time = getSelectedTime();
+            Node originNode = new Node(coordinate, time);
 
             AStarHeatmap heatmap = new AStarHeatmap(gridCells, originNode);
             heatmapData = heatmap.calculateHeatmap();
@@ -245,8 +245,8 @@ public class HeatMapWindow {
         } else { 
             coordinate = DirectionsWindow.stringToCoordinate(coordinateField.getText());
     
-            int timeInSeconds = getSelectedTime();
-            DijkstraHeatmap dijkstraHeatmap = new DijkstraHeatmap(coordinate, timeInSeconds);
+            int time = getSelectedTime();
+            DijkstraHeatmap dijkstraHeatmap = new DijkstraHeatmap(coordinate, time);
             heatmapPainter1 = new CustomWaypointPainter(dijkstraHeatmap.coordinatesEarliestArrival);
             
             updateMapOverlay();
