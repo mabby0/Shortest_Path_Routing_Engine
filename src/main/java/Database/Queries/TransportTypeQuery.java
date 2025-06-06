@@ -66,12 +66,23 @@ public class TransportTypeQuery {
         return "Cable tram";
     }
     else if (convertedVehicle==6){
-        return "aerial lift";
+        return "Aerial lift";
     }
     else if (convertedVehicle==7){
         return "Funicular";
     }
-    return "transport type not specified"; 
-    
+    else if (convertedVehicle==11){
+        return "Trolleybus"; 
+    }
+    else if (convertedVehicle==12){
+        return "Monorail";
+    }
+    else if (convertedVehicle==15 || convertedVehicle==109){
+        return "Train";
+    }
+    else if (convertedVehicle==17){
+        return "On-demand bus"; 
+    }
+    return "transport type not specified";
     }
 }
