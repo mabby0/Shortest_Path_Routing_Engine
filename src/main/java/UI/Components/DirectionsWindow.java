@@ -223,39 +223,60 @@ public class DirectionsWindow {
                 String displayType;
                     
                 if (transportType == null || transportType.isEmpty() || transportType.equals("walk")) {
-                    icon = "🚶";
-                    displayType = "Walk";
-                } else {
-                    switch (transportType.toLowerCase()) {
-                        case "tram":
-                            icon = "🚋";
-                            break;
-                        case "metro":
-                            icon = "🚇";
-                            break;
-                        case "rail":
-                        case "train":
-                            icon = "🚂";
-                            break;
-                        case "bus":
-                            icon = "🚌";
-                            break;
-                        case "ferry":
-                            icon = "⛴️";
-                            break;
-                        case "cable tram":
-                            icon = "🚟";
-                            break;
-                        case "aerial lift":
-                            icon = "🚡";
-                            break;
-                        case "funicular":
-                            icon = "🚞";
-                            break;
-                        default:
-                            icon = "🚌";
-                            break;
-                    }
+icon = "🚶";
+displayType = "Walk";
+} else {
+    switch (transportType.toLowerCase()) {
+        case "tram":
+            icon = "🚋";
+            break;
+        case "metro":
+            icon = "🚇";
+            break;
+        case "rail":
+            icon = "🚆";
+            break;
+        case "train":
+            icon = "🚂";
+            break;
+        case "bus":
+            icon = "🚌";
+            break;
+        case "ferry":
+            icon = "⛴️";
+            break;
+        case "cable tram":
+            icon = "🚟";
+            break;
+        case "aerial lift":
+            icon = "🚡";
+            break;
+        case "funicular":
+            icon = "🚞";
+            break;
+        case "trolleybus":
+            icon = "🚎";  
+            break;
+        case "monorail":
+            icon = "🚝";
+            break;
+        case "on-demand bus":
+            icon = "🚐";  
+            break;
+        case "city bike":
+            icon = "🚲";
+            break;
+        case "scooter":
+            icon = "🛴";
+            break;
+        case "taxi":
+            icon = "🚖";
+            break;
+        default:
+            icon = "🚌";
+            break;
+    }
+
                     String routeNumber = node.getRouteNumber();
                     displayType = "Take " + transportType + " " + (routeNumber != null ? routeNumber : "");
                 }
