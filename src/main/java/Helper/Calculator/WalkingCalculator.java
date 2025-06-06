@@ -15,7 +15,7 @@ public class WalkingCalculator {
 
     public int calculateTime(Coordinate start, Coordinate end) {
         double distance = calculateDistance(start, end);
-        int time = (int) ((distance / walkingSpeed) * 60);
+        int time = (int) Math.ceil((distance / walkingSpeed) * 60);
         return time;
     }
 

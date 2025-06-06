@@ -24,7 +24,7 @@ public class TestStopNameQuery {
 
     @Test
     public void testStopName() {
-        String expected= "\"Telakkakatu\"" ;
+        String expected= "Telakkakatu" ;
         assertEquals(expected, query.getStopName("1050417"));
     }
 }
