@@ -5,6 +5,7 @@ import org.jxmapviewer.viewer.*;
 import DataStructures.*;
 import Database.DijkstraLoader;
 import Database.Queries.CoordinateQuery;
+import Helper.Calculator.WalkingCalculator;
 
   public class DijkstraHeatmap{
     public Map<Waypoint, Integer> coordinatesEarliestArrival;
@@ -39,4 +40,22 @@ import Database.Queries.CoordinateQuery;
         this.coordinatesEarliestArrival.put(tempWaypoint, elem.getValue() - startTime);
       }
     }
-}
+
+     public void eliminateClosestStop(Coordinate userCoord) {
+      WalkingCalculator query= new WalkingCalculator();
+      GeoPosition input = new GeoPosition(userCoord.getLatitude(), userCoord.getLongitude());
+      Waypoint closest = null;
+      double smallestDistance = Double.MAX_VALUE;
+      for (Waypoint id : coordinatesEarliestArrival.keySet()) {
+        GeoPosition stop = id.getPosition();
+        double dist = query.calculateDistance(new Coordinate(input.getLatitude(), input.getLongitude()), new Coordinate(stop.getLatitude(), stop.getLongitude()));
+        if (dist < smallestDistance) {
+          smallestDistance = dist;
+          closest = id;
+        }
+      }
+      if (closest != null) {
+        coordinatesEarliestArrival.remove(closest);
+      }
+    }
+  }
