@@ -58,6 +58,25 @@ import Helper.Calculator.WalkingCalculator;
         coordinatesEarliestArrival.remove(closest);
       }
     }
+
+    public Waypoint closestStop(Coordinate userCoord) {
+      WalkingCalculator query= new WalkingCalculator();
+      GeoPosition input = new GeoPosition(userCoord.getLatitude(), userCoord.getLongitude());
+      Waypoint closest = null;
+      double smallestDistance = Double.MAX_VALUE;
+      for (Waypoint id : coordinatesEarliestArrival.keySet()) {
+        GeoPosition stop = id.getPosition();
+        double dist = query.calculateDistance(new Coordinate(input.getLatitude(), input.getLongitude()), new Coordinate(stop.getLatitude(), stop.getLongitude()));
+        if (dist < smallestDistance) {
+          smallestDistance = dist;
+          closest = id;
+        }
+      }
+      if (closest != null) {
+        coordinatesEarliestArrival.remove(closest);
+      }
+      return closest;
+    }
     
     public void eliminateExactStop(Waypoint selectedStop) {
       coordinatesEarliestArrival.remove(selectedStop);

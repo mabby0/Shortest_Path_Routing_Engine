@@ -352,8 +352,10 @@ public class HeatMapWindow {
                 Coordinate selectedCoord = DirectionsWindow.stringToCoordinate(closeStopField.getText());
                 DijkstraHeatmap dijkstraHeatmap = new DijkstraHeatmap(coordinate, getSelectedTime());
                 dijkstraHeatmap.eliminateClosestStop(selectedCoord);
-                GeoPosition closedStopPosition = new GeoPosition(selectedCoord.getLatitude(), selectedCoord.getLongitude());
-                CustomWaypoint closedStopWaypoint = new CustomWaypoint(closedStopPosition,  CustomWaypoint.WaypointType.ROUTE);
+
+                Waypoint closed = dijkstraHeatmap.closestStop(selectedCoord);
+                GeoPosition closedStop = closed.getPosition();
+                CustomWaypoint closedStopWaypoint = new CustomWaypoint(closedStop,  CustomWaypoint.WaypointType.ROUTE);
                 closedStopWaypoints.add(closedStopWaypoint);
                 waypointManager.addClosedStopWaypoint(closedStopWaypoint);
 
