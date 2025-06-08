@@ -132,6 +132,11 @@ public class WaypointManager {
         updatePainter();
     }
 
+    public void addClosedStopWaypoint(CustomWaypoint waypoint){
+        allWaypoints.add(waypoint);
+        updatePainter();
+    }
+
     public void updateMap(){
         mapViewer.repaint();
     }

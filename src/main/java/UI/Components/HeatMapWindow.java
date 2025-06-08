@@ -8,6 +8,7 @@ import org.jxmapviewer.viewer.Waypoint;
 import org.jxmapviewer.viewer.WaypointPainter;
 import org.jxmapviewer.painter.Painter;
 
+import UI.Components.Helper.CustomWaypoint;
 import UI.Components.Helper.CustomWaypointPainter;
 import UI.Components.Helper.HeatmapLegend;
 import UI.Components.Helper.HeatmapPainter;
@@ -35,6 +36,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import lombok.Builder.Default;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -52,6 +54,8 @@ public class HeatMapWindow {
     private VBox heatmapBox;
     private Button generateButton;
     private Button resetButton;
+    private Button closeStop;
+    private TextField closeStopField;
     private TextField activeField;
     private ComboBox<String> timeOptions;
     private ComboBox<Integer> hours;
@@ -68,6 +72,7 @@ public class HeatMapWindow {
     private Map<Coordinate, Integer> heatmapData;
     private static Coordinate coordinate;
     private String selectedAlgorithm;
+    private List<CustomWaypoint> closedStopWaypoints = new ArrayList<>();
 
     public HeatMapWindow() {
         this.heatmapData = new HashMap<>();
@@ -155,17 +160,23 @@ public class HeatMapWindow {
         
         generateButton = new Button("Generate Heatmap");
         resetButton = new Button("Reset");
+        closeStop = new Button("Close Stop");
         generateButton.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
         resetButton.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
+        closeStop.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
         generateButton.setPrefWidth(200);
         resetButton.setPrefWidth(200);
+        closeStop.setPrefWidth(200);
 
-
+        closeStop.setVisible(false);
 
         setupButtonActions();
 
+        closeStopField = createTextField("Select point to close stop");
+        closeStopField.setVisible(false);
+
         heatmapBox = new VBox(10);
-        heatmapBox.getChildren().addAll(coordinateField, generateButton, resetButton);
+        heatmapBox.getChildren().addAll(coordinateField, generateButton, resetButton, closeStopField, closeStop);
         heatmapBox.setStyle("-fx-background-color: white;");
         heatmapBox.setPadding(new Insets(20));
         heatmapBox.setPrefWidth(250);
@@ -201,6 +212,7 @@ public class HeatMapWindow {
     private void setupButtonActions() {
         generateButton.setOnAction(e -> generateHeatmap());
         resetButton.setOnAction(e -> resetMap());
+        closeStop.setOnAction(e -> handleCloseStop());
     }
 
     private int getSelectedTime() {
@@ -242,6 +254,8 @@ public class HeatMapWindow {
             heatmapPainter2 = new HeatmapPainter(gridCells, heatmapData, helsinkiSquare.get(0), helsinkiSquare.get(1), gridSize);
 
             updateMapOverlay();
+            closeStop.setVisible(false);
+            closeStopField.setVisible(false);
         } else { 
             coordinate = DirectionsWindow.stringToCoordinate(coordinateField.getText());
     
@@ -250,7 +264,10 @@ public class HeatMapWindow {
             heatmapPainter1 = new CustomWaypointPainter(dijkstraHeatmap.coordinatesEarliestArrival);
             
             updateMapOverlay();
+            closeStop.setVisible(true);
+            closeStopField.setVisible(true);
         }
+
     }
 
     private void updateMapOverlay() {
@@ -295,6 +312,7 @@ public class HeatMapWindow {
     private void resetMap() {
         if (waypointManager != null) {
             waypointManager.clearAllWaypoints();
+            closedStopWaypoints.clear();
         }
 
         if (heatmapPainter1 != null) {
@@ -308,6 +326,9 @@ public class HeatMapWindow {
         }
 
         coordinateField.clear();
+        closeStopField.clear();
+        closeStopField.setVisible(false);
+        closeStop.setVisible(false);
         activeField = null;
     }
 
@@ -321,15 +342,58 @@ public class HeatMapWindow {
             coordinateField.setText(coords);
             activeField = coordinateField;  
         }
-}
+    }
 
+
+    private void handleCloseStop() {
+        
+        if (activeField == null && closeStopField.getText() != null && !closeStopField.getText().isEmpty()) {
+            try {
+                Coordinate selectedCoord = DirectionsWindow.stringToCoordinate(closeStopField.getText());
+                DijkstraHeatmap dijkstraHeatmap = new DijkstraHeatmap(coordinate, getSelectedTime());
+                boolean removed = dijkstraHeatmap.eliminateClosestStop(selectedCoord);
+                
+                if (removed) {
+                    // Reset the heatmap display
+                    GeoPosition closedStopPosition = new GeoPosition(selectedCoord.getLatitude(), selectedCoord.getLongitude());
+                    CustomWaypoint closedStopWaypoint = new CustomWaypoint(closedStopPosition,  CustomWaypoint.WaypointType.ROUTE);
+                    closedStopWaypoints.add(closedStopWaypoint);
+                    waypointManager.addClosedStopWaypoint(closedStopWaypoint);
+
+                    dijkstraHeatmap = new DijkstraHeatmap(coordinate, getSelectedTime());
+                    heatmapPainter1 = new CustomWaypointPainter(dijkstraHeatmap.coordinatesEarliestArrival);
+                    updateMapOverlay();
+
+                    Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                    alert.setTitle("Stop Closed");
+                    alert.setHeaderText(null);
+                    alert.setContentText("Stop removed successfully. You can now regenerate the heatmap.");
+                    alert.showAndWait();
+
+                    updateMapOverlay();
+                } else {
+                    DirectionsWindow.showError("No stop found near selected location", "Warning");
+                }
+            } catch (Exception e) {
+                DirectionsWindow.showError("Error removing stop: " + e.getMessage(), "Error");
+            }
+        } else {
+            activeField = closeStopField;
+            DirectionsWindow.showError("Please click on the map to select a stop to close", "Select Stop");
+        }
+    }
     public void setCoordinates(GeoPosition position) {
         if (activeField == null) return;
-        
+    
         String coords = String.format("%.6f, %.6f", position.getLatitude(), position.getLongitude());
-        coordinateField.setText(coords);
         
-        if (waypointManager != null) {
+        if (activeField == closeStopField) {
+            closeStopField.setText(coords);
+            waypointManager.setEndWaypoint(position);
+            updateMapOverlay();
+
+        } else if (activeField == coordinateField) {
+            coordinateField.setText(coords);
             waypointManager.clearWaypoints();
             waypointManager.setStartWaypoint(position);
             updateMapOverlay();
