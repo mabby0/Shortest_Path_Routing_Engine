@@ -346,7 +346,7 @@ public class HeatMapWindow {
 
 
     private void handleCloseStop() {
-        
+        generateButton.setVisible(false);
         if (activeField == null && closeStopField.getText() != null && !closeStopField.getText().isEmpty()) {
             try {
                 Coordinate selectedCoord = DirectionsWindow.stringToCoordinate(closeStopField.getText());
@@ -373,6 +373,7 @@ public class HeatMapWindow {
             activeField = closeStopField;
             DirectionsWindow.showError("Please click on the map to select a stop to close", "Select Stop");
         }
+
     }
     public void setCoordinates(GeoPosition position) {
         if (activeField == null) return;
