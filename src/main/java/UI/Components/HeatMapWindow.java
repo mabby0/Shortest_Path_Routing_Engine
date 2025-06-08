@@ -325,6 +325,7 @@ public class HeatMapWindow {
             updateMapOverlay();
         }
 
+        generateButton.setVisible(true);
         coordinateField.clear();
         closeStopField.clear();
         closeStopField.setVisible(false);
