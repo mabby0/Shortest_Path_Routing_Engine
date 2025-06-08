@@ -351,29 +351,21 @@ public class HeatMapWindow {
             try {
                 Coordinate selectedCoord = DirectionsWindow.stringToCoordinate(closeStopField.getText());
                 DijkstraHeatmap dijkstraHeatmap = new DijkstraHeatmap(coordinate, getSelectedTime());
-                boolean removed = dijkstraHeatmap.eliminateClosestStop(selectedCoord);
-                
-                if (removed) {
-                    // Reset the heatmap display
-                    GeoPosition closedStopPosition = new GeoPosition(selectedCoord.getLatitude(), selectedCoord.getLongitude());
-                    CustomWaypoint closedStopWaypoint = new CustomWaypoint(closedStopPosition,  CustomWaypoint.WaypointType.ROUTE);
-                    closedStopWaypoints.add(closedStopWaypoint);
-                    waypointManager.addClosedStopWaypoint(closedStopWaypoint);
+                dijkstraHeatmap.eliminateClosestStop(selectedCoord);
+                GeoPosition closedStopPosition = new GeoPosition(selectedCoord.getLatitude(), selectedCoord.getLongitude());
+                CustomWaypoint closedStopWaypoint = new CustomWaypoint(closedStopPosition,  CustomWaypoint.WaypointType.ROUTE);
+                closedStopWaypoints.add(closedStopWaypoint);
+                waypointManager.addClosedStopWaypoint(closedStopWaypoint);
 
-                    dijkstraHeatmap = new DijkstraHeatmap(coordinate, getSelectedTime());
-                    heatmapPainter1 = new CustomWaypointPainter(dijkstraHeatmap.coordinatesEarliestArrival);
-                    updateMapOverlay();
+                heatmapPainter1 = new CustomWaypointPainter(dijkstraHeatmap.coordinatesEarliestArrival);
+                updateMapOverlay();
 
-                    Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                    alert.setTitle("Stop Closed");
-                    alert.setHeaderText(null);
-                    alert.setContentText("Stop removed successfully. You can now regenerate the heatmap.");
-                    alert.showAndWait();
-
-                    updateMapOverlay();
-                } else {
-                    DirectionsWindow.showError("No stop found near selected location", "Warning");
-                }
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                alert.setTitle("Stop Closed");
+                alert.setHeaderText(null);
+                alert.setContentText("Stop removed successfully. You can now regenerate the heatmap.");
+                alert.showAndWait();
+                updateMapOverlay(); 
             } catch (Exception e) {
                 DirectionsWindow.showError("Error removing stop: " + e.getMessage(), "Error");
             }

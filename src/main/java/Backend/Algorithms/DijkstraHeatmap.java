@@ -41,7 +41,7 @@ import Helper.Calculator.WalkingCalculator;
       }
     }
 
-    public boolean eliminateClosestStop(Coordinate userCoord) {
+    public void eliminateClosestStop(Coordinate userCoord) {
       WalkingCalculator query= new WalkingCalculator();
       GeoPosition input = new GeoPosition(userCoord.getLatitude(), userCoord.getLongitude());
       Waypoint closest = null;
@@ -56,9 +56,7 @@ import Helper.Calculator.WalkingCalculator;
       }
       if (closest != null) {
         coordinatesEarliestArrival.remove(closest);
-        return true;
       }
-      return false;
     }
     
     public void eliminateExactStop(Waypoint selectedStop) {
