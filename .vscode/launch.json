@@ -5,12 +5,7 @@
             "name": "RoutingComparator",
             "request": "launch",
             "mainClass": "Benchmarks.RoutingEngineCorrectness.RoutingComparator",
-
-            "name": "MainPage",
-            "request": "launch",
-            "mainClass": "UI.MainPage",
-            "projectName": "bcs1600",
-            "vmArgs": "--module-path /Users/mabrukadeggiovanni/Downloads/javafx-sdk-21.0.5/lib --add-modules javafx.controls,javafx.fxml,javafx.swing --add-exports javafx.graphics/com.sun.javafx.scene=ALL-UNNAMED"    
+            "projectName": "bcs1600"
         },
 
         {
