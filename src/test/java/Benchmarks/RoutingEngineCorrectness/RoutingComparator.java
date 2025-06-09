@@ -6,6 +6,9 @@ import DataStructures.Route;
 import Helper.Calculator.WalkingCalculator;
 import Helper.Polygon.HelsinkiPolygonMap;
 import Helper.Polygon.RandomPolygonGenerator;
+import com.opencsv.exceptions.CsvValidationException;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.io.*;
 import java.net.HttpURLConnection;
@@ -16,10 +19,6 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.*;
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import com.opencsv.exceptions.CsvValidationException;
 
 /**
  * This class compares the performance of different routing engines: Our routing engine (Dijkstra and A*), OpenTripPlanner (OTP), and Google Maps API.
@@ -28,44 +27,13 @@ import com.opencsv.exceptions.CsvValidationException;
  * Make sure to have the OTP server running locally according to the readme instructions and create a class that holds the Google Maps API key.
  */
 public class RoutingComparator {
+    private static final String OTP_API_URL = "http://localhost:8080/otp/routers/default/plan";
+    private static final String GMAPS_API_URL = "https://maps.googleapis.com/maps/api/directions/json";
+    private static final String API_KEY = ApiKey.GOOGLE_MAPS_API_KEY;
+    private final int MAX_TRIPS = 500;
     private RoutingEngine routingEngine = new RoutingEngine();
     private RandomPolygonGenerator randomPolygonGenerator = new RandomPolygonGenerator();
     private WalkingCalculator walkingCalculator = new WalkingCalculator();
-    
-    private static final String OTP_API_URL = "http://localhost:8080/otp/routers/default/plan";
-    private static final String GMAPS_API_URL = "https://maps.googleapis.com/maps/api/directions/json";
-    private static final String API_KEY = ApiKey.GOOGLE_MAPS_API_KEY; 
-    
-    private final int MAX_TRIPS = 500;  
-    static class TripResult {
-        double startLat, startLon, endLat, endLon;
-        int dijkstraDuration;
-        int aStarDuration;
-        int otpDuration;
-        int googleMapsDuration;
-        double distance;
-        String startTime;
-
-        public TripResult(double startLat, double startLon, double endLat, double endLon, int dijkstraDuration, int aStarDuration, int otpDuration, int googleMapsDuration, double distance, String startTime) {
-            this.startLat = startLat;
-            this.startLon = startLon;
-            this.endLat = endLat;
-            this.endLon = endLon;
-            this.dijkstraDuration = dijkstraDuration;
-            this.aStarDuration = aStarDuration;
-            this.otpDuration = otpDuration;
-            this.googleMapsDuration = googleMapsDuration;
-            this.distance = distance;
-            this.startTime = startTime;
-        }
-
-        public String toCSV() {
-            return String.format(Locale.US, "%.6f,%.6f,%.6f,%.6f,%d,%d,%d,%d,%.1f,%s", 
-                    startLat, startLon, endLat, endLon, 
-                    dijkstraDuration, aStarDuration, otpDuration, googleMapsDuration,
-                    distance, startTime);
-        }
-    }
 
     public static void main(String[] args) {
         RoutingComparator comparator = new RoutingComparator();
@@ -84,7 +52,7 @@ public class RoutingComparator {
         int successfulTrips = 0;
 
         for (int i = 0; i < MAX_TRIPS; i++) {
-            try {                
+            try {
                 Coordinate startCoord = randomPolygonGenerator.generateRandomPointInPolygon(HelsinkiPolygonMap.getPolygon(), random);
                 Coordinate endCoord = randomPolygonGenerator.generateRandomPointInPolygon(HelsinkiPolygonMap.getPolygon(), random);
                 double distance = walkingCalculator.calculateDistance(startCoord, endCoord);
@@ -97,14 +65,14 @@ public class RoutingComparator {
                 int otpDuration = getOTPTripTime(startCoord.getLatitude(), startCoord.getLongitude(), endCoord.getLatitude(), endCoord.getLongitude(), startTimeMin);
                 int googleMapsDuration = getGoogleMapsTripTime(startCoord.getLatitude(), startCoord.getLongitude(), endCoord.getLatitude(), endCoord.getLongitude(), startTimeMin);
 
-                if ((otpDuration > 0 && googleMapsDuration > 0) && 
-                    dijkstraDuration > 0 && aStarDuration > 0) {
-                    
+                if ((otpDuration > 0 && googleMapsDuration > 0) &&
+                        dijkstraDuration > 0 && aStarDuration > 0) {
+
                     results.add(new TripResult(
-                        startCoord.getLatitude(), startCoord.getLongitude(),
-                        endCoord.getLatitude(), endCoord.getLongitude(),
-                        dijkstraDuration, aStarDuration, otpDuration, googleMapsDuration,
-                        distance, startTime
+                            startCoord.getLatitude(), startCoord.getLongitude(),
+                            endCoord.getLatitude(), endCoord.getLongitude(),
+                            dijkstraDuration, aStarDuration, otpDuration, googleMapsDuration,
+                            distance, startTime
                     ));
                     successfulTrips++;
                     System.err.println("Processed trip " + successfulTrips + "/" + MAX_TRIPS);
@@ -145,15 +113,15 @@ public class RoutingComparator {
     private int getOTPTripTime(double startLat, double startLon, double endLat, double endLon, int startTimeMin) {
         try {
             String url = String.format(Locale.US,
-                "%s?fromPlace=%.6f,%.6f&toPlace=%.6f,%.6f&time=%s&date=%s" + 
-                "&mode=TRANSIT,WALK&maxWalkDistance=5000&arriveBy=false",
-                OTP_API_URL,
-                startLat, startLon,
-                endLat, endLon,
-                intTimeToString(startTimeMin), 
-                "2025-06-02"  
+                    "%s?fromPlace=%.6f,%.6f&toPlace=%.6f,%.6f&time=%s&date=%s" +
+                            "&mode=TRANSIT,WALK&maxWalkDistance=5000&arriveBy=false",
+                    OTP_API_URL,
+                    startLat, startLon,
+                    endLat, endLon,
+                    intTimeToString(startTimeMin),
+                    "2025-06-02"
             );
-            
+
             String response = sendRequest(url);
             JSONObject json = new JSONObject(response);
             JSONObject plan = json.getJSONObject("plan");
@@ -172,20 +140,20 @@ public class RoutingComparator {
     private int getGoogleMapsTripTime(double startLat, double startLon, double endLat, double endLon, int startTimeMin) {
         try {
             ZonedDateTime departureTime = ZonedDateTime.of(
-                LocalDate.of(2025, 6, 2),
-                LocalTime.MIDNIGHT.plusMinutes(startTimeMin),
-                ZoneId.of("Europe/Helsinki")
+                    LocalDate.of(2025, 6, 2),
+                    LocalTime.MIDNIGHT.plusMinutes(startTimeMin),
+                    ZoneId.of("Europe/Helsinki")
             );
             long timestamp = departureTime.toEpochSecond();
 
             String urlString = String.format(Locale.US,
-                "%s?origin=%.5f,%.5f&destination=%.5f,%.5f" +
-                "&mode=transit&departure_time=%d&key=%s",
-                GMAPS_API_URL,
-                startLat, startLon,
-                endLat, endLon,
-                timestamp,
-                API_KEY
+                    "%s?origin=%.5f,%.5f&destination=%.5f,%.5f" +
+                            "&mode=transit&departure_time=%d&key=%s",
+                    GMAPS_API_URL,
+                    startLat, startLon,
+                    endLat, endLon,
+                    timestamp,
+                    API_KEY
             );
 
             String response = sendRequest(urlString);
@@ -198,11 +166,11 @@ public class RoutingComparator {
 
             JSONArray routes = json.getJSONArray("routes");
             if (routes.length() == 0) return 0;
-            
+
             JSONObject firstRoute = routes.getJSONObject(0);
             JSONArray legs = firstRoute.getJSONArray("legs");
             if (legs.length() == 0) return 0;
-            
+
             JSONObject firstLeg = legs.getJSONObject(0);
             return firstLeg.getJSONObject("duration").getInt("value") / 60;
 
@@ -216,7 +184,7 @@ public class RoutingComparator {
         URL url = URI.create(urlString).toURL();
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod("GET");
-        
+
         if (conn.getResponseCode() != 200) {
             throw new IOException("Server returned HTTP: " + conn.getResponseCode());
         }
@@ -245,5 +213,35 @@ public class RoutingComparator {
 
     private String intTimeToString(int totalMinutes) {
         return String.format("%02d:%02d", totalMinutes / 60, totalMinutes % 60);
+    }
+
+    static class TripResult {
+        double startLat, startLon, endLat, endLon;
+        int dijkstraDuration;
+        int aStarDuration;
+        int otpDuration;
+        int googleMapsDuration;
+        double distance;
+        String startTime;
+
+        public TripResult(double startLat, double startLon, double endLat, double endLon, int dijkstraDuration, int aStarDuration, int otpDuration, int googleMapsDuration, double distance, String startTime) {
+            this.startLat = startLat;
+            this.startLon = startLon;
+            this.endLat = endLat;
+            this.endLon = endLon;
+            this.dijkstraDuration = dijkstraDuration;
+            this.aStarDuration = aStarDuration;
+            this.otpDuration = otpDuration;
+            this.googleMapsDuration = googleMapsDuration;
+            this.distance = distance;
+            this.startTime = startTime;
+        }
+
+        public String toCSV() {
+            return String.format(Locale.US, "%.6f,%.6f,%.6f,%.6f,%d,%d,%d,%d,%.1f,%s",
+                    startLat, startLon, endLat, endLon,
+                    dijkstraDuration, aStarDuration, otpDuration, googleMapsDuration,
+                    distance, startTime);
+        }
     }
 }

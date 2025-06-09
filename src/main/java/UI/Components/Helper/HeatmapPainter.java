@@ -1,14 +1,13 @@
 package UI.Components.Helper;
 
+import DataStructures.Coordinate;
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.painter.Painter;
 import org.jxmapviewer.viewer.GeoPosition;
 
-import DataStructures.Coordinate;
-
 import java.awt.*;
-import java.util.List;
 import java.awt.geom.Point2D;
+import java.util.List;
 import java.util.Map;
 
 public class HeatmapPainter implements Painter<JXMapViewer> {
@@ -36,10 +35,10 @@ public class HeatmapPainter implements Painter<JXMapViewer> {
 
         for (Integer value : gridData.values()) {
             max = Math.max(max, value);
-             if (max > 120) {
+            if (max > 120) {
                 max = 120;
                 break;
-             }
+            }
         }
 
         for (Coordinate cell : gridCells) {
@@ -47,37 +46,37 @@ public class HeatmapPainter implements Painter<JXMapViewer> {
 
             double latStep = (topRight.getLatitude() - bottomLeft.getLatitude()) / gridSize;
             double lonStep = (topRight.getLongitude() - bottomLeft.getLongitude()) / gridSize;
-            
+
             double cellLat = cell.getLatitude();
             double cellLon = cell.getLongitude();
-            
-            GeoPosition topLeftCorner = new GeoPosition(cellLat + latStep/2, cellLon - lonStep/2);
-            GeoPosition bottomRightCorner = new GeoPosition(cellLat - latStep/2, cellLon + lonStep/2);
-            
+
+            GeoPosition topLeftCorner = new GeoPosition(cellLat + latStep / 2, cellLon - lonStep / 2);
+            GeoPosition bottomRightCorner = new GeoPosition(cellLat - latStep / 2, cellLon + lonStep / 2);
+
             Point2D topLeftPoint = map.getTileFactory().geoToPixel(topLeftCorner, map.getZoom());
             Point2D bottomRightPoint = map.getTileFactory().geoToPixel(bottomRightCorner, map.getZoom());
-            
-            int cellWidth = (int)(bottomRightPoint.getX() - topLeftPoint.getX()) + 1; 
-            int cellHeight = (int)(bottomRightPoint.getY() - topLeftPoint.getY()) + 1;
-            
+
+            int cellWidth = (int) (bottomRightPoint.getX() - topLeftPoint.getX()) + 1;
+            int cellHeight = (int) (bottomRightPoint.getY() - topLeftPoint.getY()) + 1;
+
             g.setColor(getColorForValue(value, min, max));
-            g.fillRect((int)topLeftPoint.getX(), (int)topLeftPoint.getY(), Math.abs(cellWidth), Math.abs(cellHeight));
+            g.fillRect((int) topLeftPoint.getX(), (int) topLeftPoint.getY(), Math.abs(cellWidth), Math.abs(cellHeight));
         }
         g.dispose();
     }
 
     private Color getColorForValue(double value, double min, double max) {
-            if (value > max) value = max;
-            
-            float normalized = (float) ((value - min) / (max - min));
+        if (value > max) value = max;
 
-            float red = normalized;     
-            float green = 1 - normalized; 
-            float blue = 0;
+        float normalized = (float) ((value - min) / (max - min));
 
-            return new Color(red, green, blue, 0.6f); 
-        }
-    
+        float red = normalized;
+        float green = 1 - normalized;
+        float blue = 0;
+
+        return new Color(red, green, blue, 0.6f);
+    }
+
     public void clearHeatmap() {
         gridData.clear();
         gridCells.clear();

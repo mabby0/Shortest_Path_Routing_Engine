@@ -1,11 +1,14 @@
 # OpenTripPlanner Helsinki Setup Guide
 
-> Setting this up properly was difficult, so I decided to write a guide in case anyone else ever needs to run this (hopefully you don’t).  
-> I based this on the [official OTP tutorial](https://docs.opentripplanner.org/en/latest/Basic-Tutorial/#get-some-data), but I had to do several extra steps.
+> Setting this up properly was difficult, so I decided to write a guide in case anyone else ever needs to run this (
+> hopefully you don’t).  
+> I based this on the [official OTP tutorial](https://docs.opentripplanner.org/en/latest/Basic-Tutorial/#get-some-data),
+> but I had to do several extra steps.
 
 ## Overview
 
-The goal is to run the OTP server with Java. Once it's running, the Routing Comparator class can connect to it and compare the OTP algorithm with ours.
+The goal is to run the OTP server with Java. Once it's running, the Routing Comparator class can connect to it and
+compare the OTP algorithm with ours.
 
 ---
 

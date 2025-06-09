@@ -1,21 +1,21 @@
 package Database.Queries;
 
+import Database.GtfsLoader;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
-import Database.GtfsLoader;
-
 public class StopNameQuery {
-    public String getStopName (String stopId) {
+    public String getStopName(String stopId) {
         String sql = """
-        SELECT stop_name
-        FROM stops
-        WHERE stop_id = ?
-        """;
+                SELECT stop_name
+                FROM stops
+                WHERE stop_id = ?
+                """;
 
         try (Connection connection = GtfsLoader.getConnection();
-            PreparedStatement st = connection.prepareStatement(sql)) {
+             PreparedStatement st = connection.prepareStatement(sql)) {
             st.setString(1, stopId);
             var rs = st.executeQuery();
 
@@ -29,6 +29,6 @@ public class StopNameQuery {
         }
         return null;
     }
-    
+
 
 }

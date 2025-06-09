@@ -1,13 +1,15 @@
 package Backend.Algorithms;
 
-import java.util.*;
+import Backend.RoutingEngine;
+import DataStructures.Coordinate;
+import DataStructures.Node;
+import DataStructures.Route;
+import Database.Queries.TripIdQuery;
+import Helper.Calculator.WalkingCalculator;
 import com.opencsv.exceptions.CsvValidationException;
 import lombok.Getter;
 
-import Backend.RoutingEngine;
-import DataStructures.*;
-import Database.Queries.*;
-import Helper.Calculator.*;
+import java.util.*;
 
 @Getter
 public class AStar {
@@ -22,19 +24,6 @@ public class AStar {
     private WalkingCalculator walkingCalculator = new WalkingCalculator();
     private int threshold;
     private Route route;
-
-    public static void main(String[] args) throws CsvValidationException {
-        RoutingEngine engine = new RoutingEngine();
-        engine.loadDatabase("src/main/resources/hsl.zip");
-
-        Node startingNode = new Node(new Coordinate(60.1571193,24.8578216), 600);
-        Node destinationNode = new Node(new Coordinate(60.2123793,24.9491987), 0);
-
-        long start = System.currentTimeMillis();
-        AStar a = new AStar(startingNode, destinationNode, 660);
-        System.err.println("A* runtime = " + (System.currentTimeMillis() - start) + " ms");
-        System.err.println("final time: " + a.getTripTime() + " minutes");
-    }
 
     public AStar(Node startingNode, Node destinationNode, int startTime) {
         this.startingNode = startingNode;
@@ -51,6 +40,19 @@ public class AStar {
         if (!path.contains(startingNode)) path.add(startingNode);
         if (!path.contains(destinationNode)) path.add(destinationNode);
         this.route = new Route(path, tripTime);
+    }
+
+    public static void main(String[] args) throws CsvValidationException {
+        RoutingEngine engine = new RoutingEngine();
+        engine.loadDatabase("src/main/resources/hsl.zip");
+
+        Node startingNode = new Node(new Coordinate(60.1571193, 24.8578216), 600);
+        Node destinationNode = new Node(new Coordinate(60.2123793, 24.9491987), 0);
+
+        long start = System.currentTimeMillis();
+        AStar a = new AStar(startingNode, destinationNode, 660);
+        System.err.println("A* runtime = " + (System.currentTimeMillis() - start) + " ms");
+        System.err.println("final time: " + a.getTripTime() + " minutes");
     }
 
     private void calculatePath() {
@@ -83,7 +85,7 @@ public class AStar {
                 break;
             }
             closed.add(current);
-            for (Node neighbor : current.generateNeighbors(current.getGCost()+startTime+30)) {
+            for (Node neighbor : current.generateNeighbors(current.getGCost() + startTime + 30)) {
                 int edgeTime;
                 try {
                     if ("walk".equals(neighbor.getTransportType())) {
@@ -96,12 +98,11 @@ public class AStar {
                         int walkingTime = walkingCalculator.calculateTime(current.getCoordinate(), neighbor.getCoordinate());
                         edgeTime = walkingTime;
                         neighbor.setTime(current.getTime() + walkingTime);
-                    }
-                    else {
-                        edgeTime = neighbor.getTime()-current.getTime();
+                    } else {
+                        edgeTime = neighbor.getTime() - current.getTime();
                     }
                 } catch (NullPointerException e) { // this is for the first node
-                    edgeTime = neighbor.getTime()-current.getTime();
+                    edgeTime = neighbor.getTime() - current.getTime();
                 }
                 int cumulativeGCost = current.getGCost() + edgeTime;
                 if ((edgeTime > 30) && (neighbor.getTripId().equals("0"))) {

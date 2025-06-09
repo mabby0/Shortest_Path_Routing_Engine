@@ -1,11 +1,10 @@
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import Backend.Algorithms.DijkstraHeatmap;
+import Backend.RoutingEngine;
+import DataStructures.Coordinate;
+import com.opencsv.exceptions.CsvValidationException;
 import org.junit.jupiter.api.Test;
 
-import com.opencsv.exceptions.CsvValidationException;
-
-import Backend.RoutingEngine;
-import Backend.Algorithms.DijkstraHeatmap;
-import DataStructures.Coordinate;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Test if heatmap is generated in less than 15 seconds
@@ -20,7 +19,7 @@ public class TestHeatmap {
             e.printStackTrace();
         }
     }
-    
+
     @Test
     public void testHeatmapTime() {
         long startTime = System.currentTimeMillis();

@@ -1,8 +1,8 @@
 package UI.Components;
 
+import UI.Config.MapConfig;
 import javafx.scene.input.ScrollEvent;
 import org.jxmapviewer.JXMapViewer;
-import UI.Config.MapConfig;
 
 public class MapZoomHandler {
     private final JXMapViewer mapViewer;

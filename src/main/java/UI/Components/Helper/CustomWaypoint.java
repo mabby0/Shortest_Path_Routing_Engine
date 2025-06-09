@@ -1,18 +1,12 @@
 package UI.Components.Helper;
 
+import lombok.Getter;
 import org.jxmapviewer.viewer.DefaultWaypoint;
 import org.jxmapviewer.viewer.GeoPosition;
-import lombok.Getter;
 
 @Getter
-public class CustomWaypoint extends DefaultWaypoint{
+public class CustomWaypoint extends DefaultWaypoint {
     private final WaypointType type;
-
-    public enum WaypointType {
-        ROUTE,
-        START,
-        END
-    }
 
     public CustomWaypoint(GeoPosition coord, WaypointType type) {
         super(coord);
@@ -21,5 +15,11 @@ public class CustomWaypoint extends DefaultWaypoint{
 
     public WaypointType getType() {
         return type;
-    }   
+    }
+
+    public enum WaypointType {
+        ROUTE,
+        START,
+        END
+    }
 }

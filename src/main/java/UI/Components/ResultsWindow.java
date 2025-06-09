@@ -6,13 +6,13 @@ import javafx.scene.layout.VBox;
 
 public class ResultsWindow {
 
-    public VBox createResultsWindow(){
+    public VBox createResultsWindow() {
         DirectionsWindow directionsWindow = new DirectionsWindow();
         HBox answersHeader = directionsWindow.createHeader("YOUR DIRECTIONS");
 
-        VBox directionsBox = new VBox (10);
+        VBox directionsBox = new VBox(10);
         directionsBox.setStyle("-fx-background-color: white;");
-        directionsBox.setPadding( new Insets(40,20,20,20));
+        directionsBox.setPadding(new Insets(40, 20, 20, 20));
         directionsBox.setPrefWidth(250);
 
         VBox container = new VBox();
@@ -20,5 +20,5 @@ public class ResultsWindow {
 
         return container;
     }
-    
+
 }

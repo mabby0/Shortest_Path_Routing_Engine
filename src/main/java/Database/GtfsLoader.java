@@ -1,5 +1,8 @@
 package Database;
 
+import com.opencsv.CSVReader;
+import com.opencsv.exceptions.CsvValidationException;
+
 import java.io.*;
 import java.nio.file.*;
 import java.sql.*;
@@ -8,8 +11,6 @@ import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
-import com.opencsv.CSVReader;
-import com.opencsv.exceptions.CsvValidationException;
 
 /**
  * The GtfsLoader class is responsible for loading GTFS data
@@ -18,11 +19,10 @@ import com.opencsv.exceptions.CsvValidationException;
  * day of the database and deletes all information about days that aren't this one
  */
 public class GtfsLoader {
-    private static String SQLITE_URL;
-    private final Path folderPath;
     private static final Map<String, String> fieldTypes = new HashMap<>();
     private static final List<String> tableNames = new ArrayList<>();
     private static final Pattern QUOTE_PATTERN = Pattern.compile("^\"|\"$");
+    private static String SQLITE_URL;
 
     static {
         tableNames.add("calendar_dates");
@@ -60,8 +60,18 @@ public class GtfsLoader {
 
     }
 
+    private final Path folderPath;
+
     public GtfsLoader(String folderPath) {
         this.folderPath = Paths.get(folderPath);
+    }
+
+    public static Connection getConnection() {
+        try {
+            return DriverManager.getConnection(SQLITE_URL);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -84,14 +94,6 @@ public class GtfsLoader {
         File dbFile = new File(dbPath);
         if (!dbFile.exists() && !dbFile.isDirectory()) {
             createDatabase();
-        }
-    }
-
-    public static Connection getConnection() {
-        try {
-            return DriverManager.getConnection(SQLITE_URL);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
         }
     }
 
@@ -129,7 +131,7 @@ public class GtfsLoader {
         try (Statement stmt = connection.createStatement()) {
             ResultSet rs = stmt.executeQuery("SELECT tbl_name FROM sqlite_master WHERE type = 'table' ");
             Set<String> existingTables = new HashSet<>();
-            while(rs.next()) {
+            while (rs.next()) {
                 existingTables.add(rs.getString(1));
             }
             List<String> serviceIds = new ArrayList<>();
@@ -138,12 +140,12 @@ public class GtfsLoader {
                 System.err.println("[FilterForFirstCalendarDay] Could not find calendar table!");
                 serviceIdQuery = "SELECT DISTINCT service_id FROM calendar_dates WHERE date IN (SELECT date FROM (SELECT date, strftime('%w', substr(date, 1, 4) || '-' || substr(date, 5, 2) || '-' || substr(date, 7, 2)) AS weekday FROM calendar_dates WHERE exception_type <> 2) WHERE weekday = '1' LIMIT 1)";
             } else {
-                if(existingTables.contains("calendar_dates")) {
+                if (existingTables.contains("calendar_dates")) {
                     serviceIdQuery = "SELECT DISTINCT c.service_id FROM calendar c LEFT JOIN calendar_dates cdates WHERE cdates.exception_type <> 2 AND monday = 1 AND (SELECT start_date FROM calendar WHERE monday = 1 LIMIT 1) BETWEEN start_date AND end_date ORDER BY start_date;";
                 } else {
                     System.err.println("[FilterForFirstCalendarDay] Could not find calendar_dates table!");
                     serviceIdQuery = "SELECT DISTINCT c.service_id FROM calendar c WHERE monday = 1 AND (SELECT start_date FROM calendar WHERE monday = 1 LIMIT 1) BETWEEN start_date AND end_date ORDER BY start_date;";
-                    }
+                }
             }
             ResultSet rs2 = stmt.executeQuery(serviceIdQuery);
             while (rs2.next()) {
@@ -155,7 +157,7 @@ public class GtfsLoader {
             stmt.executeUpdate("DELETE FROM stop_times WHERE trip_id NOT IN (SELECT trip_id FROM trips)");
             stmt.executeUpdate("DELETE FROM routes WHERE route_id NOT IN (SELECT DISTINCT route_id FROM trips)");
             stmt.executeUpdate("DELETE FROM stops WHERE stop_id NOT IN (SELECT DISTINCT stop_id FROM stop_times)");
-            if(existingTables.contains("shapes")) {
+            if (existingTables.contains("shapes")) {
                 stmt.executeUpdate("DELETE FROM shapes WHERE shape_id NOT IN (SELECT DISTINCT shape_id FROM trips)");
             }
 
@@ -165,10 +167,9 @@ public class GtfsLoader {
     }
 
 
-
     private void createAndLoadTablesFromZip(Connection connection) throws CsvValidationException, SQLException {
         //now pulling out only the tables we use
-        try (ZipFile zipFile = new ZipFile(this.folderPath.toFile())){
+        try (ZipFile zipFile = new ZipFile(this.folderPath.toFile())) {
             Enumeration<? extends ZipEntry> entries = zipFile.entries();
             while (entries.hasMoreElements()) {
                 ZipEntry entry = entries.nextElement();
@@ -188,7 +189,7 @@ public class GtfsLoader {
         }
     }
 
-    private void createTable(Connection connection, String fileName, InputStream inputStream) throws IOException, SQLException, CsvValidationException{
+    private void createTable(Connection connection, String fileName, InputStream inputStream) throws IOException, SQLException, CsvValidationException {
         String tableName = fileName.replace(".txt", "");
 
         try (InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
@@ -211,18 +212,18 @@ public class GtfsLoader {
         }
         return headerLine.split(",");
     }
+
     // now will write the db with a specific type and default to strings if we have not specified in the map :)
     private void createTableInDatabase(Connection connection, String tableName, String[] columns) throws SQLException {
         StringBuilder createTableSQL = new StringBuilder("CREATE TABLE IF NOT EXISTS " + tableName + " (");
         for (int i = 0; i < columns.length; i++) {
 
-            String clean= QUOTE_PATTERN.matcher(columns[i]).replaceAll("");
+            String clean = QUOTE_PATTERN.matcher(columns[i]).replaceAll("");
 
-            if (fieldTypes.containsKey(clean)){
+            if (fieldTypes.containsKey(clean)) {
                 String type = fieldTypes.get(clean);
-                createTableSQL.append(clean).append(" "+ type);
-            }
-            else{
+                createTableSQL.append(clean).append(" " + type);
+            } else {
                 createTableSQL.append(clean).append(" TEXT");
             }
             if (i < columns.length - 1) {
@@ -264,10 +265,10 @@ public class GtfsLoader {
         return insertSQL.toString();
     }
 
-    private void batchInsertRows(BufferedReader br, PreparedStatement pstmt, String fileName, String [] columns) throws IOException, SQLException, CsvValidationException {
+    private void batchInsertRows(BufferedReader br, PreparedStatement pstmt, String fileName, String[] columns) throws IOException, SQLException, CsvValidationException {
 
-        try (CSVReader csvReader = new CSVReader(br)){
-            String [] values;
+        try (CSVReader csvReader = new CSVReader(br)) {
+            String[] values;
             int batchSize = 100000;
             int count = 0;
 
@@ -279,13 +280,13 @@ public class GtfsLoader {
 
             while ((values = csvReader.readNext()) != null) {
                 if (values.length != columns.length) {
-                    throw new SQLException("Columns do not match "+ fileName+": expected "+columns.length+" but got "+values.length+" line "+ Arrays.toString(values));
+                    throw new SQLException("Columns do not match " + fileName + ": expected " + columns.length + " but got " + values.length + " line " + Arrays.toString(values));
                 }
 
                 for (int i = 0; i < values.length; i++) {
-                    if(timeColumns.contains(i)&&(values[i].length()==7)){
-                        pstmt.setString(i + 1, "0"+values[i]);
-                    }else {
+                    if (timeColumns.contains(i) && (values[i].length() == 7)) {
+                        pstmt.setString(i + 1, "0" + values[i]);
+                    } else {
                         pstmt.setString(i + 1, values[i]);
                     }
                 }

@@ -1,12 +1,12 @@
 package Database;
 
-import java.sql.*;
-import java.util.*;
-
 import DataStructures.Coordinate;
 import DataStructures.DijkstraEdge;
 import DataStructures.Stop;
 import Helper.Calculator.WalkingCalculator;
+
+import java.sql.*;
+import java.util.*;
 
 public class DijkstraLoader {
 
@@ -19,7 +19,7 @@ public class DijkstraLoader {
         List<Stop> stops = new ArrayList<>();
 
         try (Connection connection = GtfsLoader.getConnection();
-            Statement stmt = connection.createStatement();) {
+             Statement stmt = connection.createStatement();) {
             ResultSet rs = stmt.executeQuery(queryCoordinates);
 
             while (rs.next()) {
@@ -27,7 +27,7 @@ public class DijkstraLoader {
                 double lat = rs.getDouble("stop_lat");
                 double lon = rs.getDouble("stop_lon");
                 Coordinate coordinate = new Coordinate(lat, lon);
-                stops.add(new Stop(stopId,"", coordinate)); //for pre-Loading 
+                stops.add(new Stop(stopId, "", coordinate)); //for pre-Loading
             }
 
         } catch (SQLException e) {
@@ -44,12 +44,12 @@ public class DijkstraLoader {
                 if (travelTime <= 60 && stop1.getStopId() != stop2.getStopId()) {
                     if (travelTime == 0) travelTime = 1;
 
-                DijkstraEdge edge1 = new DijkstraEdge(stop1.getStopId(), stop2.getStopId(), travelTime, 0, 1);
+                    DijkstraEdge edge1 = new DijkstraEdge(stop1.getStopId(), stop2.getStopId(), travelTime, 0, 1);
                     if (!scheduleMap.containsKey(stop1.getStopId())) {
                         scheduleMap.put((stop1.getStopId()), new ArrayList<>());
                     }
                     scheduleMap.get(stop1.getStopId()).add(edge1);
-                DijkstraEdge edge2 = new DijkstraEdge(stop2.getStopId(), stop1.getStopId(), travelTime, 0, 1);
+                    DijkstraEdge edge2 = new DijkstraEdge(stop2.getStopId(), stop1.getStopId(), travelTime, 0, 1);
                     if (!scheduleMap.containsKey(stop2.getStopId())) {
                         scheduleMap.put((stop2.getStopId()), new ArrayList<>());
                     }
@@ -62,7 +62,7 @@ public class DijkstraLoader {
                 "FROM stop_times " +
                 "ORDER BY trip_id";
         try (Connection connection = GtfsLoader.getConnection();
-            Statement stmt = connection.createStatement();) {
+             Statement stmt = connection.createStatement();) {
             ResultSet rs = stmt.executeQuery(sql);
             String currentTrip = null;
             List<Stop> tripStops = new ArrayList<>();
@@ -96,12 +96,12 @@ public class DijkstraLoader {
         return scheduleMap;
     }
 
-    public Map<String, List<DijkstraEdge>> addStartStop(Map<String, List<DijkstraEdge>> scheduleMap, Coordinate firstCoord){
+    public Map<String, List<DijkstraEdge>> addStartStop(Map<String, List<DijkstraEdge>> scheduleMap, Coordinate firstCoord) {
         WalkingCalculator calculator = new WalkingCalculator();
         String queryCoordinates = "SELECT stop_id, stop_lat, stop_lon FROM stops";
         String firstStopId = "Start";
         try (Connection connection = GtfsLoader.getConnection();
-            Statement stmt = connection.createStatement();) {
+             Statement stmt = connection.createStatement();) {
             ResultSet rs = stmt.executeQuery(queryCoordinates);
 
             scheduleMap.put(firstStopId, new ArrayList<>());
@@ -112,7 +112,7 @@ public class DijkstraLoader {
                 double lon = rs.getDouble("stop_lon");
                 Coordinate coordinate = new Coordinate(lat, lon);
                 int travelTime = (int) Math.round((calculator.calculateTime(firstCoord, coordinate)));
-                
+
                 DijkstraEdge edge = new DijkstraEdge(firstStopId, stopId, travelTime, 0, 1);
                 scheduleMap.get(firstStopId).add(edge);
             }
@@ -121,7 +121,7 @@ public class DijkstraLoader {
             e.printStackTrace();
         }
         return scheduleMap;
-     }
+    }
 
     private void createConnections(Map<String, List<DijkstraEdge>> scheduleMap, List<Stop> tripStops, String tripId) {
         for (int i = 0; i < tripStops.size() - 1; i++) {
@@ -153,13 +153,13 @@ public class DijkstraLoader {
         }
     }
 
-    public  Map<String, List<DijkstraEdge>> addDestinationStop(Map<String, List<DijkstraEdge>> scheduleMap, Coordinate destiantionCoord){
+    public Map<String, List<DijkstraEdge>> addDestinationStop(Map<String, List<DijkstraEdge>> scheduleMap, Coordinate destiantionCoord) {
         WalkingCalculator calculator = new WalkingCalculator();
         String queryEndCoordinates = "SELECT stop_id, stop_lat, stop_lon FROM stops";
         String destinationId = "Destination";
 
         try (Connection connection = GtfsLoader.getConnection();
-            Statement stmt = connection.createStatement();) {
+             Statement stmt = connection.createStatement();) {
             ResultSet rs = stmt.executeQuery(queryEndCoordinates);
 
             while (rs.next()) {
@@ -167,16 +167,15 @@ public class DijkstraLoader {
                 double lat = rs.getDouble("stop_lat");
                 double lon = rs.getDouble("stop_lon");
                 Coordinate coordinate = new Coordinate(lat, lon);
-                int travelTime = (int) Math.round((calculator.calculateTime(destiantionCoord, coordinate))); 
+                int travelTime = (int) Math.round((calculator.calculateTime(destiantionCoord, coordinate)));
                 DijkstraEdge edge = new DijkstraEdge(stopId, destinationId, travelTime, 0, 1);
                 if (!scheduleMap.containsKey(stopId)) {
-                        scheduleMap.put((stopId), new ArrayList<>());
-                    }
-                    scheduleMap.get(stopId).add(edge);
-            } 
-            
-        }
-        catch (SQLException e) {
+                    scheduleMap.put((stopId), new ArrayList<>());
+                }
+                scheduleMap.get(stopId).add(edge);
+            }
+
+        } catch (SQLException e) {
             e.printStackTrace();
         }
         return scheduleMap;

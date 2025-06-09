@@ -12,25 +12,25 @@ public class TripIdQuery {
     private List<String> trips;
 
     public List<String> getTripId(String stopId, int startTime, int maximumTime) {
-      //calculate maximumtime: for now, we can pretend = 00:30:00 
-      //?= prepared statements= objects -> see video form nimute 4 if needed: https://www.youtube.com/watch?v=0beocykXUag&ab_channel=LogicLambda
-      //checkout this: https://www.sqlitetutorial.net/sqlite-java/select/ to undretsand terminology used
-            String sql = """
-        SELECT trip_id,
-               departure_time
-        FROM stop_times
-        WHERE stop_id         = ?
-          AND departure_time >= ?
-          AND departure_time <= ?
-        ORDER BY departure_time;
-        """;
+        //calculate maximumtime: for now, we can pretend = 00:30:00
+        //?= prepared statements= objects -> see video form nimute 4 if needed: https://www.youtube.com/watch?v=0beocykXUag&ab_channel=LogicLambda
+        //checkout this: https://www.sqlitetutorial.net/sqlite-java/select/ to undretsand terminology used
+        String sql = """
+                SELECT trip_id,
+                       departure_time
+                FROM stop_times
+                WHERE stop_id         = ?
+                  AND departure_time >= ?
+                  AND departure_time <= ?
+                ORDER BY departure_time;
+                """;
         trips = new ArrayList<>();
 
         try (Connection connection = GtfsLoader.getConnection();
-            PreparedStatement pstmt = connection.prepareStatement(sql)){
+             PreparedStatement pstmt = connection.prepareStatement(sql)) {
             String timeUntil = minuteToString(maximumTime + startTime);
             String startSearch = minuteToString(startTime);
-            
+
             pstmt.setString(1, stopId);
             pstmt.setString(2, startSearch);
             pstmt.setString(3, timeUntil);

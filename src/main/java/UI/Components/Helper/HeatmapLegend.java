@@ -16,7 +16,7 @@ public class HeatmapLegend {
     private static final double LEGEND_HEIGHT = 20;
     private static final String FONT_FAMILY = "Raleway";
 
-    public VBox createLegend(){
+    public VBox createLegend() {
         Rectangle gradientRect = new Rectangle(LEGEND_WIDTH, LEGEND_HEIGHT);
         gradientRect.setFill(createGradient());
 
@@ -35,13 +35,13 @@ public class HeatmapLegend {
         return legendContainer;
     }
 
-    private LinearGradient createGradient(){
+    private LinearGradient createGradient() {
         Stop[] stops = new Stop[5];
         double[] positions = {0.0, 0.25, 0.5, 0.75, 1.0};
         double min = 0;
         double max = 120;
 
-        for (int i = 0; i < 5; i++){
+        for (int i = 0; i < 5; i++) {
             double value = min + positions[i] * (max - min);
             stops[i] = new Stop(positions[i], getColorForValue(value, min, max));
         }
@@ -51,21 +51,21 @@ public class HeatmapLegend {
 
     private Color getColorForValue(double value, double min, double max) {
         if (value > max) value = max;
-        
+
         float normalized = (float) ((value - min) / (max - min));
 
         float red = normalized;
         float green = 1 - normalized;
 
         return Color.rgb(
-            (int) (red * 255), 
-            (int) (green * 255), 
-            0, 
-            0.6
+                (int) (red * 255),
+                (int) (green * 255),
+                0,
+                0.6
         );
     }
 
-    private HBox createTimeLabels(){
+    private HBox createTimeLabels() {
         HBox labels = new HBox();
         labels.setAlignment(Pos.CENTER);
         labels.setSpacing(40);
@@ -74,7 +74,7 @@ public class HeatmapLegend {
         for (String time : times) {
             Label label = new Label(time);
             label.setFont(Font.font(FONT_FAMILY, 11));
-            label.setStyle("-fx-text-fill: rgb(132, 132, 132);");  
+            label.setStyle("-fx-text-fill: rgb(132, 132, 132);");
             labels.getChildren().add(label);
         }
 

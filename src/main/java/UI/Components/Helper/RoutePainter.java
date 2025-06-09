@@ -1,24 +1,20 @@
 package UI.Components.Helper;
 
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.Rectangle;
-import java.awt.RenderingHints;
+import org.jxmapviewer.JXMapViewer;
+import org.jxmapviewer.painter.Painter;
+import org.jxmapviewer.viewer.GeoPosition;
+
+import java.awt.*;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.jxmapviewer.JXMapViewer;
-import org.jxmapviewer.viewer.GeoPosition;
-import org.jxmapviewer.painter.Painter;
-
 public class RoutePainter implements Painter<JXMapViewer> {
-    private List<GeoPosition> track;
-    private List<String> transportTypes;
+    private static final float[] DASH_PATTERN = {10.0f, 10.0f};
     private final Color routeColor = Color.RED;
     private final float routeWidth = 3.0f;
-    private static final float[] DASH_PATTERN = {10.0f, 10.0f}; 
+    private List<GeoPosition> track;
+    private List<String> transportTypes;
 
     public RoutePainter() {
         this.track = new ArrayList<>();
@@ -57,26 +53,26 @@ public class RoutePainter implements Painter<JXMapViewer> {
         for (int i = 0; i < track.size() - 1; i++) {
             Point2D pt1 = map.getTileFactory().geoToPixel(track.get(i), map.getZoom());
             Point2D pt2 = map.getTileFactory().geoToPixel(track.get(i + 1), map.getZoom());
-            
 
-            if(i == 1){
-                if("walk".equals(transportTypes.get(i))){
-                g.setStroke(new BasicStroke(routeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 10.0f, DASH_PATTERN, 0.0f));
-                g.setColor(Color.BLUE);                    
+
+            if (i == 1) {
+                if ("walk".equals(transportTypes.get(i))) {
+                    g.setStroke(new BasicStroke(routeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 10.0f, DASH_PATTERN, 0.0f));
+                    g.setColor(Color.BLUE);
                 }
-            }else {
+            } else {
                 String currentType = i < transportTypes.size() ? transportTypes.get(i) : "ride";
                 g.setStroke(new BasicStroke(routeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 10.0f, DASH_PATTERN, 0.0f));
                 g.setColor(Color.BLUE);
-                
-                if("walk".equals(currentType)) {
+
+                if ("walk".equals(currentType)) {
                 } else {
                     g.setStroke(new BasicStroke(routeWidth));
-                    g.setColor(routeColor); 
+                    g.setColor(routeColor);
                 }
             }
 
-            g.drawLine((int) pt1.getX(), (int) pt1.getY(), 
+            g.drawLine((int) pt1.getX(), (int) pt1.getY(),
                     (int) pt2.getX(), (int) pt2.getY());
         }
     }

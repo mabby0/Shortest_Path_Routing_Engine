@@ -1,19 +1,23 @@
 package Backend;
 
-import Database.*;
+import Backend.Algorithms.AStar;
+import Backend.Algorithms.Dijkstra;
+import DataStructures.Coordinate;
+import DataStructures.DijkstraEdge;
+import DataStructures.Node;
+import DataStructures.Route;
+import Database.GtfsLoader;
 import Database.Queries.AgencyQuery;
 import Database.Queries.BusDetailsQuery;
 import Database.Queries.StopNameQuery;
+import com.leastfixedpoint.json.JSONReader;
+import com.leastfixedpoint.json.JSONSyntaxError;
+import com.leastfixedpoint.json.JSONWriter;
+import com.opencsv.exceptions.CsvValidationException;
 
 import java.io.*;
 import java.sql.*;
 import java.util.*;
-import com.leastfixedpoint.json.*;
-import com.opencsv.exceptions.CsvValidationException;
-
-import Backend.Algorithms.AStar;
-import Backend.Algorithms.Dijkstra;
-import DataStructures.*;
 
 public class RoutingEngine {
     private JSONReader requestReader = new JSONReader(new InputStreamReader(System.in));
@@ -42,18 +46,15 @@ public class RoutingEngine {
                 break;
             }
 
-            if (json instanceof Map<?,?>) {
-                Map<?,?> request = (Map<?,?>) json;
+            if (json instanceof Map<?, ?>) {
+                Map<?, ?> request = (Map<?, ?>) json;
                 if (request.containsKey("ping")) {
                     sendOk(Map.of("pong", request.get("ping")));
                     continue;
-                }
-                else if (request.containsKey("load")) {
+                } else if (request.containsKey("load")) {
                     String loadPath = request.get("load").toString();
                     loadDatabase(loadPath);
-                }
-
-                else if (request.containsKey("routeFrom")) {
+                } else if (request.containsKey("routeFrom")) {
                     try {
                         Coordinate startingCoordinate = loadCoordinate(request.get("routeFrom").toString());
                         Coordinate destinationCoordinate = loadCoordinate(request.get("to").toString());
@@ -77,16 +78,16 @@ public class RoutingEngine {
                             Coordinate coordinate = currentNode.getCoordinate();
                             double lat = coordinate.getLatitude();
                             double lon = coordinate.getLongitude();
-                            Map<String, Object> toMap = Map.of("lat", lat,"lon", lon);
+                            Map<String, Object> toMap = Map.of("lat", lat, "lon", lon);
                             step.put("to", toMap);
 
                             int duration = currentNode.getTime() - previousNode.getTime();
                             step.put("duration", duration);
                             step.put("startTime", previousNode.getDateTime());
 
-                            if (!mode.equals("walk")){
+                            if (!mode.equals("walk")) {
                                 String stopName = stopNameQuery.getStopName(currentNode.getStopId());
-                                if (stopName != null){
+                                if (stopName != null) {
                                     step.put("stop", stopName);
                                 }
                                 String tripId = currentNode.getTripId();
@@ -102,8 +103,7 @@ public class RoutingEngine {
                         sendError("Invalid routeFrom request: " + e.getMessage());
                     }
                 }
-            }
-            else sendError("Bad request");
+            } else sendError("Bad request");
         }
     }
 
@@ -114,9 +114,9 @@ public class RoutingEngine {
         routeInfo.put("longName", busDetailsQuery.getLongName(tripId));
         routeInfo.put("headSign", busDetailsQuery.getHeadsign(tripId));
         return routeInfo;
-} 
+    }
 
-    private Coordinate loadCoordinate(String stringCoordinate) throws Exception{
+    private Coordinate loadCoordinate(String stringCoordinate) throws Exception {
         String[] split = stringCoordinate.split("=");
         String lon = split[1].split(",")[0];
         String lat = split[2].split("}")[0];
@@ -140,7 +140,7 @@ public class RoutingEngine {
         }
     }
 
-    public Route calculateTrip(Coordinate startingCoordinate, Coordinate destinationCoordinate, String startTime){
+    public Route calculateTrip(Coordinate startingCoordinate, Coordinate destinationCoordinate, String startTime) {
         int startTimeMinutes = timeToMinutes(startTime);
         Node startingNode = new Node(startingCoordinate, startTimeMinutes);
         Node finalDestinationNode = new Node(destinationCoordinate, 0);
@@ -148,9 +148,9 @@ public class RoutingEngine {
         return aStar.getRoute();
     }
 
-    public Route calculateTripDijkstra (Coordinate startingCoordinate, Coordinate destinationCoordinate, String startTime){
+    public Route calculateTripDijkstra(Coordinate startingCoordinate, Coordinate destinationCoordinate, String startTime) {
         int startTimeMinutes = timeToMinutes(startTime);
-        Dijkstra hm = new Dijkstra(startingCoordinate, destinationCoordinate, startTimeMinutes );
+        Dijkstra hm = new Dijkstra(startingCoordinate, destinationCoordinate, startTimeMinutes);
         int startT = timeToMinutes(startTime);
         String StopID = "Start";
         Map<String, Integer> tempMap = hm.computeEarliestArrivalTimes(StopID, startT);
@@ -160,11 +160,11 @@ public class RoutingEngine {
     }
 
 
-    private void sendOk(Object value)  {
+    private void sendOk(Object value) {
         try {
-        responseWriter.write(Map.of("ok", value));
-        responseWriter.getWriter().write('\n');
-        responseWriter.getWriter().flush();
+            responseWriter.write(Map.of("ok", value));
+            responseWriter.getWriter().write('\n');
+            responseWriter.getWriter().flush();
         } catch (IOException ex) {
             throw new RuntimeException("Failed to send Ok message", ex);
         }
@@ -179,6 +179,7 @@ public class RoutingEngine {
             throw new RuntimeException("Failed to send error message", ex);
         }
     }
+
     private int timeToMinutes(String time) {
         String[] parts = time.split(":");
         int hours = Integer.parseInt(parts[0]);

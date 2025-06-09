@@ -1,11 +1,13 @@
 package DataStructures;
 
-import java.util.*;
 import Database.Queries.*;
-import Helper.Calculator.*;
-
+import Helper.Calculator.RadCalculator;
+import Helper.Calculator.WalkingCalculator;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.*;
+
 @Getter
 @Setter
 public class Node {
@@ -29,7 +31,7 @@ public class Node {
     private TransportTypeQuery transportTypeQuery = new TransportTypeQuery();
     private String transportType;
 
-    public Node (String stopId, String tripId, int time){
+    public Node(String stopId, String tripId, int time) {
         this.stopId = stopId;
         this.tripId = tripId;
         this.time = time;
@@ -39,34 +41,34 @@ public class Node {
         this.transportType = transportTypeQuery.getTrasnportType(this);
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Node)) return false;
-        Node other = (Node) o;
-        return stopId == other.stopId
-                && time   == other.time
-                && Objects.equals(tripId, other.tripId);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(stopId, tripId, time);
-    }
-
-
     /**
      * Special constructor in case we have to create a node for the starting coordinate or destination coordinate
+     *
      * @param coordinate
      * @param time
      */
-    public Node (Coordinate coordinate, int time){
+    public Node(Coordinate coordinate, int time) {
         this.stopId = Stop.VIRTUAL_STOP;
         this.tripId = "0";
         this.time = time;
         this.coordinate = coordinate;
         this.edges = new ArrayList<>();
         this.transportType = "walk";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Node)) return false;
+        Node other = (Node) o;
+        return stopId == other.stopId
+                && time == other.time
+                && Objects.equals(tripId, other.tripId);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(stopId, tripId, time);
     }
 
     public List<Node> generateNeighbors(int maxArrival) {
@@ -92,7 +94,7 @@ public class Node {
         for (Node walkNode : walkables) {
             String wStop = walkNode.getStopId();
             int wTime = walkNode.getTime();
-            if (wStop.equals(this.stopId) || wTime <= this.time || wTime > this.time + maxArrival){
+            if (wStop.equals(this.stopId) || wTime <= this.time || wTime > this.time + maxArrival) {
                 continue;
             }
             walkNode.setTransportType("walk");
@@ -104,15 +106,16 @@ public class Node {
         return neighbors;
     }
 
-    public void setGCost (int gCost) {
+    public void setGCost(int gCost) {
         this.gCost = gCost;
+    }
+
+    public int getHCost() {
+        return this.hCost;
     }
 
     public void setHCost(Node destination) {
         this.hCost = calculateHCost(this.coordinate, destination.getCoordinate());
-    }
-    public int getHCost() {
-        return this.hCost;
     }
 
     public void addNeighbor(Node node) {
@@ -124,8 +127,8 @@ public class Node {
 
     //CALCULATORS
     //Currently I've set our heuristic is set to an as the crow flies walking distance, needs some fine-tuning keep in mind
-    public int calculateHCost(Coordinate currentNodeCoord, Coordinate destinationNodeCoord){
-        return(wCal.calculateTime(currentNodeCoord, destinationNodeCoord));
+    public int calculateHCost(Coordinate currentNodeCoord, Coordinate destinationNodeCoord) {
+        return (wCal.calculateTime(currentNodeCoord, destinationNodeCoord));
     }
 
     public int calculateFCost() {
@@ -169,8 +172,8 @@ public class Node {
         this.dateTime = minuteToClient(time);
     }
 
-    public String getRouteNumber(){
-        if (tripId != null && !tripId.equals("0")){
+    public String getRouteNumber() {
+        if (tripId != null && !tripId.equals("0")) {
             return tripId.split("_")[0];
         }
         return null;

@@ -11,7 +11,7 @@ public class Edge {
     private double weight;
     private String type;
 
-    public Edge(Node source, Node dest, double weight, String type){
+    public Edge(Node source, Node dest, double weight, String type) {
         this.source = source;
         this.dest = dest;
         this.weight = weight;
