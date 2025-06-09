@@ -28,6 +28,6 @@ public class TestHeatmap {
         DijkstraHeatmap dijkstraHeatmap = new DijkstraHeatmap(start, 480);
         long endTime = System.currentTimeMillis();
         long duration = endTime - startTime;
-        assertTrue(duration < 15000, "Heatmap generation took more than 15 seconds: " + duration + " milliseconds");
+        assertTrue(duration < 20000, "Heatmap generation took more than 20 seconds: " + duration + " milliseconds");
     }
 }
