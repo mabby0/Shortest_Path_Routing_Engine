@@ -39,7 +39,7 @@ public class  CustomWaypointPainter extends WaypointPainter<Waypoint> {
     }
 
     private static Color getColor(int value) {
-        int MAX_VALUE= 120;
+        int MAX_VALUE= 90;
         int v = Math.max(0, Math.min(value, MAX_VALUE));
         double ratio = v / (double) MAX_VALUE; //will give mixture between 0(green) and 1 (red)
         
