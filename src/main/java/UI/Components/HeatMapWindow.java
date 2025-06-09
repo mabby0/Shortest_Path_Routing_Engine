@@ -368,7 +368,7 @@ public class HeatMapWindow {
                         Alert alert = new Alert(Alert.AlertType.INFORMATION);
                         alert.setTitle("Stop Closed");
                         alert.setHeaderText(null);
-                        alert.setContentText("Stop removed successfully.");
+                        alert.setContentText("Stop removed successfully. Heatmap was updated.");
                         alert.showAndWait();
                     }
                 }
