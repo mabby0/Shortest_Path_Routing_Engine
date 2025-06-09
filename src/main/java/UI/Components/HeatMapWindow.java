@@ -73,6 +73,7 @@ public class HeatMapWindow {
     private static Coordinate coordinate;
     private String selectedAlgorithm;
     private List<CustomWaypoint> closedStopWaypoints = new ArrayList<>();
+    private DijkstraHeatmap currenDijkstraHeatmap;
 
     public HeatMapWindow() {
         this.heatmapData = new HashMap<>();
@@ -260,8 +261,8 @@ public class HeatMapWindow {
             coordinate = DirectionsWindow.stringToCoordinate(coordinateField.getText());
     
             int time = getSelectedTime();
-            DijkstraHeatmap dijkstraHeatmap = new DijkstraHeatmap(coordinate, time);
-            heatmapPainter1 = new CustomWaypointPainter(dijkstraHeatmap.coordinatesEarliestArrival);
+            currenDijkstraHeatmap = new DijkstraHeatmap(coordinate, time);
+            heatmapPainter1 = new CustomWaypointPainter(currenDijkstraHeatmap.coordinatesEarliestArrival);
             
             updateMapOverlay();
             closeStop.setVisible(true);
@@ -325,6 +326,7 @@ public class HeatMapWindow {
             updateMapOverlay();
         }
 
+        currenDijkstraHeatmap = null;
         generateButton.setVisible(true);
         coordinateField.clear();
         closeStopField.clear();
@@ -351,24 +353,25 @@ public class HeatMapWindow {
         if (activeField == null && closeStopField.getText() != null && !closeStopField.getText().isEmpty()) {
             try {
                 Coordinate selectedCoord = DirectionsWindow.stringToCoordinate(closeStopField.getText());
-                DijkstraHeatmap dijkstraHeatmap = new DijkstraHeatmap(coordinate, getSelectedTime());
-                dijkstraHeatmap.eliminateClosestStop(selectedCoord);
 
-                Waypoint closed = dijkstraHeatmap.closestStop(selectedCoord);
-                GeoPosition closedStop = closed.getPosition();
-                CustomWaypoint closedStopWaypoint = new CustomWaypoint(closedStop,  CustomWaypoint.WaypointType.ROUTE);
-                closedStopWaypoints.add(closedStopWaypoint);
-                waypointManager.addClosedStopWaypoint(closedStopWaypoint);
+                if (currenDijkstraHeatmap != null) {
+                    Waypoint closed = currenDijkstraHeatmap.closestStop(selectedCoord);
+                    if (closed != null) {
+                        GeoPosition closedStop = closed.getPosition();
+                        CustomWaypoint closedStopWaypoint = new CustomWaypoint(closedStop, CustomWaypoint.WaypointType.ROUTE);
+                        closedStopWaypoints.add(closedStopWaypoint);
+                        waypointManager.addClosedStopWaypoint(closedStopWaypoint);
 
-                heatmapPainter1 = new CustomWaypointPainter(dijkstraHeatmap.coordinatesEarliestArrival);
-                updateMapOverlay();
+                        heatmapPainter1 = new CustomWaypointPainter(currenDijkstraHeatmap.coordinatesEarliestArrival);
+                        updateMapOverlay();
 
-                Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setTitle("Stop Closed");
-                alert.setHeaderText(null);
-                alert.setContentText("Stop removed successfully. You can now regenerate the heatmap.");
-                alert.showAndWait();
-                updateMapOverlay(); 
+                        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                        alert.setTitle("Stop Closed");
+                        alert.setHeaderText(null);
+                        alert.setContentText("Stop removed successfully.");
+                        alert.showAndWait();
+                    }
+                }
             } catch (Exception e) {
                 DirectionsWindow.showError("Error removing stop: " + e.getMessage(), "Error");
             }
