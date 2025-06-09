@@ -1,13 +1,11 @@
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import org.junit.jupiter.api.Test;
-
-import com.opencsv.exceptions.CsvValidationException;
-
-import Backend.RoutingEngine;
 import Backend.Algorithms.AStar;
+import Backend.RoutingEngine;
 import DataStructures.Coordinate;
 import DataStructures.Node;
+import com.opencsv.exceptions.CsvValidationException;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * We are using google maps as the reference for what an optimal (or at least close to optimal) route could look and how long it would take
@@ -70,5 +68,5 @@ public class TestAStar {
 
         assertTrue(fastestTime >= 10 && fastestTime <= 54, "Journey time should be close to 43 minutes, actual time was: " + fastestTime);
     }
- 
+
 }

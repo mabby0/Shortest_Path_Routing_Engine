@@ -1,9 +1,9 @@
 package Helper.Calculator;
 
 
-import static java.lang.Math.toRadians;
-
 import DataStructures.Coordinate;
+
+import static java.lang.Math.toRadians;
 
 /**
  * WalkingCalculator is using the haversine formula -- used for latitude and lonigtude distances.
@@ -41,7 +41,7 @@ public class WalkingCalculator {
         double a = Math.pow(deltaLatSin2, 2) + Math.cos(lat1) * Math.cos(lat2) * Math.pow(deltaLonSin2, 2);
         double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
-        return  R * c;
+        return R * c;
     }
 
     public int calculateDistanceMeters(Coordinate start, Coordinate end) {

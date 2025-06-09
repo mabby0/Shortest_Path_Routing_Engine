@@ -4,22 +4,22 @@
 
 package Database.Queries;
 
+import Database.GtfsLoader;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
-import Database.GtfsLoader;
-
 public class AgencyQuery {
 
-    public String getAgency (String tripId) {
+    public String getAgency(String tripId) {
         String sql = """
-        SELECT agency_name
-        FROM agency
-        """;
+                SELECT agency_name
+                FROM agency
+                """;
 
         try (Connection connection = GtfsLoader.getConnection();
-            PreparedStatement st = connection.prepareStatement(sql)) {
+             PreparedStatement st = connection.prepareStatement(sql)) {
             var rs = st.executeQuery();
 
             while (rs.next()) {

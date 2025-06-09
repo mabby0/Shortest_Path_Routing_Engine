@@ -1,28 +1,28 @@
 package Backend.Algorithms;
-import java.util.*;
 
-import org.jxmapviewer.viewer.*;
 import DataStructures.*;
 import Database.DijkstraLoader;
 import Database.Queries.CoordinateQuery;
-import Database.Queries.WalkToStopQuery;
 import Helper.Calculator.WalkingCalculator;
+import org.jxmapviewer.viewer.Waypoint;
 
-  public class Dijkstra {
+import java.util.*;
 
+public class Dijkstra {
+
+    private static Map<String, DijkstraEdge> stopArrivalEdgeMap;
     public Map<Waypoint, Integer> coordinatesEarliestArrival;
-    private static Map<String, DijkstraEdge> stopArrivalEdgeMap; 
     DijkstraLoader dijkstraLoader = new DijkstraLoader();
-    Map<String, List<DijkstraEdge>> scheduleMap= dijkstraLoader.DKSloader();
-    
-    public Dijkstra(Coordinate start, Coordinate dest, int startTime) { 
+    Map<String, List<DijkstraEdge>> scheduleMap = dijkstraLoader.DKSloader();
+
+    public Dijkstra(Coordinate start, Coordinate dest, int startTime) {
         this.scheduleMap = dijkstraLoader.addStartStop(this.scheduleMap, start);
         this.scheduleMap = dijkstraLoader.addDestinationStop(this.scheduleMap, dest);
-        this.scheduleMap = directWalking(this.scheduleMap,start, dest);
+        this.scheduleMap = directWalking(this.scheduleMap, start, dest);
         computeEarliestArrivalTimes("Start", startTime);
     }
 
-    public Dijkstra(Coordinate start, int startTime) { 
+    public Dijkstra(Coordinate start, int startTime) {
         this.scheduleMap = dijkstraLoader.addStartStop(this.scheduleMap, start);
         computeEarliestArrivalTimes("Start", startTime);
     }
@@ -45,7 +45,7 @@ import Helper.Calculator.WalkingCalculator;
 
         // Priority queue to pick the stop with the smallest current arrival time first
         PriorityQueue<Stop> queue = new PriorityQueue<>();
-        Map<String, DijkstraEdge> stopArrivalEdgeMap_temp= new HashMap<>() ;
+        Map<String, DijkstraEdge> stopArrivalEdgeMap_temp = new HashMap<>();
         queue.offer(new Stop(startStop, String.valueOf(startTime)));
 
         while (!queue.isEmpty()) {
@@ -53,36 +53,36 @@ import Helper.Calculator.WalkingCalculator;
             String currentStop = current.getStopId();
             int currentArrivalTime = Integer.valueOf(current.getArrivalTime());
 
-        if (currentArrivalTime > earliestArrival.get(currentStop)) {
-            continue;
-        }
+            if (currentArrivalTime > earliestArrival.get(currentStop)) {
+                continue;
+            }
 
-        List<DijkstraEdge> connections = this.scheduleMap.get(currentStop);
+            List<DijkstraEdge> connections = this.scheduleMap.get(currentStop);
             if (connections != null) {
                 for (DijkstraEdge conn : connections) {
-                    if(!conn.isWalk()){
+                    if (!conn.isWalk()) {
                         if (conn.getDepartureTime() >= currentArrivalTime) {
-                        int candidateArrival = conn.getArrivalTime(); // arrival time if you take this bus
-                        //if (conn.getDestId() == 1040117){
-                        //  System.out.println("I am a bus " + conn.getArrivalTime() + "  " + conn.getSourceId() + "  " + conn.getDepartureTime());
-                        //}
-                        if (candidateArrival < earliestArrival.get(conn.getDestId())) {
-                            earliestArrival.put(conn.getDestId(), candidateArrival);
-                            queue.offer(new Stop(conn.getDestId(), String.valueOf(candidateArrival)));
+                            int candidateArrival = conn.getArrivalTime(); // arrival time if you take this bus
+                            //if (conn.getDestId() == 1040117){
+                            //  System.out.println("I am a bus " + conn.getArrivalTime() + "  " + conn.getSourceId() + "  " + conn.getDepartureTime());
+                            //}
+                            if (candidateArrival < earliestArrival.get(conn.getDestId())) {
+                                earliestArrival.put(conn.getDestId(), candidateArrival);
+                                queue.offer(new Stop(conn.getDestId(), String.valueOf(candidateArrival)));
 
-                            stopArrivalEdgeMap_temp.put(conn.getDestId(), conn);
-                        }
+                                stopArrivalEdgeMap_temp.put(conn.getDestId(), conn);
+                            }
                         }
                     } else {
-                    //    System.out.println("walking edge curent stop="+ conn.getSourceId()+ "target="+ conn.getDestId()+ "travelTime" + conn.getTravelTime());
+                        //    System.out.println("walking edge curent stop="+ conn.getSourceId()+ "target="+ conn.getDestId()+ "travelTime" + conn.getTravelTime());
                         int candidateArrival = currentArrivalTime + conn.getTravelTime();
-                    //dubugging, ignore
+                        //dubugging, ignore
                     /*   if (conn.getDestId() == 1040117){
                             System.out.println(candidateArrival + "  " + conn.getSourceId() + "  " + currentArrivalTime);
                         }*/
-                        if(candidateArrival< earliestArrival.get(conn.getDestId())){
+                        if (candidateArrival < earliestArrival.get(conn.getDestId())) {
                             earliestArrival.put(conn.getDestId(), candidateArrival);
-                            queue.offer(new Stop(conn.getDestId(), String.valueOf(candidateArrival)));    
+                            queue.offer(new Stop(conn.getDestId(), String.valueOf(candidateArrival)));
 
                             stopArrivalEdgeMap_temp.put(conn.getDestId(), conn);
                         }
@@ -90,32 +90,32 @@ import Helper.Calculator.WalkingCalculator;
                 }
             }
         }
-        stopArrivalEdgeMap= stopArrivalEdgeMap_temp;
+        stopArrivalEdgeMap = stopArrivalEdgeMap_temp;
         return earliestArrival;
     }
 
-    public List<DijkstraEdge> retracePathDijkstra(){
-        List <DijkstraEdge> path= new ArrayList<>();
-        String currentId= "Destination";
+    public List<DijkstraEdge> retracePathDijkstra() {
+        List<DijkstraEdge> path = new ArrayList<>();
+        String currentId = "Destination";
 
-        while (true){
-        if (currentId.equals("Start")){
-            break;
-        }
-        DijkstraEdge tempPath= stopArrivalEdgeMap.get(currentId);
-        path.add(tempPath);
+        while (true) {
+            if (currentId.equals("Start")) {
+                break;
+            }
+            DijkstraEdge tempPath = stopArrivalEdgeMap.get(currentId);
+            path.add(tempPath);
 
-        currentId= tempPath.getSourceId();
+            currentId = tempPath.getSourceId();
         }
 
         return path;
     }
-    
+
     public int printTime(Coordinate start, Coordinate end, int startTime) {
         this.scheduleMap = dijkstraLoader.addStartStop(this.scheduleMap, start);
         this.scheduleMap = dijkstraLoader.addDestinationStop(this.scheduleMap, end);
 
-        Map<String, Integer> earliestArrival = computeEarliestArrivalTimes( "Start", startTime);
+        Map<String, Integer> earliestArrival = computeEarliestArrivalTimes("Start", startTime);
         int arrivalTime = earliestArrival.getOrDefault("Destination", Integer.MAX_VALUE);
         if (arrivalTime == Integer.MAX_VALUE) {
             // no route was found considerin the walking limit between stops of 60 min
@@ -124,11 +124,11 @@ import Helper.Calculator.WalkingCalculator;
         return arrivalTime - startTime;
     }
 
-    public Route getRoute( List<DijkstraEdge> dijkstraRoute, int arrival_time, Coordinate startCoord, Coordinate destCoord, int startTime) {
+    public Route getRoute(List<DijkstraEdge> dijkstraRoute, int arrival_time, Coordinate startCoord, Coordinate destCoord, int startTime) {
         CoordinateQuery coordinateQuery = new CoordinateQuery();
-        
+
         if (dijkstraRoute == null || dijkstraRoute.isEmpty()) {
-        return new Route(Collections.emptyList(), 0);
+            return new Route(Collections.emptyList(), 0);
         }
         // I chekced on stack and it says we can use Collections.reverse() without clone()
         Collections.reverse(dijkstraRoute);
@@ -138,43 +138,42 @@ import Helper.Calculator.WalkingCalculator;
 
         Node startNode = new Node(startCoord, startTime);
         nodePath.add(startNode);
-        
-        for (DijkstraEdge edge : dijkstraRoute) {
-        String destId = edge.getDestId();
 
-        if (edge.isWalk()) {
-            int travel = edge.getTravelTime();
-            currentTime += travel;
-            Coordinate nextCoord;
-            
-            if (destId.equals("Destination")) {
-            // for the final walk to dest we use the destCoord that has as id "Destination" and we always make it a walking edge!
-            nextCoord = destCoord;
+        for (DijkstraEdge edge : dijkstraRoute) {
+            String destId = edge.getDestId();
+
+            if (edge.isWalk()) {
+                int travel = edge.getTravelTime();
+                currentTime += travel;
+                Coordinate nextCoord;
+
+                if (destId.equals("Destination")) {
+                    // for the final walk to dest we use the destCoord that has as id "Destination" and we always make it a walking edge!
+                    nextCoord = destCoord;
+                } else {
+                    nextCoord = coordinateQuery.getCoordinateByStopId(destId);
+                }
+
+                Node walkNode = new Node(nextCoord, currentTime);
+                nodePath.add(walkNode);
             } else {
-            nextCoord = coordinateQuery.getCoordinateByStopId(destId);
+                int depart = edge.getDepartureTime();
+                int arrive = edge.getArrivalTime();
+                int travel = arrive - depart;
+                currentTime += travel;
+
+                Node rideNode = new Node(destId, edge.getRouteId(), currentTime);
+                nodePath.add(rideNode);
             }
-            
-            Node walkNode = new Node(nextCoord, currentTime);
-            nodePath.add(walkNode);
-        }
-        else {
-            int depart = edge.getDepartureTime();
-            int arrive = edge.getArrivalTime();
-            int travel = arrive - depart;
-            currentTime += travel;
-            
-            Node rideNode = new Node(destId, edge.getRouteId(), currentTime);
-            nodePath.add(rideNode);
-        }
         }
         return new Route(nodePath, arrival_time);
-    } 
+    }
 
-    public Map<String, List<DijkstraEdge>> directWalking(Map<String, List<DijkstraEdge>> scheduleMap, Coordinate start, Coordinate end){
-        
-        WalkingCalculator calc= new WalkingCalculator();
+    public Map<String, List<DijkstraEdge>> directWalking(Map<String, List<DijkstraEdge>> scheduleMap, Coordinate start, Coordinate end) {
+
+        WalkingCalculator calc = new WalkingCalculator();
         int totwalkTime = calc.calculateTime(start, end);
-        DijkstraEdge directWalk = new DijkstraEdge("Start", "Destination", totwalkTime, 0,1);
+        DijkstraEdge directWalk = new DijkstraEdge("Start", "Destination", totwalkTime, 0, 1);
         List<DijkstraEdge> completeEdge = this.scheduleMap.getOrDefault("Start", new ArrayList<>());
         completeEdge.add(directWalk);
         this.scheduleMap.put("Start", completeEdge);

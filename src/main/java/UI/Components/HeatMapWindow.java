@@ -1,55 +1,35 @@
 package UI.Components;
 
-import org.jxmapviewer.JXMapViewer;
-import org.jxmapviewer.painter.CompoundPainter;
-import org.jxmapviewer.viewer.DefaultWaypoint;
-import org.jxmapviewer.viewer.GeoPosition;
-import org.jxmapviewer.viewer.Waypoint;
-import org.jxmapviewer.viewer.WaypointPainter;
-import org.jxmapviewer.painter.Painter;
-
-import UI.Components.Helper.CustomWaypoint;
-import UI.Components.Helper.CustomWaypointPainter;
-import UI.Components.Helper.HeatmapLegend;
-import UI.Components.Helper.HeatmapPainter;
-import UI.Components.Helper.WaypointManager;
-import UI.Window.WindowManager;
 import Backend.Algorithms.AStarHeatmap;
+import Backend.Algorithms.DijkstraHeatmap;
 import DataStructures.Coordinate;
 import DataStructures.Node;
 import Helper.Polygon.GridPolygonGenerator;
 import Helper.Polygon.HelsinkiPolygonMap;
-import Backend.Algorithms.DijkstraHeatmap;
-
+import UI.Components.Helper.*;
+import UI.Window.WindowManager;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.Background;
-import javafx.scene.layout.BackgroundFill;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
-import lombok.Builder.Default;
+import org.jxmapviewer.JXMapViewer;
+import org.jxmapviewer.painter.CompoundPainter;
+import org.jxmapviewer.painter.Painter;
+import org.jxmapviewer.viewer.GeoPosition;
+import org.jxmapviewer.viewer.Waypoint;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 public class HeatMapWindow {
     private static final String WINDOW_TITLE = "HEATMAP";
     private static final String FONT_FAMILY = "Raleway";
     private static final int FONT_SIZE = 20;
-    
+    private static Coordinate coordinate;
     private TextField coordinateField;
     private VBox heatmapBox;
     private Button generateButton;
@@ -70,7 +50,6 @@ public class HeatMapWindow {
     private HeatmapPainter heatmapPainter2;
     private CustomWaypointPainter heatmapPainter1;
     private Map<Coordinate, Integer> heatmapData;
-    private static Coordinate coordinate;
     private String selectedAlgorithm;
     private List<CustomWaypoint> closedStopWaypoints = new ArrayList<>();
     private DijkstraHeatmap currenDijkstraHeatmap;
@@ -79,9 +58,18 @@ public class HeatMapWindow {
         this.heatmapData = new HashMap<>();
     }
 
-    public void setSelectedAlgorithm(String algorithm){
+    public static Coordinate getCoordinate() {
+        return coordinate;
+    }
+
+    public static GeoPosition convertToGeoPosition(Coordinate coordinate) {
+        if (coordinate == null) return null;
+        return new GeoPosition(coordinate.getLatitude(), coordinate.getLongitude());
+    }
+
+    public void setSelectedAlgorithm(String algorithm) {
         this.selectedAlgorithm = algorithm;
-        if(gridSizeBox != null){
+        if (gridSizeBox != null) {
             gridSizeBox.setVisible(algorithm.equals("AStar"));
         }
     }
@@ -105,7 +93,7 @@ public class HeatMapWindow {
         timeOptions.setPrefWidth(120);
 
         hours = new ComboBox<>();
-        for(int i = 00; i < 24; i++){
+        for (int i = 00; i < 24; i++) {
             hours.getItems().add(i);
         }
         hours.setStyle(UI.Components.Styles.UIStyles.HOURMINUTESTYLE);
@@ -115,7 +103,7 @@ public class HeatMapWindow {
         colon.setText(":");
 
         minutes = new ComboBox<>();
-        for(int i = 00; i < 60; i++){
+        for (int i = 00; i < 60; i++) {
             minutes.getItems().add(i);
         }
         minutes.setStyle(UI.Components.Styles.UIStyles.HOURMINUTESTYLE);
@@ -127,7 +115,7 @@ public class HeatMapWindow {
         hours.setVisible(false);
         minutes.setVisible(false);
         colon.setVisible(false);
-        
+
         timeOptions.setOnAction(event -> {
             String selection = timeOptions.getValue();
             boolean show = selection.equals("Leave at: ...");
@@ -136,15 +124,15 @@ public class HeatMapWindow {
             colon.setVisible(show);
         });
 
-        gridHeatBox = new ComboBox<>();        
+        gridHeatBox = new ComboBox<>();
 
-        for(int i = 1; i <= 10; i++) {
+        for (int i = 1; i <= 10; i++) {
             gridHeatBox.getItems().add(i);
         }
 
         gridHeatMap = new Label("Grid Size:");
         gridHeatMap.setStyle("-fx-text-fill: rgb(132, 132, 132);");
-        gridHeatBox.setPrefWidth(100);  
+        gridHeatBox.setPrefWidth(100);
         gridHeatBox.setValue(4);
         gridHeatBox.setStyle(UI.Components.Styles.UIStyles.HOURMINUTESTYLE);
         gridHeatBox.setBackground(new Background(new BackgroundFill(Color.WHITE, null, null)));
@@ -157,8 +145,8 @@ public class HeatMapWindow {
         gridSizeBox.setBackground(new Background(new BackgroundFill(Color.WHITE, null, null)));
         gridSizeBox.setPadding(new Insets(5, 10, 5, 10));
         gridSizeBox.setVisible(false);
-        
-        
+
+
         generateButton = new Button("Generate Heatmap");
         resetButton = new Button("Reset");
         closeStop = new Button("Close Stop");
@@ -190,10 +178,10 @@ public class HeatMapWindow {
         returnButton.setStyle(UI.Components.Styles.UIStyles.BUTTONSTYLE);
         returnButton.setStyle("-fx-background-color: white;");
         returnButton.setPrefWidth(200);
-        
+
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
-        
+
 
         returnButton.setOnAction(e -> {
             resetMap();
@@ -207,9 +195,10 @@ public class HeatMapWindow {
         return container;
     }
 
-    private int getGridInput(){
+    private int getGridInput() {
         return gridHeatBox.getValue();
     }
+
     private void setupButtonActions() {
         generateButton.setOnAction(e -> generateHeatmap());
         resetButton.setOnAction(e -> resetMap());
@@ -225,10 +214,10 @@ public class HeatMapWindow {
             DirectionsWindow.showError("Please select both hour and minutes", "Time Selection Error");
             return 600;
         }
-        
+
         int hour = hours.getValue();
         int minute = minutes.getValue();
-        
+
         return (hour * 60 + minute);
     }
 
@@ -238,7 +227,7 @@ public class HeatMapWindow {
             return;
         }
 
-        
+
         if (selectedAlgorithm.equals("AStar")) {
             int gridSize = getGridInput();
             List<Coordinate> helsinkiSquare = HelsinkiPolygonMap.getSquare();
@@ -257,13 +246,13 @@ public class HeatMapWindow {
             updateMapOverlay();
             closeStop.setVisible(false);
             closeStopField.setVisible(false);
-        } else { 
+        } else {
             coordinate = DirectionsWindow.stringToCoordinate(coordinateField.getText());
-    
+
             int time = getSelectedTime();
             currenDijkstraHeatmap = new DijkstraHeatmap(coordinate, time);
             heatmapPainter1 = new CustomWaypointPainter(currenDijkstraHeatmap.coordinatesEarliestArrival);
-            
+
             updateMapOverlay();
             closeStop.setVisible(true);
             closeStopField.setVisible(true);
@@ -274,15 +263,15 @@ public class HeatMapWindow {
     private void updateMapOverlay() {
         CompoundPainter<JXMapViewer> painter = new CompoundPainter<>();
         List<Painter<JXMapViewer>> painters = new ArrayList<>();
-        
+
         if (heatmapPainter1 != null) {
             painters.add(heatmapPainter1);
-        } else if (heatmapPainter2 != null){
+        } else if (heatmapPainter2 != null) {
             painters.add(heatmapPainter2);
         }
 
         painters.add(waypointManager.getPainter());
-        
+
         painter.setPainters(painters);
         waypointManager.getMapViewer().setOverlayPainter(painter);
         waypointManager.updateMap();
@@ -293,8 +282,8 @@ public class HeatMapWindow {
         textField.setPromptText(title);
         textField.setFont(Font.font(FONT_FAMILY, 10));
         textField.setStyle("-fx-control-inner-background: rgb(255, 255, 255);" +
-                         "-fx-text-fill: rgb(132, 132, 132);" +
-                         "-fx-border-color: rgb(8, 185, 255);");
+                "-fx-text-fill: rgb(132, 132, 132);" +
+                "-fx-border-color: rgb(8, 185, 255);");
         textField.setOnMouseClicked(e -> activeField = textField);
         return textField;
     }
@@ -321,7 +310,7 @@ public class HeatMapWindow {
             updateMapOverlay();
         }
 
-        if (heatmapPainter2 != null){
+        if (heatmapPainter2 != null) {
             heatmapPainter2.clearHeatmap();
             updateMapOverlay();
         }
@@ -343,10 +332,9 @@ public class HeatMapWindow {
         if (position != null) {
             String coords = String.format("%.6f, %.6f", position.getLatitude(), position.getLongitude());
             coordinateField.setText(coords);
-            activeField = coordinateField;  
+            activeField = coordinateField;
         }
     }
-
 
     private void handleCloseStop() {
         generateButton.setVisible(false);
@@ -381,11 +369,12 @@ public class HeatMapWindow {
         }
 
     }
+
     public void setCoordinates(GeoPosition position) {
         if (activeField == null) return;
-    
+
         String coords = String.format("%.6f, %.6f", position.getLatitude(), position.getLongitude());
-        
+
         if (activeField == closeStopField) {
             closeStopField.setText(coords);
             waypointManager.setEndWaypoint(position);
@@ -397,17 +386,8 @@ public class HeatMapWindow {
             waypointManager.setStartWaypoint(position);
             updateMapOverlay();
         }
-        
+
         activeField = null;
     }
 
-    public static Coordinate getCoordinate() {
-        return coordinate;
-    }
-
-    public static GeoPosition convertToGeoPosition(Coordinate coordinate) {
-        if (coordinate == null) return null;
-        return new GeoPosition(coordinate.getLatitude(), coordinate.getLongitude());
-    }
-    
 }

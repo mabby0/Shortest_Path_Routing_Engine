@@ -1,29 +1,24 @@
 package UI.Components.Helper;
 
+import lombok.Getter;
+import org.jxmapviewer.JXMapViewer;
+import org.jxmapviewer.viewer.GeoPosition;
+import org.jxmapviewer.viewer.Waypoint;
+import org.jxmapviewer.viewer.WaypointPainter;
+
+import javax.swing.*;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import javax.swing.SwingUtilities;
-
-import java.util.HashSet;
-import java.util.Set;
-import org.jxmapviewer.JXMapViewer;
-import org.jxmapviewer.viewer.GeoPosition;
-import org.jxmapviewer.viewer.WaypointPainter;
-
-import lombok.Getter;
-
-import org.jxmapviewer.viewer.Waypoint;
-
 @Getter
 public class WaypointManager {
     private final List<CustomWaypoint> routeWaypoints;
-    private CustomWaypoint startWaypoint;
-    private CustomWaypoint endWaypoint;
     private final Set<CustomWaypoint> allWaypoints;
     private final WaypointPainter<Waypoint> painter;
+    private CustomWaypoint startWaypoint;
+    private CustomWaypoint endWaypoint;
     private JXMapViewer mapViewer;
     private RoutePainter routePainter;
 
@@ -32,7 +27,7 @@ public class WaypointManager {
         this.routeWaypoints = new ArrayList<>();
         this.allWaypoints = new HashSet<>();
         this.painter = new WaypointPainter<>();
-        ((WaypointPainter<Waypoint>)painter).setRenderer(new CustomWaypointRenderer());
+        ((WaypointPainter<Waypoint>) painter).setRenderer(new CustomWaypointRenderer());
     }
 
     public void setMapViewer(JXMapViewer mapViewer) {
@@ -41,13 +36,13 @@ public class WaypointManager {
 
     public void setRoutePainter(RoutePainter routePainter) {
         this.routePainter = routePainter;
-    }   
+    }
 
 
     public void addWaypoint(GeoPosition position) {
         CustomWaypoint waypoint = new CustomWaypoint(
-            position, 
-            CustomWaypoint.WaypointType.ROUTE
+                position,
+                CustomWaypoint.WaypointType.ROUTE
         );
         routeWaypoints.add(waypoint);
         allWaypoints.add(waypoint);
@@ -58,16 +53,16 @@ public class WaypointManager {
         routeWaypoints.clear();
         allWaypoints.clear();
 
-        if (startWaypoint != null){
+        if (startWaypoint != null) {
             allWaypoints.add(startWaypoint);
         }
-        if (endWaypoint != null){
+        if (endWaypoint != null) {
             allWaypoints.add(endWaypoint);
         }
         updatePainter();
     }
 
-    public void clearAllWaypoints(){
+    public void clearAllWaypoints() {
         routeWaypoints.clear();
         allWaypoints.clear();
         startWaypoint = null;
@@ -100,7 +95,7 @@ public class WaypointManager {
         }
         return positions;
     }
-    
+
     public List<CustomWaypoint> getWaypoints() {
         return new ArrayList<>(routeWaypoints);
     }
@@ -126,18 +121,18 @@ public class WaypointManager {
     }
 
     public void clearRoute() {
-        if (routePainter != null){
-            routePainter.setTrack(new ArrayList<>());   
+        if (routePainter != null) {
+            routePainter.setTrack(new ArrayList<>());
         }
         updatePainter();
     }
 
-    public void addClosedStopWaypoint(CustomWaypoint waypoint){
+    public void addClosedStopWaypoint(CustomWaypoint waypoint) {
         allWaypoints.add(waypoint);
         updatePainter();
     }
 
-    public void updateMap(){
+    public void updateMap() {
         mapViewer.repaint();
     }
 }

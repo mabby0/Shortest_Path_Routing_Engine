@@ -1,6 +1,6 @@
 package Helper.Calculator;
 
-import DataStructures.*;
+import DataStructures.Coordinate;
 
 /**
  * This Class handles calculations for generating radii about nodes
@@ -13,12 +13,11 @@ public class RadCalculator {
         this.radius = radius;
     }
 
-    public boolean checkIfWalkable(Coordinate start, Coordinate end){
+    public boolean checkIfWalkable(Coordinate start, Coordinate end) {
         WalkingCalculator wc = new WalkingCalculator();
         double timeToCheck = wc.calculateTime(start, end);
-        if (radius < timeToCheck){
+        if (radius < timeToCheck) {
             return false;
-        }
-        else return true;
+        } else return true;
     }
 }

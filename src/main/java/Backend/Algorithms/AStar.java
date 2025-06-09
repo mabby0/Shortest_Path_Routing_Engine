@@ -1,15 +1,15 @@
 package Backend.Algorithms;
 
-import java.util.*;
-
-import com.opencsv.exceptions.CsvValidationException;
-
 import Backend.RoutingEngine;
-import DataStructures.*;
-import Database.Queries.*;
-import Helper.Calculator.*;
-
+import DataStructures.Coordinate;
+import DataStructures.Node;
+import DataStructures.Route;
+import Database.Queries.TripIdQuery;
+import Helper.Calculator.WalkingCalculator;
+import com.opencsv.exceptions.CsvValidationException;
 import lombok.Getter;
+
+import java.util.*;
 
 @Getter
 public class AStar {
@@ -24,19 +24,6 @@ public class AStar {
     private WalkingCalculator walkingCalculator = new WalkingCalculator();
     private int threshold;
     private Route route;
-
-    public static void main(String[] args) throws CsvValidationException {
-        RoutingEngine engine = new RoutingEngine();
-        engine.loadDatabase("src/main/resources/hsl.zip");
-
-        Node startingNode = new Node(new Coordinate(60.1571193,24.8578216), 600);
-        Node destinationNode = new Node(new Coordinate(60.2123793,24.9491987), 0);
-
-        long start = System.currentTimeMillis();
-        AStar a = new AStar(startingNode, destinationNode, 660);
-        System.err.println("A* runtime = " + (System.currentTimeMillis() - start) + " ms");
-        System.err.println("final time: " + a.getTripTime() + " minutes");
-    }
 
     public AStar(Node startingNode, Node destinationNode, int startTime) {
         this.startingNode = startingNode;
@@ -55,6 +42,19 @@ public class AStar {
         this.route = new Route(path, tripTime);
     }
 
+    public static void main(String[] args) throws CsvValidationException {
+        RoutingEngine engine = new RoutingEngine();
+        engine.loadDatabase("src/main/resources/hsl.zip");
+
+        Node startingNode = new Node(new Coordinate(60.1571193, 24.8578216), 600);
+        Node destinationNode = new Node(new Coordinate(60.2123793, 24.9491987), 0);
+
+        long start = System.currentTimeMillis();
+        AStar a = new AStar(startingNode, destinationNode, 660);
+        System.err.println("A* runtime = " + (System.currentTimeMillis() - start) + " ms");
+        System.err.println("final time: " + a.getTripTime() + " minutes");
+    }
+
     private void calculatePath() {
         Node current;
         long start = System.currentTimeMillis();
@@ -66,12 +66,10 @@ public class AStar {
                     destinationNode.getCoordinate()
             );
             if (!"walk".equals(current.getTransportType()) && walkingTimeFromCurrent <= 10) {
-                // Create a walking edge to destination
                 destinationNode.setGCost(current.getGCost() + walkingTimeFromCurrent);
                 destinationNode.setParent(current);
                 destinationNode.setTransportType("walk");
                 destinationNode.setTime(startTime + destinationNode.getGCost());
-                // System.err.println("Transit stop close to destination. Walking directly from here.");
                 break;
             }
 
@@ -86,18 +84,8 @@ public class AStar {
                 destinationNode.setDateTime(walkingCalculator.calculateTime(startingNode.getCoordinate(), destinationNode.getCoordinate()));
                 break;
             }
-
             closed.add(current);
-
-            // System.err.println("Processing node: " + current.getStopId() + ", " + current.getTripId());
-            // I have made it so that maxtimes are now 30 mins after getting to a node
-            for (Node neighbor : current.generateNeighbors(current.getGCost()+startTime+30)) {
-                // System.err.println(current.getCoordinate().getLatitude() + " " + current.getCoordinate().getLongitude() + ":C   D:" + destinationNode.getCoordinate().getLatitude() + " " + destinationNode.getCoordinate().getLongitude());
-                // System.err.println("current H cost: " + current.getHCost());
-
-                //Currently I am pruning a connection based on 30 mins walking time (We can later decide to prune based on total cost,
-                // What I mean by this, is if a trip take 2hours then prune)]
-                //try() catch \\ work on later null pointer should default
+            for (Node neighbor : current.generateNeighbors(current.getGCost() + startTime + 30)) {
                 int edgeTime;
                 try {
                     if ("walk".equals(neighbor.getTransportType())) {
@@ -107,37 +95,25 @@ public class AStar {
                         edgeTime = walkingCalculator.calculateTime(current.getCoordinate(), neighbor.getCoordinate());
                     }
                     if ((!current.getTransportType().equals("walk")) && (neighbor.getTransportType().equals("walk"))) {
-                        // Ensure walking starts AFTER transit arrival time
                         int walkingTime = walkingCalculator.calculateTime(current.getCoordinate(), neighbor.getCoordinate());
                         edgeTime = walkingTime;
-                        // Set neighbor's time to current time + walking time (ensures correct sequencing)
                         neighbor.setTime(current.getTime() + walkingTime);
+                    } else {
+                        edgeTime = neighbor.getTime() - current.getTime();
                     }
-                    else {
-                        edgeTime = neighbor.getTime()-current.getTime();
-                    }
-
                 } catch (NullPointerException e) { // this is for the first node
-                    edgeTime = neighbor.getTime()-current.getTime();
+                    edgeTime = neighbor.getTime() - current.getTime();
                 }
-
-
                 int cumulativeGCost = current.getGCost() + edgeTime;
-
-
-                //I've also assumed walking nodes added to the graph have a negative id
                 if ((edgeTime > 30) && (neighbor.getTripId().equals("0"))) {
                     continue;
                 }
-
                 if (open.contains(neighbor) && cumulativeGCost < neighbor.getGCost()) {
                     open.remove(neighbor);
                 }
                 if (closed.contains(neighbor) && cumulativeGCost < neighbor.getGCost()) {
                     closed.remove(neighbor);
                 }
-// … then the usual “if not in open and not in closed” add path …
-
                 if (!open.contains(neighbor) && !closed.contains(neighbor)) {
                     neighbor.setGCost(cumulativeGCost);
                     neighbor.setHCost(destinationNode);
@@ -145,7 +121,6 @@ public class AStar {
                     open.add(neighbor);
                     neighbor.setParent(current);
                 }
-
                 if (current.getHCost() < 5) {
                     if (current.getHCost() < threshold) {
                         open.add(destinationNode);
@@ -159,9 +134,6 @@ public class AStar {
                     }
                 }
             }
-
-            // System.err.println("closed array size: " + closed.size());
-            // System.err.println("open array size: " + open.size());
         }
     }
 
@@ -192,7 +164,6 @@ public class AStar {
 
         for (Node node : path) {
             if (previousNode != null && "walk".equals(previousNode.getTransportType()) && "walk".equals(node.getTransportType())) {
-                // Skip adding this node if it's a consecutive walking node
                 continue;
             }
             filteredPath.add(node);

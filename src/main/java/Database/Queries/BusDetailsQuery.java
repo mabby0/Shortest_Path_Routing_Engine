@@ -1,29 +1,30 @@
 package Database.Queries;
+
+import Database.GtfsLoader;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
-import Database.GtfsLoader;
-
 /**
-   * query to complete our routes part of the output exactly as requested by the client, so we are retrieving:
-   * 1. the long name of the bus
-   * 2. the short name of the bus
-   * 3. the headsign
-   */
+ * query to complete our routes part of the output exactly as requested by the client, so we are retrieving:
+ * 1. the long name of the bus
+ * 2. the short name of the bus
+ * 3. the headsign
+ */
 
 public class BusDetailsQuery {
 
-  public String getLongName (String tripId) {
+    public String getLongName(String tripId) {
         String sql = """
-        SELECT r.route_long_name
-        FROM trips t
-        JOIN routes r ON t.route_id= r.route_id
-        WHERE t.trip_id = ?
-        """;
+                SELECT r.route_long_name
+                FROM trips t
+                JOIN routes r ON t.route_id= r.route_id
+                WHERE t.trip_id = ?
+                """;
 
         try (Connection connection = GtfsLoader.getConnection();
-            PreparedStatement st = connection.prepareStatement(sql)) {
+             PreparedStatement st = connection.prepareStatement(sql)) {
             st.setString(1, tripId);
             var rs = st.executeQuery();
 
@@ -37,16 +38,16 @@ public class BusDetailsQuery {
         return null;
     }
 
-  public String getShortName (String tripId) {
+    public String getShortName(String tripId) {
         String sql = """
-        SELECT r.route_short_name
-        FROM trips t
-        JOIN routes r ON t.route_id= r.route_id
-        WHERE t.trip_id = ?
-        """;
+                SELECT r.route_short_name
+                FROM trips t
+                JOIN routes r ON t.route_id= r.route_id
+                WHERE t.trip_id = ?
+                """;
 
         try (Connection connection = GtfsLoader.getConnection();
-              PreparedStatement st = connection.prepareStatement(sql)) {
+             PreparedStatement st = connection.prepareStatement(sql)) {
             st.setString(1, tripId);
             var rs = st.executeQuery();
 
@@ -59,22 +60,22 @@ public class BusDetailsQuery {
         }
         return null;
     }
-  
-    public String getHeadsign (String tripId) {
+
+    public String getHeadsign(String tripId) {
         String sql = """
-        SELECT trip_headsign
-        FROM trips 
-        WHERE trip_id = ?
-        """;
+                SELECT trip_headsign
+                FROM trips 
+                WHERE trip_id = ?
+                """;
 
         try (Connection connection = GtfsLoader.getConnection();
-              PreparedStatement st = connection.prepareStatement(sql)) {
+             PreparedStatement st = connection.prepareStatement(sql)) {
             st.setString(1, tripId);
             var rs = st.executeQuery();
 
             while (rs.next()) {
 
-            String raw = rs.getString("trip_headsign");
+                String raw = rs.getString("trip_headsign");
                 if (raw == null) return null;
                 return raw.replaceAll("^\"|\"$", "");
             }

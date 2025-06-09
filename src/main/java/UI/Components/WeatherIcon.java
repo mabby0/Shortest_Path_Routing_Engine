@@ -2,15 +2,17 @@ package UI.Components;
 
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
 public class WeatherIcon {
-    private final ImageView iconView;
-    private static final Path ICON_PATH = Paths.get("src", "main","java","UI","Images","weather.png");
+    private static final Path ICON_PATH = Paths.get("src", "main", "java", "UI", "Images", "weather.png");
     private static final double ICON_SIZE = 90;
+    private final ImageView iconView;
+
     public WeatherIcon() {
         this.iconView = createWeatherIcon();
     }

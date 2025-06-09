@@ -1,25 +1,25 @@
 package UI.Components;
 
-import org.jxmapviewer.JXMapViewer;
 import UI.Components.Helper.OSMTileFactoryInfo;
-import org.jxmapviewer.input.PanMouseInputListener;
-import org.jxmapviewer.viewer.DefaultTileFactory;
-import org.jxmapviewer.viewer.GeoPosition;
-import org.jxmapviewer.viewer.TileFactoryInfo;
+import UI.Components.Helper.PixelToCoordinate;
+import UI.Components.Helper.RoutePainter;
+import UI.Components.Helper.WaypointManager;
+import UI.Config.MapConfig;
 import javafx.embed.swing.SwingNode;
 import javafx.geometry.Point2D;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
-import javafx.scene.shape.Rectangle;
-import UI.Components.Helper.RoutePainter;
-import javax.swing.SwingUtilities;
-import javax.swing.event.MouseInputListener;
-import java.io.File;
-import UI.Components.Helper.PixelToCoordinate;
-import UI.Config.MapConfig;
-import UI.Components.Helper.WaypointManager;
+import org.jxmapviewer.JXMapViewer;
+import org.jxmapviewer.input.PanMouseInputListener;
 import org.jxmapviewer.painter.CompoundPainter;
 import org.jxmapviewer.painter.Painter;
+import org.jxmapviewer.viewer.DefaultTileFactory;
+import org.jxmapviewer.viewer.GeoPosition;
+import org.jxmapviewer.viewer.TileFactoryInfo;
+
+import javax.swing.*;
+import javax.swing.event.MouseInputListener;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,7 +41,7 @@ public class MapComponent {
         this.mapViewer = createMapViewer();
         this.zoomHandler = new MapZoomHandler(mapViewer, config);
         this.waypointManager = new WaypointManager();
-        this.painter = new CompoundPainter<>(); 
+        this.painter = new CompoundPainter<>();
         this.routePainter = new RoutePainter();
         initializeMap();
     }
@@ -56,31 +56,31 @@ public class MapComponent {
 
     public WaypointManager getWaypointManager() {
         return waypointManager;
-    }   
+    }
 
     private void initializeMap() {
         waypointManager.setMapViewer(mapViewer);
         waypointManager.setRoutePainter(routePainter);
         SwingNode swingNode = new SwingNode();
-        
+
         SwingUtilities.invokeLater(() -> {
             swingNode.setContent(mapViewer);
             swingNode.setPickOnBounds(true);
         });
-    
+
         StackPane swingNodeContainer = new StackPane();
         swingNodeContainer.getChildren().add(swingNode);
-    
+
         // Basic container setup
         swingNodeContainer.setPickOnBounds(true);
         swingNodeContainer.setMouseTransparent(false);
-    
+
         // Remove all existing event filters and handlers
         bindContainerSize(swingNodeContainer);
-    
+
         // Clear and set up new event handlers
         setupEventHandlers(swingNodeContainer);
-        
+
         setupDragFunctionality(mapViewer);
 
         // Set up the map pane
@@ -95,7 +95,7 @@ public class MapComponent {
         painters.add(waypointManager.getPainter());
         painter.setPainters(painters);
         mapViewer.setOverlayPainter(painter);
-        
+
         PixelToCoordinate converter = new PixelToCoordinate(mapViewer);
         swingNode.setOnMouseClicked(evt -> {
             Point2D fxPt = new Point2D(evt.getX(), evt.getY());
@@ -124,11 +124,11 @@ public class MapComponent {
         swingNode.setOnMouseClicked(evt -> {
             Point2D fxPt = new Point2D(evt.getX(), evt.getY());
             GeoPosition geo = pixelToCoordinate.pixelToGeo(fxPt);
-            
-            if (directionsWindow != null && directionsWindow.getActiveField() != null){
+
+            if (directionsWindow != null && directionsWindow.getActiveField() != null) {
                 directionsWindow.setCoordinates(geo);
-                
-                if(waypointManager.hasRoute()) {
+
+                if (waypointManager.hasRoute()) {
                     List<GeoPosition> route = waypointManager.getRoutePositions();
                     routePainter.setTrack(route);
                 }
@@ -154,7 +154,7 @@ public class MapComponent {
     }
 
     private void configureTileFactory(JXMapViewer viewer) {
-        String tilePath = "src/main/resources/map/helsinki_small";
+        String tilePath = "src/main/resources/map/helsinki_big";
         File tileDir = new File(tilePath);
         TileFactoryInfo info = new OSMTileFactoryInfo("Helsinki Tiles", tileDir.toURI().toString());
         DefaultTileFactory tileFactory = new DefaultTileFactory(info);
@@ -162,7 +162,7 @@ public class MapComponent {
         viewer.setTileFactory(tileFactory);
     }
 
-    private void setupDragFunctionality(JXMapViewer mapViewer){
+    private void setupDragFunctionality(JXMapViewer mapViewer) {
         MouseInputListener mia = new PanMouseInputListener(mapViewer);
         mapViewer.addMouseListener(mia);
         mapViewer.addMouseMotionListener(mia);
@@ -191,7 +191,7 @@ public class MapComponent {
 
     public GeoPosition getStartWaypoint() {
         return waypointManager.getStartWaypoint().getPosition();
-    }  
+    }
 
     public GeoPosition getEndWaypoint() {
         return waypointManager.getEndWaypoint().getPosition();

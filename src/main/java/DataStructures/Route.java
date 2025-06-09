@@ -1,8 +1,8 @@
 package DataStructures;
 
-import java.util.List;
-
 import lombok.Getter;
+
+import java.util.List;
 
 @Getter
 public class Route {

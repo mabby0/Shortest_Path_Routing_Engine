@@ -1,6 +1,7 @@
 package Database.Queries;
 
-import DataStructures.*;
+import DataStructures.Coordinate;
+import DataStructures.Node;
 import Database.GtfsLoader;
 
 import java.sql.Connection;
@@ -14,7 +15,7 @@ public class WalkToStopQuery {
     private int rad = 100;
     private ResultSet resultSet;
 
-    public List<Node> queryWalkStops(Node node){
+    public List<Node> queryWalkStops(Node node) {
         List<Node> nearbyNodes = new ArrayList<>();
         Coordinate coord = node.getCoordinate();
         double lat = coord.getLatitude();
@@ -46,14 +47,14 @@ public class WalkToStopQuery {
         while (nearbyNodes.size() < 1) {
             // System.err.println("rad is " + rad);
             try (Connection connection = GtfsLoader.getConnection();
-                 PreparedStatement pstmt = connection.prepareStatement(sql)){
+                 PreparedStatement pstmt = connection.prepareStatement(sql)) {
                 pstmt.setDouble(1, lat);
                 pstmt.setDouble(2, lon);
                 pstmt.setDouble(3, lat);
                 pstmt.setInt(4, rad);
                 pstmt.setString(5, departTime.toString());
                 pstmt.setString(6, endTime.toString());
-                
+
                 resultSet = pstmt.executeQuery();
 
                 while (resultSet.next()) {
@@ -66,8 +67,7 @@ public class WalkToStopQuery {
 
                     nearbyNodes.add(nearbyNode);
                 }
-            }
-            catch (Exception e){
+            } catch (Exception e) {
                 e.printStackTrace();
             }
             if (rad < 0 || rad > 20000) {

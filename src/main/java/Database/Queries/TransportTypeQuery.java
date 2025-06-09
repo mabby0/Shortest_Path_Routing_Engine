@@ -11,27 +11,28 @@
 7 - Funicular. Any rail system designed for steep inclines.
 */
 package Database.Queries;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
 
 import DataStructures.Node;
 import Database.GtfsLoader;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
 public class TransportTypeQuery {
 
-     public String getTrasnportType (Node node) {
-    
-     String stopID= node.getStopId();
+    public String getTrasnportType(Node node) {
+
+        String stopID = node.getStopId();
 
         String sql = """
-        SELECT vehicle_type
-        FROM stops
-        WHERE stop_id = ?
-        """;
+                SELECT vehicle_type
+                FROM stops
+                WHERE stop_id = ?
+                """;
 
         try (Connection connection = GtfsLoader.getConnection();
-            PreparedStatement st = connection.prepareStatement(sql)) {
+             PreparedStatement st = connection.prepareStatement(sql)) {
             st.setString(1, stopID);
             var rs = st.executeQuery();
 
@@ -45,44 +46,33 @@ public class TransportTypeQuery {
         return "ride";
     }
 
-    public String TransportTypeToName (String vehicle){
-    int convertedVehicle= Integer.valueOf(vehicle);
-    if(convertedVehicle==0){
-        return "Tram";
-    }
-    else if (convertedVehicle==1){
-        return "Metro";
-    }
-    else if (convertedVehicle==2){
-        return "Rail";
-    }
-    else if (convertedVehicle==3){
-        return "Bus";
-    }
-    else if (convertedVehicle==4){
-        return "Ferry";
-    }
-    else if (convertedVehicle==5){
-        return "Cable tram";
-    }
-    else if (convertedVehicle==6){
-        return "Aerial lift";
-    }
-    else if (convertedVehicle==7){
-        return "Funicular";
-    }
-    else if (convertedVehicle==11){
-        return "Trolleybus"; 
-    }
-    else if (convertedVehicle==12){
-        return "Monorail";
-    }
-    else if (convertedVehicle==15 || convertedVehicle==109){
-        return "Train";
-    }
-    else if (convertedVehicle==17){
-        return "On-demand bus"; 
-    }
-    return "transport type not specified";
+    public String TransportTypeToName(String vehicle) {
+        int convertedVehicle = Integer.valueOf(vehicle);
+        if (convertedVehicle == 0) {
+            return "Tram";
+        } else if (convertedVehicle == 1) {
+            return "Metro";
+        } else if (convertedVehicle == 2) {
+            return "Rail";
+        } else if (convertedVehicle == 3) {
+            return "Bus";
+        } else if (convertedVehicle == 4) {
+            return "Ferry";
+        } else if (convertedVehicle == 5) {
+            return "Cable tram";
+        } else if (convertedVehicle == 6) {
+            return "Aerial lift";
+        } else if (convertedVehicle == 7) {
+            return "Funicular";
+        } else if (convertedVehicle == 11) {
+            return "Trolleybus";
+        } else if (convertedVehicle == 12) {
+            return "Monorail";
+        } else if (convertedVehicle == 15 || convertedVehicle == 109) {
+            return "Train";
+        } else if (convertedVehicle == 17) {
+            return "On-demand bus";
+        }
+        return "transport type not specified";
     }
 }

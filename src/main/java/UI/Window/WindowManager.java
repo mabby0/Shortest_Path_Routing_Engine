@@ -1,41 +1,27 @@
 package UI.Window;
 
-import javafx.geometry.Insets;
-import javafx.geometry.Point2D;
-import javafx.geometry.Pos;
-import javafx.scene.Scene;
-import javafx.stage.Stage;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
+import UI.Components.*;
 import UI.Config.UIConfig;
 import UI.Style.BackgroundFactory;
-
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
-
+import javafx.scene.layout.*;
+import javafx.stage.Stage;
 import org.jxmapviewer.viewer.GeoPosition;
-
-import UI.Components.AlgorithmSelectionWindow;
-import UI.Components.CityDisplay;
-import UI.Components.DirectionsWindow;
-import UI.Components.HeatMapWindow;
-import UI.Components.TemperatureDisplay;
-import UI.Components.MapComponent;
 
 public class WindowManager {
     private final Stage stage;
     private final BorderPane root;
-    private Scene scene;
     private final CityDisplay cityDisplay;
     private final TemperatureDisplay temperatureDisplay;
     private final DirectionsWindow directionsWindow;
     private final MapComponent mapComponent;
     private final HeatMapWindow heatMapWindow;
+    private Scene scene;
     private AlgorithmSelectionWindow algorithmSelectionWindow;
-    
+
     private Button directionsButton;
     private Button heatmap;
     private VBox leftSide;
@@ -46,7 +32,7 @@ public class WindowManager {
         this.root = new BorderPane();
         this.cityDisplay = new CityDisplay("Helsinki");
         this.temperatureDisplay = new TemperatureDisplay(9.0);
-        this.directionsWindow= new DirectionsWindow();
+        this.directionsWindow = new DirectionsWindow();
         directionsWindow.setWindowManager(this);
         this.mapComponent = new MapComponent();
         this.heatMapWindow = new HeatMapWindow();
@@ -73,11 +59,11 @@ public class WindowManager {
         root.setLeft(mainMenu);
 
         setupMap();
-        
+
         leftSide = directionsWindow.createLeftDirectionsWindow();
         heatmapSide = heatMapWindow.createLeftHeatmapWindow();
         BorderPane.setMargin(leftSide, new Insets(0, 20, 0, 0));
-        leftSide.setVisible(false); 
+        leftSide.setVisible(false);
         heatmapSide.setVisible(false);
     }
 
@@ -89,26 +75,26 @@ public class WindowManager {
         topBar.getChildren().addAll(cityDisplay.getDisplay(), spacer, temperatureDisplay.getDisplay());
         return topBar;
     }
-    
+
     private VBox createMainMenu() {
-        VBox mainMenu = new VBox(20); 
+        VBox mainMenu = new VBox(20);
         mainMenu.setPadding(new Insets(20));
-        
+
         directionsButton = new Button("Plan a journey");
         heatmap = new Button("Heatmap");
-        
+
         String buttonStyle = UI.Components.Styles.UIStyles.BUTTONSTYLE;
         directionsButton.setStyle(buttonStyle);
         heatmap.setStyle(buttonStyle);
         heatmap.setStyle("-fx-color: white;");
-        
+
         directionsButton.setPrefWidth(200);
         heatmap.setPrefWidth(200);
-        
+
         directionsButton.setOnAction(event -> showDirectionAlgorithmSelection());
         heatmap.setOnAction(event -> showHeatmapAlgorithmSelection());
         directionsButton.setStyle("-fx-color: white;");
-        
+
         mainMenu.getChildren().addAll(directionsButton, heatmap);
         mainMenu.setAlignment(Pos.CENTER);
         return mainMenu;
@@ -133,7 +119,7 @@ public class WindowManager {
         }
     }
 
-    public void showDirectionsWindow(){
+    public void showDirectionsWindow() {
         VBox mainMenu = (VBox) root.getLeft();
         mainMenu.setVisible(false);
         mapComponent.setDirectionsWindow(directionsWindow);
@@ -174,7 +160,7 @@ public class WindowManager {
     private void setupMap() {
         directionsWindow.setWaypointManager(mapComponent.getWaypointManager());
         mapComponent.setDirectionsWindow(directionsWindow);
-        
+
         Pane mapContainer = mapComponent.getMapPane();
         mapContainer.setPadding(new Insets(25, 25, 25, 25));
         root.setCenter(mapContainer);
@@ -191,8 +177,8 @@ public class WindowManager {
         });
     }
 
-    public void showAlgorithmSelectionWindow(){
-        if (algorithmSelectionWindow == null){
+    public void showAlgorithmSelectionWindow() {
+        if (algorithmSelectionWindow == null) {
             algorithmSelectionWindow = new AlgorithmSelectionWindow(this, directionsWindow, heatMapWindow);
         }
         clearRoot();
@@ -211,10 +197,10 @@ public class WindowManager {
         mainMenu.setVisible(true);
     }
 
-    public void returnToMainMenu(){
+    public void returnToMainMenu() {
         showMainMenu();
     }
-    
+
     private void configureStage() {
         stage.setTitle(UIConfig.WINDOW_TITLE);
         stage.setScene(scene);
