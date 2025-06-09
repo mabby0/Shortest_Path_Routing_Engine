@@ -56,7 +56,6 @@ public class HeatmapLegend {
 
         float red = normalized;
         float green = 1 - normalized;
-        float blue = 0;
 
         return Color.rgb(
             (int) (red * 255), 

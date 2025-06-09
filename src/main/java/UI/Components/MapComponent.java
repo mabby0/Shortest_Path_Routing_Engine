@@ -10,7 +10,6 @@ import javafx.embed.swing.SwingNode;
 import javafx.geometry.Point2D;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
-import javafx.scene.shape.Rectangle;
 import UI.Components.Helper.RoutePainter;
 import javax.swing.SwingUtilities;
 import javax.swing.event.MouseInputListener;
@@ -154,7 +153,7 @@ public class MapComponent {
     }
 
     private void configureTileFactory(JXMapViewer viewer) {
-        String tilePath = "src/main/resources/map/helsinki_small";
+        String tilePath = "src/main/resources/map/helsinki_big";
         File tileDir = new File(tilePath);
         TileFactoryInfo info = new OSMTileFactoryInfo("Helsinki Tiles", tileDir.toURI().toString());
         DefaultTileFactory tileFactory = new DefaultTileFactory(info);

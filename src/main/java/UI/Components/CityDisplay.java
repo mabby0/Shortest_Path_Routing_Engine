@@ -8,8 +8,6 @@ public class CityDisplay {
     private final Label cityLabel;
     private static final String FONT_FAMILY = "Raleway";
     private static final int FONT_SIZE = 70;
-    private static final int TOP_PADDING = 40;
-    private static final int RIGHT_PADDING = 60;
     private String cityName;
 
     public CityDisplay(String cityName) {
@@ -20,9 +18,7 @@ public class CityDisplay {
     private Label createCityLabel() {
         Label label = new Label(cityName);
         label.setFont(new Font(FONT_FAMILY, FONT_SIZE));
-        label.setTextFill(Color.WHITE);
-        // label.setTranslateX(RIGHT_PADDING);  
-        // label.setTranslateY(TOP_PADDING);  
+        label.setTextFill(Color.WHITE); 
         return label;
     }
 

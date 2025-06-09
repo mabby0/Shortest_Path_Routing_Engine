@@ -2,15 +2,6 @@ package UI.Components.Helper;
 
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.viewer.GeoPosition;
-import org.jxmapviewer.viewer.TileFactoryInfo;
-
-import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.StackPane;
-import java.awt.Point;
-import javafx.geometry.Bounds;
-import javafx.geometry.Point2D;              
-import javafx.scene.layout.Region;
-
 
 public class PixelToCoordinate {
     private final JXMapViewer mapViewer;

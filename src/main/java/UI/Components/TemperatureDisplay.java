@@ -10,8 +10,6 @@ public class TemperatureDisplay {
     private final HBox container;
     private static final String FONT_FAMILY = "Raleway";
     private static final int FONT_SIZE = 70;  
-    private static final int TOP_PADDING = 40;
-    private static final int RIGHT_PADDING = 220;
     private double temperature;
     private final WeatherIcon weatherIcon;
 
@@ -30,9 +28,6 @@ public class TemperatureDisplay {
         tempLabel.setTextFill(Color.WHITE);
         
         box.getChildren().addAll(tempLabel, weatherIcon.getDisplay());
-        
-        // box.setTranslateX(UIConfig.WINDOW_WIDTH - box.getWidth() - RIGHT_PADDING);
-        // box.setTranslateY(TOP_PADDING);
         box.setStyle("-fx-background-color: transparent;");
         
         return box;

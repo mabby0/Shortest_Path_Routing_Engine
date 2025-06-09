@@ -4,28 +4,20 @@ import Database.GtfsLoader;
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.painter.CompoundPainter;
 import org.jxmapviewer.viewer.GeoPosition;
-
 import com.opencsv.exceptions.CsvValidationException;
-
 import UI.Components.Helper.RoutePainter;
 import UI.Components.Helper.WaypointManager;
 import UI.Window.WindowManager;
 import Backend.RoutingEngine;
 import javafx.scene.control.TextArea;
-
 import java.sql.SQLException;
 import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-
 import org.jxmapviewer.painter.Painter;
 import DataStructures.Coordinate;
 import DataStructures.Node;
 import DataStructures.Route;
-import Helper.Polygon.GridPolygonGenerator;
-import Helper.Polygon.HelsinkiPolygonMap;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
@@ -37,8 +29,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
-
-import javax.swing.plaf.nimbus.State;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.sql.Connection;

@@ -86,19 +86,9 @@ public class DijkstraLoader {
             if (!tripStops.isEmpty() && currentTrip != null) {
                 createConnections(scheduleMap, tripStops, currentTrip);
             }
-
             rs.close();
             stmt.close();
             connection.close();
-
-            // TODO: ignore, just debugging scheduleMap
-            // for (Map.Entry<Integer, List<DijkstraEdge>> entry : scheduleMap.entrySet()) {
-            // System.out.println("Source Stop: " + entry.getKey());
-            // for (DijkstraEdge sc : entry.getValue()) {
-            // System.out.println(" " + sc);
-            // }
-            // }
-
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -114,7 +104,6 @@ public class DijkstraLoader {
             Statement stmt = connection.createStatement();) {
             ResultSet rs = stmt.executeQuery(queryCoordinates);
 
-            int i = 1;
             scheduleMap.put(firstStopId, new ArrayList<>());
 
             while (rs.next()) {
@@ -126,7 +115,6 @@ public class DijkstraLoader {
                 
                 DijkstraEdge edge = new DijkstraEdge(firstStopId, stopId, travelTime, 0, 1);
                 scheduleMap.get(firstStopId).add(edge);
-                i++;
             }
 
         } catch (SQLException e) {

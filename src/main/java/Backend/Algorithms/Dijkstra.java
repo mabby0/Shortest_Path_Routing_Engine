@@ -5,7 +5,6 @@ import org.jxmapviewer.viewer.*;
 import DataStructures.*;
 import Database.DijkstraLoader;
 import Database.Queries.CoordinateQuery;
-import Database.Queries.WalkToStopQuery;
 import Helper.Calculator.WalkingCalculator;
 
   public class Dijkstra {

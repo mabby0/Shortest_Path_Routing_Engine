@@ -1,10 +1,8 @@
-
 package DataStructures;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import Backend.Algorithms.DijkstraHeatmap;
 import Database.Queries.CoordinateQuery;
 import lombok.Getter;
 
@@ -87,4 +85,3 @@ public class RouteDijkstra {
         return routeInstructions;
     }
 }
-

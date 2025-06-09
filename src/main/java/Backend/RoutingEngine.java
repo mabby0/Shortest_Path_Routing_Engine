@@ -24,19 +24,6 @@ public class RoutingEngine {
     private StopNameQuery stopNameQuery = new StopNameQuery();
 
     public static void main(String[] args) throws IOException, CsvValidationException {
-        // {"load":"helsinki"}
-        // {"load":"/Users/luciep/Downloads/hsl.zip"}
-        // {"load":"src/main/resources/hsl.zip"}
-        // {"load":"/Users/pedropianna/group10/src/main/resources/hsl.zip"}
-
-        // {"routeFrom":{"lat":60.157342,"lon":24.941463},"to":{"lat":60.165478,"lon":24.938631},"startingAt":"08:30"}
-        // {"routeFrom":{"lat":60.157342,"lon":24.941463},"to":{"lat":60.165478,"lon":24.938631},"startingAt":"10:00"}
-        // {"routeFrom":{"lat":60.159421,"lon":24.937708},"to":{"lat":60.178004,"lon":24.925098},"startingAt":"08:30"}
-        // {"routeFrom":{"lat":50.777708,"lon":6.056932},"to":{"lat":50.774836,"lon":6.081478},"startingAt":"08:30"}
-
-        // {"routeFrom":{"lat":52.378251,"lon":4.899714},"to":{"lat":50.839472,"lon":5.714703},"startingAt":"12:30"}
-        // {"routeFrom":{"lat":51.488899,"lon":5.462958},"to":{"lat":51.617112,"lon":4.804806},"startingAt":"12:30"}
-
         new RoutingEngine().run();
     }
 

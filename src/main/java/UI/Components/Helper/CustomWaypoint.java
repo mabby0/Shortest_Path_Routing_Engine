@@ -2,8 +2,6 @@ package UI.Components.Helper;
 
 import org.jxmapviewer.viewer.DefaultWaypoint;
 import org.jxmapviewer.viewer.GeoPosition;
-import org.jxmapviewer.viewer.Waypoint;
-
 import lombok.Getter;
 
 @Getter
