@@ -154,7 +154,7 @@ public class MapComponent {
     }
 
     private void configureTileFactory(JXMapViewer viewer) {
-        String tilePath = "src/main/resources/map/helsinki_big";
+        String tilePath = "src/main/resources/map/helsinki_small";
         File tileDir = new File(tilePath);
         TileFactoryInfo info = new OSMTileFactoryInfo("Helsinki Tiles", tileDir.toURI().toString());
         DefaultTileFactory tileFactory = new DefaultTileFactory(info);
