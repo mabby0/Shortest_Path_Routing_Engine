@@ -53,6 +53,8 @@ public class HeatMapWindow {
     private String selectedAlgorithm;
     private List<CustomWaypoint> closedStopWaypoints = new ArrayList<>();
     private DijkstraHeatmap currenDijkstraHeatmap;
+    private boolean restartLoop = false;
+    private List<Coordinate> closedStops =  new ArrayList<>();
 
     public HeatMapWindow() {
         this.heatmapData = new HashMap<>();
@@ -317,6 +319,8 @@ public class HeatMapWindow {
             updateMapOverlay();
         }
 
+        closedStops = new ArrayList<>();
+        restartLoop = true;
         currenDijkstraHeatmap = null;
         generateButton.setVisible(true);
         coordinateField.clear();
@@ -338,7 +342,7 @@ public class HeatMapWindow {
         }
     }
 
-    private void handleCloseStop() {
+        private void handleCloseStop() {
         generateButton.setVisible(false);
         if (activeField == null && closeStopField.getText() != null && !closeStopField.getText().isEmpty()) {
             try {
@@ -350,9 +354,15 @@ public class HeatMapWindow {
                         GeoPosition closedStop = closed.getPosition();
                         CustomWaypoint closedStopWaypoint = new CustomWaypoint(closedStop, CustomWaypoint.WaypointType.ROUTE);
                         closedStopWaypoints.add(closedStopWaypoint);
-                        waypointManager.addClosedStopWaypoint(closedStopWaypoint);
-
+                        waypointManager.addClosedStopWaypoint(closedStopWaypoint);  
+                        
+                        closedStops.add(selectedCoord);
+                        
                         currenDijkstraHeatmap = new DijkstraHeatmap(coordinate, getSelectedTime());
+                        for(Coordinate toClose : closedStops) {
+                            currenDijkstraHeatmap.eliminateClosestStop(toClose);
+                        }
+                        
                         heatmapPainter1 = new CustomWaypointPainter(currenDijkstraHeatmap.coordinatesEarliestArrival);
                         updateMapOverlay();
 
@@ -370,7 +380,6 @@ public class HeatMapWindow {
             activeField = closeStopField;
             DirectionsWindow.showError("Please click on the map to select a stop to close", "Select Stop");
         }
-
     }
 
     public void setCoordinates(GeoPosition position) {
