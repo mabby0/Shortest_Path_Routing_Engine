@@ -258,6 +258,8 @@ public class HeatMapWindow {
             closeStopField.setVisible(true);
         }
 
+        generateButton.setVisible(false);
+
     }
 
     private void updateMapOverlay() {
@@ -350,6 +352,7 @@ public class HeatMapWindow {
                         closedStopWaypoints.add(closedStopWaypoint);
                         waypointManager.addClosedStopWaypoint(closedStopWaypoint);
 
+                        currenDijkstraHeatmap = new DijkstraHeatmap(coordinate, getSelectedTime());
                         heatmapPainter1 = new CustomWaypointPainter(currenDijkstraHeatmap.coordinatesEarliestArrival);
                         updateMapOverlay();
 
