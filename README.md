@@ -7,6 +7,7 @@ BSc Computer Science project, Maastricht University
 
 ## Description
 A public transport routing engine built in Java using updated Helsinki GTFS data, with a JavaFX graphical interface, SQLite database, two routing algorithms, and Python-based transport usage analysis.
+<img width="826" height="511" alt="image" src="https://github.com/user-attachments/assets/03a1e8df-f886-4bf8-a792-b554a7470358" />
 
 ## Overview
 This project implements a transit route planning system capable of finding routes through Helsinki's public transport network while accounting for stops, scheduled services, and transfers between different routes.
@@ -16,6 +17,8 @@ The application combines:
 * JavaFX for the graphical user interface
 * SQLite for storing and querying GTFS data
 * Python (NumPy, Pandas) for data preprocessing and transport usage analysis
+<img width="1157" height="721" alt="image" src="https://github.com/user-attachments/assets/386701ac-04de-4109-91cb-623c3b63b683" />
+
 
 ## Routing Algorithms
 Two routing approaches were implemented and evaluated.
